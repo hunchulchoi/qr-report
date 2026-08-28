@@ -35,7 +35,8 @@ public class ReportService {
 
     public void update(UUID reportId, UpdateReportCommand command) {
         validate(command.reportNumber(), command.productName(), command.testName(), command.status());
-        Report report = reportRepository.findById(reportId).orElseThrow(() -> new ReportNotFoundException(reportId));
+        Report report = reportRepository.findByIdAndDeletedAtIsNull(reportId)
+                .orElseThrow(() -> new ReportNotFoundException(reportId));
         if (!report.getReportNumber().equals(command.reportNumber()) && reportRepository.existsByReportNumber(command.reportNumber())) {
             throw new DuplicateReportNumberException(command.reportNumber());
         }

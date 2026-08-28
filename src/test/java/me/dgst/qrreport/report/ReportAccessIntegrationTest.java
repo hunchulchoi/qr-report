@@ -1,6 +1,7 @@
 package me.dgst.qrreport.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -45,6 +46,9 @@ class ReportAccessIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private ReportService reportService;
 
     private UUID organizationA;
     private UUID organizationB;
@@ -103,6 +107,15 @@ class ReportAccessIntegrationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("A-100"))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("A-300"))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("A-400"))));
+    }
+
+    @Test
+    void updateRejectsASoftDeletedReport() {
+        UUID deletedReportId = insertReport(organizationA, "A-400", "deleted product", "deleted test", "ACTIVE", LocalDate.now());
+
+        assertThatThrownBy(() -> reportService.update(deletedReportId,
+                new UpdateReportCommand("A-400", "updated product", "deleted test", null, null, Report.Status.ACTIVE, false)))
+                .isInstanceOf(ReportNotFoundException.class);
     }
 
     @Test
