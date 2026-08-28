@@ -1,5 +1,6 @@
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL}
-    username: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
+    # Spring Boot tests replace these values with the @ServiceConnection database.
+    url: jdbc:postgresql://localhost:5432/qr_report_test
+    username: qr_report_test
+    password: qr_report_test
