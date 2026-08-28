@@ -1,0 +1,245 @@
+package me.dgst.qrreport.report;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.io.InputStream;
+import java.net.URI;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import me.dgst.qrreport.auth.AppUserPrincipal;
+import me.dgst.qrreport.auth.UserRole;
+import me.dgst.qrreport.storage.ObjectStorage;
+import me.dgst.qrreport.storage.StoredObject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
+@Testcontainers
+@Import(ReportFileServiceTest.FakeStorageConfiguration.class)
+class ReportFileServiceTest {
+
+    private static final byte[] PDF = "%PDF-1.7\nreport".getBytes();
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
+            .withDatabaseName("qr_report_file_test")
+            .withUsername("qr_report_file_test")
+            .withPassword("qr_report_file_test");
+
+    @Autowired
+    private ReportFileService reportFileService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private RecordingObjectStorage objectStorage;
+
+    private UUID organizationA;
+    private UUID organizationB;
+    private UUID reportA;
+
+    @BeforeEach
+    void setUpReports() {
+        objectStorage.reset();
+        organizationA = createOrganization("Organization A");
+        organizationB = createOrganization("Organization B");
+        reportA = insertReport(organizationA, "A-100");
+    }
+
+    @Test
+    void uploadRejectsANonPdfContentType() {
+        MockMultipartFile file = new MockMultipartFile("file", "report.pdf", "text/plain", PDF);
+
+        assertThatThrownBy(() -> reportFileService.upload(reportA, file, admin()))
+                .isInstanceOf(ReportFileValidationException.class);
+        assertThat(fileCount()).isZero();
+        assertThat(objectStorage.putKeys).isEmpty();
+    }
+
+    @Test
+    void uploadRejectsEmptyFiles() {
+        MockMultipartFile file = new MockMultipartFile("file", "report.pdf", "application/pdf", new byte[0]);
+
+        assertThatThrownBy(() -> reportFileService.upload(reportA, file, admin()))
+                .isInstanceOf(ReportFileValidationException.class);
+        assertThat(fileCount()).isZero();
+        assertThat(objectStorage.putKeys).isEmpty();
+    }
+
+    @Test
+    void uploadRejectsFilesLargerThanThirtyMebibytes() {
+        byte[] oversized = new byte[30 * 1024 * 1024 + 1];
+        System.arraycopy(PDF, 0, oversized, 0, PDF.length);
+        MockMultipartFile file = new MockMultipartFile("file", "report.pdf", "application/pdf", oversized);
+
+        assertThatThrownBy(() -> reportFileService.upload(reportA, file, admin()))
+                .isInstanceOf(ReportFileValidationException.class);
+        assertThat(fileCount()).isZero();
+        assertThat(objectStorage.putKeys).isEmpty();
+    }
+
+    @Test
+    void uploadRequiresThePdfFileSignature() {
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "report.pdf", "application/pdf", "not a PDF".getBytes());
+
+        assertThatThrownBy(() -> reportFileService.upload(reportA, file, admin()))
+                .isInstanceOf(ReportFileValidationException.class);
+        assertThat(fileCount()).isZero();
+        assertThat(objectStorage.putKeys).isEmpty();
+    }
+
+    @Test
+    void uploadStoresPdfUnderANewOpaqueVersionedKeyAndInactivatesThePriorVersion() {
+        reportFileService.upload(reportA, pdf("first.pdf"), admin());
+        reportFileService.upload(reportA, pdf("second.pdf"), admin());
+
+        List<StoredFileRow> files = jdbcTemplate.query("""
+                        SELECT object_key, original_filename, version, status
+                        FROM report_files WHERE report_id = ? ORDER BY version
+                        """,
+                (resultSet, rowNum) -> new StoredFileRow(
+                        resultSet.getString("object_key"),
+                        resultSet.getString("original_filename"),
+                        resultSet.getInt("version"),
+                        resultSet.getString("status")),
+                reportA);
+
+        assertThat(files).containsExactly(
+                new StoredFileRow(files.get(0).objectKey(), "first.pdf", 1, "INACTIVE"),
+                new StoredFileRow(files.get(1).objectKey(), "second.pdf", 2, "ACTIVE"));
+        assertThat(files).allSatisfy(file -> assertThat(file.objectKey())
+                .matches("reports/" + reportA + "/[0-9a-f-]{36}\\.pdf")
+                .doesNotContain(file.originalFilename()));
+        assertThat(files.get(0).objectKey()).isNotEqualTo(files.get(1).objectKey());
+    }
+
+    @Test
+    void clientCannotDownloadAnotherOrganizationsFile() {
+        reportFileService.upload(reportA, pdf("report.pdf"), admin());
+
+        assertThatThrownBy(() -> reportFileService.download(reportA, clientFor(organizationB)))
+                .isInstanceOf(ReportFileNotFoundException.class);
+    }
+
+    @Test
+    void uploadRemovesTheObjectWhenTheDatabaseWriteFails() {
+        MockMultipartFile file = pdf("a".repeat(1025) + ".pdf");
+
+        assertThatThrownBy(() -> reportFileService.upload(reportA, file, admin()))
+                .isInstanceOf(RuntimeException.class);
+
+        assertThat(objectStorage.deletedKeys).containsExactly(objectStorage.putKeys.getFirst());
+    }
+
+    @Test
+    void adminCanDownloadAnyOrganizationsActiveFileWithAFiveMinuteSignedUrl() {
+        reportFileService.upload(reportA, pdf("report.pdf"), admin());
+
+        URI download = reportFileService.download(reportA, admin());
+
+        assertThat(download).isEqualTo(URI.create("https://storage.example.test/signed-download"));
+        assertThat(objectStorage.presignRequests).containsExactly(new PresignRequest(
+                objectStorage.putKeys.getFirst(), Duration.ofMinutes(5)));
+    }
+
+    private MockMultipartFile pdf(String filename) {
+        return new MockMultipartFile("file", filename, "application/pdf", PDF);
+    }
+
+    private UUID createOrganization(String name) {
+        UUID organizationId = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO organizations (id, name) VALUES (?, ?)", organizationId, name);
+        return organizationId;
+    }
+
+    private UUID insertReport(UUID organizationId, String reportNumber) {
+        UUID reportId = UUID.randomUUID();
+        jdbcTemplate.update("""
+                        INSERT INTO reports (id, organization_id, report_number, product_name, test_name, status)
+                        VALUES (?, ?, ?, 'Product', 'Test', 'ACTIVE')
+                        """,
+                reportId, organizationId, reportNumber);
+        return reportId;
+    }
+
+    private int fileCount() {
+        return jdbcTemplate.queryForObject("SELECT count(*) FROM report_files", Integer.class);
+    }
+
+    private AppUserPrincipal admin() {
+        return new AppUserPrincipal(UUID.randomUUID(), null, "admin@example.com", UserRole.ADMIN);
+    }
+
+    private AppUserPrincipal clientFor(UUID organizationId) {
+        return new AppUserPrincipal(UUID.randomUUID(), organizationId, "client@example.com", UserRole.CLIENT);
+    }
+
+    record StoredFileRow(String objectKey, String originalFilename, int version, String status) {
+    }
+
+    record PresignRequest(String key, Duration ttl) {
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class FakeStorageConfiguration {
+
+        @Bean
+        @Primary
+        RecordingObjectStorage objectStorage() {
+            return new RecordingObjectStorage();
+        }
+    }
+
+    static class RecordingObjectStorage implements ObjectStorage {
+
+        private final List<String> putKeys = new ArrayList<>();
+        private final List<PresignRequest> presignRequests = new ArrayList<>();
+        private final List<String> deletedKeys = new ArrayList<>();
+
+        void reset() {
+            putKeys.clear();
+            presignRequests.clear();
+            deletedKeys.clear();
+        }
+
+        @Override
+        public StoredObject put(String key, InputStream input, long size, String contentType) {
+            putKeys.add(key);
+            return new StoredObject(key, size, contentType);
+        }
+
+        @Override
+        public URI presignGet(String key, Duration ttl) {
+            presignRequests.add(new PresignRequest(key, ttl));
+            return URI.create("https://storage.example.test/signed-download");
+        }
+
+        @Override
+        public void delete(String key) {
+            deletedKeys.add(key);
+        }
+    }
+}

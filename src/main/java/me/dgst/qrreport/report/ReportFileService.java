@@ -1,0 +1,138 @@
+package me.dgst.qrreport.report;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.UUID;
+
+import me.dgst.qrreport.auth.AppUserPrincipal;
+import me.dgst.qrreport.auth.UserRole;
+import me.dgst.qrreport.storage.ObjectStorage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+@Service
+@Transactional
+public class ReportFileService {
+
+    static final long MAX_FILE_SIZE = 30L * 1024 * 1024;
+    private static final byte[] PDF_SIGNATURE = "%PDF-".getBytes();
+    private static final Duration DOWNLOAD_URL_TTL = Duration.ofMinutes(5);
+    private static final Logger log = LoggerFactory.getLogger(ReportFileService.class);
+
+    private final ReportRepository reportRepository;
+    private final ReportFileRepository reportFileRepository;
+    private final ObjectStorage objectStorage;
+
+    public ReportFileService(
+            ReportRepository reportRepository,
+            ReportFileRepository reportFileRepository,
+            ObjectStorage objectStorage) {
+        this.reportRepository = reportRepository;
+        this.reportFileRepository = reportFileRepository;
+        this.objectStorage = objectStorage;
+    }
+
+    public void upload(UUID reportId, MultipartFile file, AppUserPrincipal actor) {
+        validate(file);
+        Report report = findAuthorizedReport(reportId, actor);
+        String objectKey = "reports/" + report.getId() + "/" + UUID.randomUUID() + ".pdf";
+        boolean stored = false;
+        try (InputStream input = file.getInputStream()) {
+            objectStorage.put(objectKey, input, file.getSize(), "application/pdf");
+            stored = true;
+
+            reportFileRepository.findByReportIdAndStatus(reportId, ReportFile.Status.ACTIVE)
+                    .forEach(ReportFile::deactivate);
+            int version = reportFileRepository.findLatestVersion(reportId) + 1;
+            reportFileRepository.saveAndFlush(new ReportFile(
+                    report, objectKey, originalFilename(file), file.getSize(), version));
+        } catch (IOException exception) {
+            throw new ReportFileStorageException("Could not read uploaded PDF", exception);
+        } catch (RuntimeException exception) {
+            if (stored) {
+                deleteAfterFailedDatabaseWrite(objectKey, exception);
+            }
+            throw exception;
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public URI download(UUID reportId, AppUserPrincipal actor) {
+        findAuthorizedReport(reportId, actor);
+        ReportFile file = reportFileRepository.findFirstByReportIdAndStatusOrderByVersionDesc(reportId, ReportFile.Status.ACTIVE)
+                .orElseThrow(() -> new ReportFileNotFoundException(reportId));
+        return objectStorage.presignGet(file.getObjectKey(), DOWNLOAD_URL_TTL);
+    }
+
+    private void validate(MultipartFile file) {
+        if (file == null || file.isEmpty() || file.getSize() > MAX_FILE_SIZE) {
+            throw new ReportFileValidationException("A PDF no larger than 30 MiB is required");
+        }
+        if (!"application/pdf".equalsIgnoreCase(file.getContentType())) {
+            throw new ReportFileValidationException("Only PDF files are accepted");
+        }
+        try (InputStream input = file.getInputStream()) {
+            if (!Arrays.equals(input.readNBytes(PDF_SIGNATURE.length), PDF_SIGNATURE)) {
+                throw new ReportFileValidationException("Uploaded file is not a PDF");
+            }
+        } catch (IOException exception) {
+            throw new ReportFileStorageException("Could not read uploaded PDF", exception);
+        }
+    }
+
+    private Report findAuthorizedReport(UUID reportId, AppUserPrincipal actor) {
+        Report report = reportRepository.findByIdAndDeletedAtIsNull(reportId)
+                .orElseThrow(() -> new ReportFileNotFoundException(reportId));
+        if (actor == null) {
+            throw new ReportFileNotFoundException(reportId);
+        }
+        if (actor.role() == UserRole.ADMIN) {
+            return report;
+        }
+        if (actor.role() == UserRole.CLIENT && report.getOrganization().getId().equals(actor.organizationId())) {
+            return report;
+        }
+        throw new ReportFileNotFoundException(reportId);
+    }
+
+    private String originalFilename(MultipartFile file) {
+        String originalFilename = file.getOriginalFilename();
+        return originalFilename == null || originalFilename.isBlank() ? "report.pdf" : originalFilename;
+    }
+
+    private void deleteAfterFailedDatabaseWrite(String objectKey, RuntimeException databaseFailure) {
+        try {
+            objectStorage.delete(objectKey);
+        } catch (RuntimeException cleanupFailure) {
+            log.error("Failed to remove private PDF object {} after database write failure", objectKey, cleanupFailure);
+        }
+        log.error("Database write failed after private PDF object {} was stored", objectKey, databaseFailure);
+    }
+}
+
+final class ReportFileValidationException extends IllegalArgumentException {
+
+    ReportFileValidationException(String message) {
+        super(message);
+    }
+}
+
+final class ReportFileNotFoundException extends IllegalArgumentException {
+
+    ReportFileNotFoundException(UUID reportId) {
+        super("Report file not found: " + reportId);
+    }
+}
+
+final class ReportFileStorageException extends IllegalStateException {
+
+    ReportFileStorageException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
