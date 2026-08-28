@@ -54,18 +54,19 @@
 
 ## 4. 기술 구조
 
-Next.js 기반 단일 웹 애플리케이션으로 관리자, 고객사, 공개 화면과 서버 API를 함께 구성한다. PostgreSQL이 사용자·권한·보고서·QR·감사 이력을 저장한다. PDF는 S3 호환 비공개 객체 저장소에 보관하고, 권한 확인 후 짧게 유효한 서명 URL로 제공한다.
+Spring Boot 기반 단일 웹 애플리케이션으로 관리자, 고객사, 공개 화면과 서버 API를 함께 구성한다. 서버 렌더링 화면에 HTMX를 사용해 검색, 폼, 상태 변경 같은 상호작용만 부분 갱신한다. PostgreSQL이 사용자·권한·보고서·QR·감사 이력을 저장한다. PDF는 S3 호환 비공개 객체 저장소에 보관하고, 권한 확인 후 짧게 유효한 서명 URL로 제공한다.
 
-- 웹/API: Next.js + TypeScript
-- UI: Tailwind CSS 기반 자체 컴포넌트
+- 웹/API: Java 21 LTS + Spring Boot 3
+- UI: Thymeleaf + HTMX + Tailwind CSS 기반 자체 컴포넌트
 - DB: PostgreSQL
-- 데이터 접근: Prisma ORM
-- 인증: 서버 세션 기반 인증, 안전한 비밀번호 해시, 역할 검사
+- 데이터 접근: Spring Data JPA, Flyway 마이그레이션
+- 인증: Spring Security 서버 세션, BCrypt 비밀번호 해시, 역할 검사
 - 파일: AWS S3 또는 호환 객체 저장소
-- QR: 서버에서 고정 공개 URL을 PNG/SVG로 생성
-- 배포: Docker 이미지, 관리형 PostgreSQL, 객체 저장소, HTTPS
+- QR: ZXing으로 고정 공개 URL을 PNG/SVG로 생성
+- 테스트: JUnit 5, Spring Boot Test, Testcontainers, Playwright
+- 배포: Gradle 빌드, Docker 이미지, 관리형 PostgreSQL, 객체 저장소, HTTPS
 
-단일 앱은 MVP 비용과 운영 복잡도를 줄인다. 화면, 비즈니스 로직, DB 접근은 모듈 경계로 분리해 향후 API나 프론트엔드를 별도 서비스로 옮길 수 있게 한다.
+단일 앱은 MVP 비용과 운영 복잡도를 줄인다. 국내 Java 개발자와 유지보수 업체가 이어받기 쉬운 보편적 구조를 택한다. 화면, 애플리케이션 서비스, 도메인, 저장소, 외부 파일 연동을 패키지 경계로 분리해 향후 API나 프론트엔드를 별도 서비스로 옮길 수 있게 한다.
 
 ## 5. 권한 정책
 
@@ -142,8 +143,8 @@ Next.js 기반 단일 웹 애플리케이션으로 관리자, 고객사, 공개 
 - 발주사 소유 Git 저장소 전체 소스
 - 요구사항과 화면 흐름 문서
 - DB 스키마와 마이그레이션
-- 환경변수 예시와 로컬 실행 절차
-- Docker 기반 배포 설정
+- 환경변수 예시와 Gradle 로컬 실행 절차
+- Docker 및 Docker Compose 기반 배포 설정
 - 운영, 백업, 복구, 계정 관리, 장애 대응 매뉴얼
 - 외부 서비스 목록, 소유 계정, 월 예상비용 문서
 - 알려진 제한과 후속 개발 후보 목록
@@ -168,4 +169,3 @@ Next.js 기반 단일 웹 애플리케이션으로 관리자, 고객사, 공개 
 - 다국어 공개 화면
 - 구독·결제·요금제
 - 관리자 승인 워크플로와 보고서 버전 비교
-
