@@ -3,7 +3,9 @@ package me.dgst.qrreport.organization;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,10 +17,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -27,6 +35,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
+@Import(OrganizationServiceTest.ClientRouteTestController.class)
 class OrganizationServiceTest {
 
     @Container
@@ -124,5 +133,39 @@ class OrganizationServiceTest {
                 .isEqualTo(Organization.Status.INACTIVE);
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'ORGANIZATION_DEACTIVATED' AND target_id = ?", Integer.class, organizationId))
                 .isEqualTo(1);
+    }
+
+    @Test
+    void deactivatingAnOrganizationRevokesAnExistingClientSession() throws Exception {
+        UUID organizationId = organizationService.create(new CreateOrganizationCommand("Acme Cosmetics", null));
+        organizationService.createClientUser(organizationId,
+                new CreateClientUserCommand("member@example.com", "safe-password", "Member", UserRole.CLIENT));
+
+        MvcResult login = mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", "member@example.com")
+                        .param("password", "safe-password"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+        MockHttpSession authenticatedSession = (MockHttpSession) login.getRequest().getSession(false);
+
+        mockMvc.perform(get("/client/session-check").session(authenticatedSession))
+                .andExpect(status().isOk())
+                .andExpect(content().string("client"));
+
+        organizationService.deactivate(organizationId);
+
+        mockMvc.perform(get("/client/session-check").session(authenticatedSession))
+                .andExpect(status().isForbidden());
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    @RestController
+    static class ClientRouteTestController {
+
+        @GetMapping("/client/session-check")
+        String clientSessionCheck() {
+            return "client";
+        }
     }
 }

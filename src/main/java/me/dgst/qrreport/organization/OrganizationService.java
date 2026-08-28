@@ -31,10 +31,12 @@ public class OrganizationService {
     }
 
     public UUID create(CreateOrganizationCommand command) {
+        requireText(command.name(), "Organization name is required");
         return organizationRepository.save(new Organization(command.name(), command.businessRegistrationNumber())).getId();
     }
 
     public void update(UUID organizationId, UpdateOrganizationCommand command) {
+        requireText(command.name(), "Organization name is required");
         Organization organization = findOrganization(organizationId);
         organization.update(command.name(), command.businessRegistrationNumber());
     }
@@ -43,6 +45,11 @@ public class OrganizationService {
         if (command.role() != UserRole.CLIENT) {
             throw new IllegalArgumentException("Customer accounts must have the CLIENT role");
         }
+        if (command.email() == null || !command.email().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new IllegalArgumentException("Email is invalid");
+        }
+        requireText(command.password(), "Password is required");
+        requireText(command.displayName(), "Display name is required");
         Organization organization = findOrganization(organizationId);
         String email = command.email().toLowerCase(Locale.ROOT);
         if (appUserRepository.findByEmail(email).isPresent()) {
@@ -57,13 +64,17 @@ public class OrganizationService {
     }
 
     public void deactivate(UUID organizationId) {
+        deactivate(organizationId, null);
+    }
+
+    public void deactivate(UUID organizationId, UUID actorId) {
         Organization organization = findOrganization(organizationId);
         organization.deactivate();
         jdbcTemplate.update("""
-                        INSERT INTO audit_logs (id, action, target_type, target_id, change_summary)
-                        VALUES (gen_random_uuid(), ?, ?, ?, ?)
+                        INSERT INTO audit_logs (id, actor_id, action, target_type, target_id, change_summary)
+                        VALUES (gen_random_uuid(), ?, ?, ?, ?, ?)
                         """,
-                "ORGANIZATION_DEACTIVATED", "ORGANIZATION", organizationId, "Organization deactivated");
+                actorId, "ORGANIZATION_DEACTIVATED", "ORGANIZATION", organizationId, "Organization deactivated");
     }
 
     @Transactional(readOnly = true)
@@ -84,6 +95,12 @@ public class OrganizationService {
     private Organization findOrganization(UUID organizationId) {
         return organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new IllegalArgumentException("Organization not found"));
+    }
+
+    private void requireText(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(message);
+        }
     }
 }
 

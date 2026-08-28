@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.UUID;
 
+import me.dgst.qrreport.auth.AppUserPrincipal;
+import me.dgst.qrreport.auth.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -46,6 +49,9 @@ class AdminOrganizationControllerTest {
 
     @Autowired
     private OrganizationRepository organizationRepository;
+
+    @Autowired
+    private AppUserRepository appUserRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -113,5 +119,58 @@ class AdminOrganizationControllerTest {
         assertThat(organization.getName()).isEqualTo("Renamed Acme");
         assertThat(organization.getStatus()).isEqualTo(Organization.Status.INACTIVE);
         assertThat(jdbcTemplate.queryForObject("SELECT email FROM users", String.class)).isEqualTo("member@example.com");
+    }
+
+    @Test
+    void administratorReceivesActionableFormErrorForInvalidCustomerEmail() throws Exception {
+        UUID organizationId = organizationService.create(new CreateOrganizationCommand("Acme Cosmetics", null));
+
+        mockMvc.perform(post("/admin/organizations/{id}/users", organizationId)
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("email", "")
+                        .param("password", "safe-password")
+                        .param("displayName", "Member"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("admin/organizations/form"))
+                .andExpect(model().attribute("error", "Enter a valid, unique email address and try again."));
+    }
+
+    @Test
+    void administratorReceivesActionableFormErrorForDuplicateCustomerEmail() throws Exception {
+        UUID organizationId = organizationService.create(new CreateOrganizationCommand("Acme Cosmetics", null));
+        organizationService.createClientUser(organizationId,
+                new CreateClientUserCommand("member@example.com", "safe-password", "Member", me.dgst.qrreport.auth.UserRole.CLIENT));
+
+        mockMvc.perform(post("/admin/organizations/{id}/users", organizationId)
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("email", "Member@Example.com")
+                        .param("password", "safe-password")
+                        .param("displayName", "Other Member"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("admin/organizations/form"))
+                .andExpect(model().attribute("error", "Enter a valid, unique email address and try again."));
+    }
+
+    @Test
+    void deactivationAuditRecordsTheAuthenticatedAdministrator() throws Exception {
+        UUID organizationId = organizationService.create(new CreateOrganizationCommand("Acme Cosmetics", null));
+        AppUser administrator = appUserRepository.save(new AppUser(
+                null,
+                "admin@example.com",
+                new BCryptPasswordEncoder().encode("safe-password"),
+                "Administrator",
+                UserRole.ADMIN));
+
+        mockMvc.perform(post("/admin/organizations/{id}/deactivate", organizationId)
+                        .with(user(new AppUserPrincipal(administrator.getId(), null, "admin@example.com", UserRole.ADMIN)))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/organizations"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT actor_id FROM audit_logs WHERE action = 'ORGANIZATION_DEACTIVATED'", UUID.class))
+                .isEqualTo(administrator.getId());
     }
 }

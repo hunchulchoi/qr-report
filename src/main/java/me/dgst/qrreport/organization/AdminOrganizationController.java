@@ -2,7 +2,10 @@ package me.dgst.qrreport.organization;
 
 import java.util.UUID;
 
+import jakarta.servlet.http.HttpServletResponse;
+import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.auth.UserRole;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -56,15 +59,31 @@ public class AdminOrganizationController {
             @PathVariable UUID organizationId,
             @RequestParam String email,
             @RequestParam String password,
-            @RequestParam String displayName) {
-        organizationService.createClientUser(organizationId,
-                new CreateClientUserCommand(email, password, displayName, UserRole.CLIENT));
-        return "redirect:/admin/organizations/" + organizationId;
+            @RequestParam String displayName,
+            Model model,
+            HttpServletResponse response) {
+        try {
+            organizationService.createClientUser(organizationId,
+                    new CreateClientUserCommand(email, password, displayName, UserRole.CLIENT));
+            return "redirect:/admin/organizations/" + organizationId;
+        } catch (IllegalArgumentException exception) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            addFormModel(organizationId, model);
+            model.addAttribute("error", "Enter a valid, unique email address and try again.");
+            return "admin/organizations/form";
+        }
     }
 
     @PostMapping("/{organizationId}/deactivate")
-    String deactivate(@PathVariable UUID organizationId) {
-        organizationService.deactivate(organizationId);
+    String deactivate(
+            @PathVariable UUID organizationId,
+            @AuthenticationPrincipal AppUserPrincipal actor) {
+        organizationService.deactivate(organizationId, actor == null ? null : actor.userId());
         return "redirect:/admin/organizations";
+    }
+
+    private void addFormModel(UUID organizationId, Model model) {
+        model.addAttribute("organization", organizationService.findById(organizationId));
+        model.addAttribute("users", organizationService.findUsers(organizationId));
     }
 }

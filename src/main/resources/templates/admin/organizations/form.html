@@ -6,6 +6,7 @@
 </head>
 <body>
 <h1 th:text="${organization.name}">고객사</h1>
+<p th:if="${error}" th:text="${error}" role="alert">Please correct the form.</p>
 <form method="post" th:action="@{/admin/organizations/{id}(id=${organization.id})}">
     <label>고객사명 <input name="name" th:value="${organization.name}" required></label>
     <label>사업자등록번호 <input name="businessRegistrationNumber" th:value="${organization.businessRegistrationNumber}"></label>

@@ -2,6 +2,7 @@ package me.dgst.qrreport.config;
 
 import me.dgst.qrreport.auth.AppUserDetailsService;
 import me.dgst.qrreport.auth.AppUserPrincipal;
+import me.dgst.qrreport.auth.ClientOrganizationActiveFilter;
 import me.dgst.qrreport.auth.UserRole;
 
 import org.springframework.boot.web.servlet.ServletContextInitializer;
@@ -16,6 +17,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
@@ -36,10 +38,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, DaoAuthenticationProvider appUserAuthenticationProvider)
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            DaoAuthenticationProvider appUserAuthenticationProvider,
+            ClientOrganizationActiveFilter clientOrganizationActiveFilter)
             throws Exception {
         http
                 .authenticationProvider(appUserAuthenticationProvider)
+                .addFilterAfter(clientOrganizationActiveFilter, SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/login", "/logout", "/q/**", "/css/**", "/js/**", "/actuator/health").permitAll()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
