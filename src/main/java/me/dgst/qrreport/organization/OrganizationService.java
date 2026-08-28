@@ -94,13 +94,27 @@ public class OrganizationService {
 
     private Organization findOrganization(UUID organizationId) {
         return organizationRepository.findById(organizationId)
-                .orElseThrow(() -> new IllegalArgumentException("Organization not found"));
+                .orElseThrow(() -> new OrganizationNotFoundException(organizationId));
     }
 
     private void requireText(String value, String message) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(message);
+            throw new OrganizationValidationException(message);
         }
+    }
+}
+
+final class OrganizationNotFoundException extends IllegalArgumentException {
+
+    OrganizationNotFoundException(UUID organizationId) {
+        super("Organization not found: " + organizationId);
+    }
+}
+
+final class OrganizationValidationException extends IllegalArgumentException {
+
+    OrganizationValidationException(String message) {
+        super(message);
     }
 }
 

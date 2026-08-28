@@ -137,6 +137,43 @@ class AdminOrganizationControllerTest {
     }
 
     @Test
+    void missingOrganizationAccountPathReturnsNotFound() throws Exception {
+        mockMvc.perform(post("/admin/organizations/{id}/users", UUID.randomUUID())
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("email", "member@example.com")
+                        .param("password", "safe-password")
+                        .param("displayName", "Member"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void administratorReceivesActionableListErrorForBlankOrganizationNameOnCreate() throws Exception {
+        mockMvc.perform(post("/admin/organizations")
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("name", " ")
+                        .param("businessRegistrationNumber", "123-45-67890"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("admin/organizations/list"))
+                .andExpect(model().attribute("error", "Enter an organization name and try again."));
+    }
+
+    @Test
+    void administratorReceivesActionableFormErrorForBlankOrganizationNameOnUpdate() throws Exception {
+        UUID organizationId = organizationService.create(new CreateOrganizationCommand("Acme Cosmetics", null));
+
+        mockMvc.perform(post("/admin/organizations/{id}", organizationId)
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("name", " ")
+                        .param("businessRegistrationNumber", "123-45-67890"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("admin/organizations/form"))
+                .andExpect(model().attribute("error", "Enter an organization name and try again."));
+    }
+
+    @Test
     void administratorReceivesActionableFormErrorForDuplicateCustomerEmail() throws Exception {
         UUID organizationId = organizationService.create(new CreateOrganizationCommand("Acme Cosmetics", null));
         organizationService.createClientUser(organizationId,

@@ -6,6 +6,7 @@
 </head>
 <body>
 <h1>고객사 관리</h1>
+<p th:if="${error}" th:text="${error}" role="alert">Please correct the form.</p>
 <form method="post" th:action="@{/admin/organizations}">
     <label>고객사명 <input name="name" required></label>
     <label>사업자등록번호 <input name="businessRegistrationNumber"></label>

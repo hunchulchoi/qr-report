@@ -5,9 +5,11 @@ import java.util.UUID;
 import jakarta.servlet.http.HttpServletResponse;
 import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.auth.UserRole;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,9 +35,18 @@ public class AdminOrganizationController {
     @PostMapping
     String create(
             @RequestParam String name,
-            @RequestParam(required = false) String businessRegistrationNumber) {
-        organizationService.create(new CreateOrganizationCommand(name, businessRegistrationNumber));
-        return "redirect:/admin/organizations";
+            @RequestParam(required = false) String businessRegistrationNumber,
+            Model model,
+            HttpServletResponse response) {
+        try {
+            organizationService.create(new CreateOrganizationCommand(name, businessRegistrationNumber));
+            return "redirect:/admin/organizations";
+        } catch (OrganizationValidationException exception) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            model.addAttribute("organizations", organizationService.findAll());
+            model.addAttribute("error", "Enter an organization name and try again.");
+            return "admin/organizations/list";
+        }
     }
 
     @GetMapping("/{organizationId}")
@@ -49,9 +60,18 @@ public class AdminOrganizationController {
     String update(
             @PathVariable UUID organizationId,
             @RequestParam String name,
-            @RequestParam(required = false) String businessRegistrationNumber) {
-        organizationService.update(organizationId, new UpdateOrganizationCommand(name, businessRegistrationNumber));
-        return "redirect:/admin/organizations/" + organizationId;
+            @RequestParam(required = false) String businessRegistrationNumber,
+            Model model,
+            HttpServletResponse response) {
+        try {
+            organizationService.update(organizationId, new UpdateOrganizationCommand(name, businessRegistrationNumber));
+            return "redirect:/admin/organizations/" + organizationId;
+        } catch (OrganizationValidationException exception) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            addFormModel(organizationId, model);
+            model.addAttribute("error", "Enter an organization name and try again.");
+            return "admin/organizations/form";
+        }
     }
 
     @PostMapping("/{organizationId}/users")
@@ -66,6 +86,8 @@ public class AdminOrganizationController {
             organizationService.createClientUser(organizationId,
                     new CreateClientUserCommand(email, password, displayName, UserRole.CLIENT));
             return "redirect:/admin/organizations/" + organizationId;
+        } catch (OrganizationNotFoundException exception) {
+            throw exception;
         } catch (IllegalArgumentException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             addFormModel(organizationId, model);
@@ -85,5 +107,10 @@ public class AdminOrganizationController {
     private void addFormModel(UUID organizationId, Model model) {
         model.addAttribute("organization", organizationService.findById(organizationId));
         model.addAttribute("users", organizationService.findUsers(organizationId));
+    }
+
+    @ExceptionHandler(OrganizationNotFoundException.class)
+    ResponseEntity<Void> organizationNotFound() {
+        return ResponseEntity.notFound().build();
     }
 }
