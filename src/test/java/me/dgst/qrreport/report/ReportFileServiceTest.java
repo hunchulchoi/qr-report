@@ -34,9 +34,13 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -76,6 +80,9 @@ class ReportFileServiceTest {
     private MultipartConfigElement multipartConfig;
 
     @Autowired
+    private HandlerExceptionResolver handlerExceptionResolver;
+
+    @Autowired
     private RecordingObjectStorage objectStorage;
 
     private UUID organizationA;
@@ -113,6 +120,21 @@ class ReportFileServiceTest {
                         .with(user(admin()))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void servletMultipartLimitReturnsASafeActionablePayloadTooLargeResponse() throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        handlerExceptionResolver.resolveException(
+                new MockHttpServletRequest("POST", "/admin/reports/00000000-0000-0000-0000-000000000001/file"),
+                response,
+                null,
+                new MaxUploadSizeExceededException(ReportFileService.MAX_FILE_SIZE));
+
+        assertThat(response.getStatus()).isEqualTo(413);
+        assertThat(response.getContentType()).startsWith("text/html");
+        assertThat(response.getContentAsString()).isEqualTo("Uploaded file is too large. Maximum PDF size is 30 MiB.");
     }
 
     @Test
