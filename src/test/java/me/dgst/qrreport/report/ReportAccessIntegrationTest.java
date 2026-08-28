@@ -1,0 +1,164 @@
+package me.dgst.qrreport.report;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+import me.dgst.qrreport.auth.AppUserPrincipal;
+import me.dgst.qrreport.auth.UserRole;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Testcontainers
+class ReportAccessIntegrationTest {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
+            .withDatabaseName("qr_report_report_test")
+            .withUsername("qr_report_report_test")
+            .withPassword("qr_report_report_test");
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    private UUID organizationA;
+    private UUID organizationB;
+    private UUID reportA;
+    private UUID reportB;
+
+    @BeforeEach
+    void setUpReports() {
+        jdbcTemplate.update("DELETE FROM report_files");
+        jdbcTemplate.update("DELETE FROM qr_downloads");
+        jdbcTemplate.update("DELETE FROM qr_codes");
+        jdbcTemplate.update("DELETE FROM reports");
+        jdbcTemplate.update("DELETE FROM users");
+        jdbcTemplate.update("DELETE FROM organizations");
+
+        organizationA = createOrganization("Organization A");
+        organizationB = createOrganization("Organization B");
+        reportA = insertReport(organizationA, "A-100", "A product", "A test", "ACTIVE", null);
+        reportB = insertReport(organizationB, "B-200", "B product", "B test", "ACTIVE", null);
+    }
+
+    @Test
+    void clientSearchUsesTheAuthenticatedOrganizationInsteadOfAnOrganizationRequestParameter() throws Exception {
+        mockMvc.perform(get("/client/reports")
+                        .with(user(clientFor(organizationA)))
+                        .param("organizationId", organizationB.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("A-100")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("B-200"))));
+    }
+
+    @Test
+    void clientCannotOpenAnotherOrganizationsReportByDirectUuid() throws Exception {
+        mockMvc.perform(get("/client/reports/{reportId}", reportB).with(user(clientFor(organizationA))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void clientCanOpenItsOwnReportByDirectUuid() throws Exception {
+        mockMvc.perform(get("/client/reports/{reportId}", reportA).with(user(clientFor(organizationA))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("A-100")));
+    }
+
+    @Test
+    void clientSearchExcludesInactiveAndSoftDeletedReportsAndTreatsWildcardsAsLiteralText() throws Exception {
+        insertReport(organizationA, "A-300", "inactive product", "inactive test", "INACTIVE", null);
+        insertReport(organizationA, "A-400", "deleted product", "deleted test", "ACTIVE", LocalDate.now());
+        insertReport(organizationA, "A%500", "literal percent product", "literal percent test", "ACTIVE", null);
+
+        mockMvc.perform(get("/client/reports")
+                        .with(user(clientFor(organizationA)))
+                        .param("reportNumber", "%"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("A%500")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("A-100"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("A-300"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("A-400"))));
+    }
+
+    @Test
+    void duplicateReportNumberFailsWithoutCreatingAnotherReport() throws Exception {
+        mockMvc.perform(post("/admin/reports")
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("organizationId", organizationB.toString())
+                        .param("reportNumber", "A-100")
+                        .param("productName", "Duplicate product")
+                        .param("testName", "Duplicate test"))
+                .andExpect(status().isBadRequest());
+
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reports WHERE report_number = ?", Integer.class, "A-100"))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void adminCanRegisterAReport() throws Exception {
+        mockMvc.perform(post("/admin/reports")
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("organizationId", organizationA.toString())
+                        .param("reportNumber", "A-101")
+                        .param("productName", "Registered product")
+                        .param("testName", "Registered test"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/reports"));
+
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reports WHERE report_number = ?", Integer.class, "A-101"))
+                .isEqualTo(1);
+    }
+
+    private UUID createOrganization(String name) {
+        UUID organizationId = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO organizations (id, name) VALUES (?, ?)", organizationId, name);
+        return organizationId;
+    }
+
+    private UUID insertReport(
+            UUID organizationId,
+            String reportNumber,
+            String productName,
+            String testName,
+            String status,
+            LocalDate deletedAt) {
+        UUID reportId = UUID.randomUUID();
+        jdbcTemplate.update("""
+                        INSERT INTO reports (id, organization_id, report_number, product_name, test_name, status, deleted_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """,
+                reportId, organizationId, reportNumber, productName, testName, status, deletedAt);
+        return reportId;
+    }
+
+    private AppUserPrincipal clientFor(UUID organizationId) {
+        return new AppUserPrincipal(UUID.randomUUID(), organizationId, "client@example.com", UserRole.CLIENT);
+    }
+}

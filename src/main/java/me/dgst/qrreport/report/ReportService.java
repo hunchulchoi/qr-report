@@ -1,0 +1,101 @@
+package me.dgst.qrreport.report;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+import me.dgst.qrreport.organization.Organization;
+import me.dgst.qrreport.organization.OrganizationRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class ReportService {
+
+    private final ReportRepository reportRepository;
+    private final OrganizationRepository organizationRepository;
+
+    public ReportService(ReportRepository reportRepository, OrganizationRepository organizationRepository) {
+        this.reportRepository = reportRepository;
+        this.organizationRepository = organizationRepository;
+    }
+
+    public UUID create(CreateReportCommand command) {
+        if (command.organizationId() == null) {
+            throw new ReportValidationException("Organization is required");
+        }
+        validate(command.reportNumber(), command.productName(), command.testName(), command.status());
+        if (reportRepository.existsByReportNumber(command.reportNumber())) {
+            throw new DuplicateReportNumberException(command.reportNumber());
+        }
+        Organization organization = organizationRepository.findById(command.organizationId())
+                .orElseThrow(() -> new ReportNotFoundException(command.organizationId()));
+        return reportRepository.save(new Report(organization, command)).getId();
+    }
+
+    public void update(UUID reportId, UpdateReportCommand command) {
+        validate(command.reportNumber(), command.productName(), command.testName(), command.status());
+        Report report = reportRepository.findById(reportId).orElseThrow(() -> new ReportNotFoundException(reportId));
+        if (!report.getReportNumber().equals(command.reportNumber()) && reportRepository.existsByReportNumber(command.reportNumber())) {
+            throw new DuplicateReportNumberException(command.reportNumber());
+        }
+        report.update(command);
+    }
+
+    private void validate(String reportNumber, String productName, String testName, Report.Status status) {
+        requireText(reportNumber, "Report number is required");
+        requireText(productName, "Product name is required");
+        requireText(testName, "Test name is required");
+        if (status == null) {
+            throw new ReportValidationException("Report status is required");
+        }
+    }
+
+    private void requireText(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new ReportValidationException(message);
+        }
+    }
+}
+
+record CreateReportCommand(
+        UUID organizationId,
+        String reportNumber,
+        String productName,
+        String testName,
+        LocalDate testDate,
+        String resultSummary,
+        Report.Status status,
+        boolean publicPdfEnabled) {
+}
+
+record UpdateReportCommand(
+        String reportNumber,
+        String productName,
+        String testName,
+        LocalDate testDate,
+        String resultSummary,
+        Report.Status status,
+        boolean publicPdfEnabled) {
+}
+
+final class ReportNotFoundException extends IllegalArgumentException {
+
+    ReportNotFoundException(UUID reportId) {
+        super("Report not found: " + reportId);
+    }
+}
+
+final class ReportValidationException extends IllegalArgumentException {
+
+    ReportValidationException(String message) {
+        super(message);
+    }
+}
+
+final class DuplicateReportNumberException extends IllegalArgumentException {
+
+    DuplicateReportNumberException(String reportNumber) {
+        super("Report number is already in use: " + reportNumber);
+    }
+}

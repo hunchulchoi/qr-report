@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>보고서 관리</title>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+<h1>보고서 관리</h1>
+<p><a th:href="@{/admin/reports/new}">보고서 등록</a></p>
+<form th:action="@{/admin/reports}" method="get" hx-get="/admin/reports" hx-target="#report-results" hx-swap="outerHTML">
+    <label>보고서 번호 <input name="reportNumber" th:value="${search.reportNumber}"></label>
+    <label>제품명 <input name="productName" th:value="${search.productName}"></label>
+    <label>시험명 <input name="testName" th:value="${search.testName}"></label>
+    <input type="hidden" name="size" th:value="${search.size}">
+    <button type="submit">검색</button>
+</form>
+
+<table id="report-results" th:fragment="results">
+    <thead><tr><th>보고서 번호</th><th>고객사</th><th>제품명</th><th>시험명</th><th>상태</th><th>관리</th></tr></thead>
+    <tbody>
+    <tr th:each="report : ${reports.content}">
+        <td th:text="${report.reportNumber}">R-001</td>
+        <td th:text="${report.organizationName}">고객사</td>
+        <td th:text="${report.productName}">제품</td>
+        <td th:text="${report.testName}">시험</td>
+        <td th:text="${report.status}">ACTIVE</td>
+        <td><a th:href="@{/admin/reports/{id}(id=${report.id})}">열기</a></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
