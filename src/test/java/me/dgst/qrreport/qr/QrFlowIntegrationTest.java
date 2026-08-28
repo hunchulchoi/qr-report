@@ -1,0 +1,231 @@
+package me.dgst.qrreport.qr;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.io.InputStream;
+import java.net.URI;
+import java.time.LocalDate;
+import java.util.UUID;
+
+import me.dgst.qrreport.auth.AppUserPrincipal;
+import me.dgst.qrreport.auth.UserRole;
+import me.dgst.qrreport.storage.ObjectStorage;
+import me.dgst.qrreport.storage.StoredObject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@SpringBootTest(properties = "PUBLIC_BASE_URL=https://qr-report.devfor.link")
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Testcontainers
+@Import(QrFlowIntegrationTest.FakeStorageConfiguration.class)
+class QrFlowIntegrationTest {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
+            .withDatabaseName("qr_report_qr_test")
+            .withUsername("qr_report_qr_test")
+            .withPassword("qr_report_qr_test");
+
+    @Autowired
+    private QrService qrService;
+
+    @Autowired
+    private QrImageRenderer qrImageRenderer;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    private UUID organizationA;
+    private UUID organizationB;
+    private UUID reportA;
+    private AppUserPrincipal admin;
+
+    @BeforeEach
+    void setUp() {
+        jdbcTemplate.update("DELETE FROM audit_logs");
+        jdbcTemplate.update("DELETE FROM qr_downloads");
+        jdbcTemplate.update("DELETE FROM qr_codes");
+        jdbcTemplate.update("DELETE FROM report_files");
+        jdbcTemplate.update("DELETE FROM reports");
+        jdbcTemplate.update("DELETE FROM users");
+        jdbcTemplate.update("DELETE FROM organizations");
+        organizationA = insertOrganization("Safe Organization");
+        organizationB = insertOrganization("Other Organization");
+        reportA = insertReport(organizationA, "REPORT-100", false);
+        admin = insertUser(null, "ADMIN");
+    }
+
+    @Test
+    void issueIsIdempotentAndUsesAnOpaque256BitPublicToken() {
+        var first = qrService.issue(reportA, admin);
+        var second = qrService.issue(reportA, clientFor(organizationA));
+
+        assertThat(first.publicToken()).isEqualTo(second.publicToken())
+                .matches("[A-Za-z0-9_-]{43}");
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM qr_codes WHERE report_id = ?", Integer.class, reportA))
+                .isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("SELECT action FROM audit_logs WHERE target_id = ?", String.class, reportA))
+                .isEqualTo("QR_ISSUED");
+    }
+
+    @Test
+    void rendersDownloadSafePngAndSvgQrImagesForAuthorizedTenant() throws Exception {
+        qrService.issue(reportA, admin);
+
+        assertThat(qrImageRenderer.png("https://qr-report.devfor.link/q/token", 256))
+                .startsWith(new byte[] {(byte) 0x89, 'P', 'N', 'G'});
+        assertThat(qrImageRenderer.svg("https://qr-report.devfor.link/q/token", 256))
+                .startsWith("<?xml")
+                .contains("<svg")
+                .contains("viewBox=");
+
+        mockMvc.perform(get("/reports/{reportId}/qr.png", reportA).with(user(clientFor(organizationA))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"))
+                .andExpect(header().string("Content-Disposition", "attachment; filename=\"report-qr.png\""));
+        mockMvc.perform(get("/reports/{reportId}/qr.svg", reportA).with(user(clientFor(organizationA))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/svg+xml"))
+                .andExpect(header().string("Content-Disposition", "attachment; filename=\"report-qr.svg\""));
+
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM qr_downloads", Integer.class)).isEqualTo(2);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'QR_DOWNLOADED'", Integer.class))
+                .isEqualTo(2);
+    }
+
+    @Test
+    void clientCannotDownloadAnotherOrganizationsQr() throws Exception {
+        qrService.issue(reportA, admin);
+
+        mockMvc.perform(get("/reports/{reportId}/qr.png", reportA).with(user(clientFor(organizationB))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void publicPageShowsOnlyApprovedFieldsAndHidesThePdfWhenDisabled() throws Exception {
+        var qr = qrService.issue(reportA, admin);
+
+        mockMvc.perform(get("/q/{token}", qr.publicToken()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Safety test")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("REPORT-100")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Safe product")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("2026-08-28")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Public summary")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Safe Organization")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("noindex,nofollow")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("signed-pdf"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(reportA.toString()))));
+    }
+
+    @Test
+    void publicPageExposesOnlyAnActivePdfThroughASignedUrlWhenEnabled() throws Exception {
+        UUID publicReport = insertReport(organizationA, "REPORT-200", true);
+        insertActivePdf(publicReport, "reports/private-object.pdf");
+        var qr = qrService.issue(publicReport, admin);
+
+        mockMvc.perform(get("/q/{token}", qr.publicToken()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/q/" + qr.publicToken() + "/file")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("private-object.pdf"))));
+        mockMvc.perform(get("/q/{token}/file", qr.publicToken()))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "https://storage.example.test/signed-pdf"));
+    }
+
+    @Test
+    void inactiveQrShowsTheUnavailablePage() throws Exception {
+        var qr = qrService.issue(reportA, admin);
+        jdbcTemplate.update("UPDATE qr_codes SET status = 'INACTIVE' WHERE public_token = ?", qr.publicToken());
+
+        mockMvc.perform(get("/q/{token}", qr.publicToken()))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("This QR code is unavailable")));
+    }
+
+    private UUID insertOrganization(String name) {
+        UUID id = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO organizations (id, name) VALUES (?, ?)", id, name);
+        return id;
+    }
+
+    private UUID insertReport(UUID organizationId, String reportNumber, boolean publicPdfEnabled) {
+        UUID id = UUID.randomUUID();
+        jdbcTemplate.update("""
+                        INSERT INTO reports (id, organization_id, report_number, product_name, test_name, test_date, result_summary, status, public_pdf_enabled)
+                        VALUES (?, ?, ?, 'Safe product', 'Safety test', ?, 'Public summary', 'ACTIVE', ?)
+                        """,
+                id, organizationId, reportNumber, LocalDate.of(2026, 8, 28), publicPdfEnabled);
+        return id;
+    }
+
+    private void insertActivePdf(UUID reportId, String objectKey) {
+        jdbcTemplate.update("""
+                        INSERT INTO report_files (id, report_id, object_key, original_filename, content_type, size_bytes, version, status)
+                        VALUES (?, ?, ?, 'report.pdf', 'application/pdf', 12, 1, 'ACTIVE')
+                        """,
+                UUID.randomUUID(), reportId, objectKey);
+    }
+
+    private AppUserPrincipal insertUser(UUID organizationId, String role) {
+        UUID id = UUID.randomUUID();
+        jdbcTemplate.update("""
+                        INSERT INTO users (id, organization_id, email, password_hash, display_name, role, status)
+                        VALUES (?, ?, ?, 'hash', 'Test user', ?, 'ACTIVE')
+                        """,
+                id, organizationId, role.toLowerCase() + id + "@example.com", role);
+        return new AppUserPrincipal(id, organizationId, role.toLowerCase() + "@example.com", UserRole.valueOf(role));
+    }
+
+    private AppUserPrincipal clientFor(UUID organizationId) {
+        return insertUser(organizationId, "CLIENT");
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class FakeStorageConfiguration {
+
+        @Bean
+        @Primary
+        ObjectStorage objectStorage() {
+            return new ObjectStorage() {
+                @Override
+                public StoredObject put(String key, InputStream input, long size, String contentType) {
+                    return new StoredObject(key, size, contentType);
+                }
+
+                @Override
+                public URI presignGet(String key, java.time.Duration ttl) {
+                    return URI.create("https://storage.example.test/signed-pdf");
+                }
+
+                @Override
+                public void delete(String key) {
+                }
+            };
+        }
+    }
+}

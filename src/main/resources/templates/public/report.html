@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Report verification</title>
+</head>
+<body>
+<main>
+    <h1>Report verification</h1>
+    <dl>
+        <dt>Test name</dt><dd th:text="${report.testName}"></dd>
+        <dt>Report number</dt><dd th:text="${report.reportNumber}"></dd>
+        <dt>Product name</dt><dd th:text="${report.productName}"></dd>
+        <dt>Test date</dt><dd th:text="${report.testDate}"></dd>
+        <dt>Summary</dt><dd th:text="${report.resultSummary}"></dd>
+        <dt>Organization</dt><dd th:text="${report.organizationName}"></dd>
+    </dl>
+    <a th:if="${report.pdfUrl != null}" th:href="${report.pdfUrl}">Download PDF</a>
+</main>
+</body>
+</html>
