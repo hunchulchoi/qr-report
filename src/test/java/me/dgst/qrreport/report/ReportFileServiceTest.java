@@ -2,6 +2,11 @@ package me.dgst.qrreport.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.InputStream;
 import java.net.URI;
@@ -10,6 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.servlet.MultipartConfigElement;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.auth.UserRole;
 import me.dgst.qrreport.storage.ObjectStorage;
@@ -17,6 +25,7 @@ import me.dgst.qrreport.storage.StoredObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -25,13 +34,17 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
 @Testcontainers
@@ -52,6 +65,15 @@ class ReportFileServiceTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private MultipartConfigElement multipartConfig;
 
     @Autowired
     private RecordingObjectStorage objectStorage;
@@ -76,6 +98,21 @@ class ReportFileServiceTest {
                 .isInstanceOf(ReportFileValidationException.class);
         assertThat(fileCount()).isZero();
         assertThat(objectStorage.putKeys).isEmpty();
+    }
+
+    @Test
+    void multipartConfigurationAllowsAThirtyMebibytePdfWithRequestOverhead() throws Exception {
+        byte[] maximumPdf = new byte[(int) ReportFileService.MAX_FILE_SIZE];
+        System.arraycopy(PDF, 0, maximumPdf, 0, PDF.length);
+        MockMultipartFile file = new MockMultipartFile("file", "report.pdf", "application/pdf", maximumPdf);
+
+        assertThat(multipartConfig.getMaxFileSize()).isGreaterThanOrEqualTo(ReportFileService.MAX_FILE_SIZE);
+        assertThat(multipartConfig.getMaxRequestSize()).isGreaterThan(ReportFileService.MAX_FILE_SIZE);
+        mockMvc.perform(multipart("/admin/reports/{reportId}/file", reportA)
+                        .file(file)
+                        .with(user(admin()))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
     }
 
     @Test
@@ -142,6 +179,26 @@ class ReportFileServiceTest {
 
         assertThatThrownBy(() -> reportFileService.download(reportA, clientFor(organizationB)))
                 .isInstanceOf(ReportFileNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"DRAFT", "INACTIVE"})
+    void clientCannotDownloadADraftOrInactiveReport(String reportStatus) {
+        reportFileService.upload(reportA, pdf("report.pdf"), admin());
+        jdbcTemplate.update("UPDATE reports SET status = ? WHERE id = ?", reportStatus, reportA);
+        entityManager.clear();
+
+        assertThatThrownBy(() -> reportFileService.download(reportA, clientFor(organizationA)))
+                .isInstanceOf(ReportFileNotFoundException.class);
+    }
+
+    @Test
+    void inactiveOrganizationClientCannotUseTheGenericDownloadRoute() throws Exception {
+        reportFileService.upload(reportA, pdf("report.pdf"), admin());
+        jdbcTemplate.update("UPDATE organizations SET status = 'INACTIVE' WHERE id = ?", organizationA);
+
+        mockMvc.perform(get("/reports/{reportId}/file", reportA).with(user(clientFor(organizationA))))
+                .andExpect(status().isForbidden());
     }
 
     @Test

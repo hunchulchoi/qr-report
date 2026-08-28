@@ -24,7 +24,10 @@ public class ClientOrganizationActiveFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !request.getRequestURI().startsWith(request.getContextPath() + "/client");
+        String requestPath = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        return !requestPath.startsWith(contextPath + "/client")
+                && !requestPath.startsWith(contextPath + "/reports/");
     }
 
     @Override

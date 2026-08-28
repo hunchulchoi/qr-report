@@ -30,6 +30,7 @@ public class S3ObjectStorage implements ObjectStorage {
 
     public S3ObjectStorage(
             @Value("${S3_ENDPOINT:}") String endpoint,
+            @Value("${S3_PUBLIC_URL:}") String publicUrl,
             @Value("${S3_BUCKET:qr-report}") String bucket,
             @Value("${S3_ACCESS_KEY_ID:}") String accessKeyId,
             @Value("${S3_SECRET_ACCESS_KEY:}") String secretAccessKey,
@@ -47,9 +48,11 @@ public class S3ObjectStorage implements ObjectStorage {
                 .credentialsProvider(credentialsProvider)
                 .serviceConfiguration(s3Configuration);
         if (!endpoint.isBlank()) {
-            URI endpointUri = URI.create(endpoint);
-            clientBuilder.endpointOverride(endpointUri);
-            presignerBuilder.endpointOverride(endpointUri);
+            clientBuilder.endpointOverride(URI.create(endpoint));
+        }
+        String presigningEndpoint = publicUrl.isBlank() ? endpoint : publicUrl;
+        if (!presigningEndpoint.isBlank()) {
+            presignerBuilder.endpointOverride(URI.create(presigningEndpoint));
         }
         this.s3Client = clientBuilder.build();
         this.s3Presigner = presignerBuilder.build();

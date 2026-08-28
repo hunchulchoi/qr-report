@@ -95,8 +95,11 @@ public class ReportFileService {
         if (actor.role() == UserRole.ADMIN) {
             return report;
         }
-        if (actor.role() == UserRole.CLIENT && report.getOrganization().getId().equals(actor.organizationId())) {
-            return report;
+        if (actor.role() == UserRole.CLIENT) {
+            if (report.getStatus() == Report.Status.ACTIVE
+                    && report.getOrganization().getId().equals(actor.organizationId())) {
+                return report;
+            }
         }
         throw new ReportFileNotFoundException(reportId);
     }
