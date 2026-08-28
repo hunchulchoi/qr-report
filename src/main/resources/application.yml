@@ -6,6 +6,13 @@ spring:
   flyway:
     enabled: true
 
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+
 management:
   endpoints:
     web:
