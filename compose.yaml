@@ -1,6 +1,30 @@
 services:
+  app:
+    build:
+      context: .
+    env_file:
+      - .env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-qrreport}
+      S3_ENDPOINT: http://minio:9000
+    restart: unless-stopped
+    networks:
+      - traefik
+      - postgres
+      - minio
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik_default
+      traefik.http.routers.qr-report.entrypoints: web,websecure
+      traefik.http.routers.qr-report.rule: Host(`qr-report.devfor.link`)
+      traefik.http.routers.qr-report.service: qr-report
+      traefik.http.routers.qr-report.tls: "true"
+      traefik.http.services.qr-report.loadbalancer.server.port: "8080"
+
   postgres:
     image: postgres:16-alpine
+    profiles: [dev]
     env_file:
       - .env
     environment:
@@ -14,3 +38,14 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+networks:
+  traefik:
+    external: true
+    name: traefik_default
+  postgres:
+    external: true
+    name: postgres_default
+  minio:
+    external: true
+    name: minio_default
