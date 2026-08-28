@@ -1,6 +1,8 @@
 package me.dgst.qrreport.config;
 
 import me.dgst.qrreport.auth.AppUserDetailsService;
+import me.dgst.qrreport.auth.AppUserPrincipal;
+import me.dgst.qrreport.auth.UserRole;
 
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
@@ -46,7 +48,11 @@ public class SecurityConfig {
                 .formLogin(formLogin -> formLogin
                         .loginPage("/login")
                         .usernameParameter("email")
-                        .defaultSuccessUrl("/admin", true)
+                        .successHandler((request, response, authentication) -> {
+                            var principal = (AppUserPrincipal) authentication.getPrincipal();
+                            var destination = principal.role() == UserRole.ADMIN ? "/admin" : "/client";
+                            response.sendRedirect(request.getContextPath() + destination);
+                        })
                         .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout

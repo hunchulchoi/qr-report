@@ -115,6 +115,18 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void clientDatabaseUserIsRedirectedToClientRouteAfterLogin() throws Exception {
+        insertUser("client@example.com", "correct-password", "CLIENT", "ACTIVE");
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", "client@example.com")
+                        .param("password", "correct-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/client"));
+    }
+
+    @Test
     void disabledUserCannotAuthenticate() throws Exception {
         insertUser("disabled@example.com", "correct-password", "CLIENT", "DISABLED");
 
