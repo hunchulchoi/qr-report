@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${organization.name} + ' 고객사 관리'">고객사 관리</title>
+</head>
+<body>
+<h1 th:text="${organization.name}">고객사</h1>
+<form method="post" th:action="@{/admin/organizations/{id}(id=${organization.id})}">
+    <label>고객사명 <input name="name" th:value="${organization.name}" required></label>
+    <label>사업자등록번호 <input name="businessRegistrationNumber" th:value="${organization.businessRegistrationNumber}"></label>
+    <button type="submit">저장</button>
+</form>
+
+<h2>고객사 계정</h2>
+<form method="post" th:action="@{/admin/organizations/{id}/users(id=${organization.id})}">
+    <label>이메일 <input type="email" name="email" required></label>
+    <label>이름 <input name="displayName" required></label>
+    <label>비밀번호 <input type="password" name="password" required></label>
+    <button type="submit">계정 추가</button>
+</form>
+<ul>
+    <li th:each="user : ${users}" th:text="${user.email}">member@example.com</li>
+</ul>
+
+<form method="post" th:action="@{/admin/organizations/{id}/deactivate(id=${organization.id})}" th:if="${organization.status.name() == 'ACTIVE'}">
+    <button type="submit">고객사 비활성화</button>
+</form>
+<p><a th:href="@{/admin/organizations}">목록으로</a></p>
+</body>
+</html>

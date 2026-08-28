@@ -20,9 +20,13 @@ public class AppUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) {
         return jdbcTemplate.query("""
-                        SELECT id, organization_id, email, password_hash, role, status
-                        FROM users
-                        WHERE lower(email) = lower(?)
+                        SELECT u.id, u.organization_id, u.email, u.password_hash, u.role,
+                               CASE WHEN u.status = 'ACTIVE'
+                                      AND (u.role = 'ADMIN' OR o.status = 'ACTIVE')
+                                    THEN TRUE ELSE FALSE END AS enabled
+                        FROM users u
+                        LEFT JOIN organizations o ON o.id = u.organization_id
+                        WHERE lower(u.email) = lower(?)
                         """,
                 (resultSet, rowNumber) -> AppUserPrincipal.authenticated(
                         resultSet.getObject("id", UUID.class),
@@ -30,7 +34,7 @@ public class AppUserDetailsService implements UserDetailsService {
                         resultSet.getString("email"),
                         UserRole.valueOf(resultSet.getString("role")),
                         resultSet.getString("password_hash"),
-                        "ACTIVE".equals(resultSet.getString("status"))),
+                        resultSet.getBoolean("enabled")),
                 email).stream().findFirst()
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
