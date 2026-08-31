@@ -17,11 +17,15 @@ import me.dgst.qrreport.storage.ObjectStorage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
 public class QrService {
+
+    private static final Logger log = LoggerFactory.getLogger(QrService.class);
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Duration PUBLIC_PDF_TTL = Duration.ofMinutes(5);
@@ -76,7 +80,11 @@ public class QrService {
                 .orElseThrow(() -> new QrNotFoundException(reportId));
         jdbcTemplate.update("INSERT INTO qr_downloads (id, qr_code_id, downloaded_by, format) VALUES (?, ?, ?, ?)",
                 UUID.randomUUID(), qrCode.getId(), actor.userId(), format);
-        auditService.recordAs(actor.userId(), AuditAction.QR_DOWNLOADED, "REPORT_QR", reportId, Map.of("format", format));
+        try {
+            auditService.recordAs(actor.userId(), AuditAction.QR_DOWNLOADED, "REPORT_QR", reportId, Map.of("format", format));
+        } catch (RuntimeException exception) {
+            log.warn("Audit logging failed for QR download {}", reportId, exception);
+        }
         return view(qrCode);
     }
 

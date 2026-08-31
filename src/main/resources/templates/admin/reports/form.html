@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, ${report == null ? '보고서 등록' : '보고서 수정'}, 'reports')}">
 <head>
     <meta charset="UTF-8">
     <title th:text="${report == null ? '보고서 등록' : '보고서 수정'}">보고서</title>
 </head>
-<body>
-<h1 th:text="${report == null ? '보고서 등록' : '보고서 수정'}">보고서</h1>
+<body><section aria-labelledby="page-title">
+<h1 id="page-title" th:text="${report == null ? '보고서 등록' : '보고서 수정'}">보고서</h1>
 <p th:if="${error}" th:text="${error}" role="alert">Please correct the form.</p>
 
 <form th:if="${report == null}" method="post" th:action="@{/admin/reports}">
@@ -43,5 +43,5 @@
     <button type="submit">저장</button>
 </form>
 <p><a th:href="@{/admin/reports}">목록으로</a></p>
-</body>
+</section></body>
 </html>

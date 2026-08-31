@@ -1,7 +1,6 @@
 <!doctype html>
-<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, '감사 로그', 'audit')}">
 <body>
-<div th:replace="~{layout/base :: layout(~{::section}, '감사 로그', 'audit')}">
 <section aria-labelledby="page-title">
     <div class="page-heading"><div><h1 id="page-title">감사 로그</h1><p>주요 작업의 작업자, 대상, 변경 요약 및 접속 IP를 확인합니다.</p></div></div>
     <div class="card"><div class="table-scroll"><table class="responsive-table"><caption>감사 로그 목록</caption><thead><tr><th scope="col">발생 일시</th><th scope="col">작업자</th><th scope="col">작업 유형</th><th scope="col">대상</th><th scope="col">변경 요약</th><th scope="col">IP 주소</th></tr></thead><tbody>
@@ -10,6 +9,5 @@
     </tbody></table></div></div>
     <nav class="pagination" aria-label="감사 로그 페이지"><a class="btn btn-outline" th:if="${page > 0}" th:href="@{/admin/audit(page=${page - 1})}">이전</a><span th:text="${page + 1} + ' 페이지'">1 페이지</span><a class="btn btn-outline" th:if="${hasNext}" th:href="@{/admin/audit(page=${page + 1})}">다음</a></nav>
 </section>
-</div>
 </body>
 </html>

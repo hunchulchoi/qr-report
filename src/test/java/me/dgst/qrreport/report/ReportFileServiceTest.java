@@ -2,6 +2,8 @@ package me.dgst.qrreport.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -20,6 +22,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.auth.UserRole;
+import me.dgst.qrreport.audit.AuditService;
 import me.dgst.qrreport.storage.ObjectStorage;
 import me.dgst.qrreport.storage.StoredObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -84,6 +88,9 @@ class ReportFileServiceTest {
 
     @Autowired
     private RecordingObjectStorage objectStorage;
+
+    @MockBean
+    private AuditService auditService;
 
     private UUID organizationA;
     private UUID organizationB;
@@ -242,6 +249,16 @@ class ReportFileServiceTest {
         assertThat(download).isEqualTo(URI.create("https://storage.example.test/signed-download"));
         assertThat(objectStorage.presignRequests).containsExactly(new PresignRequest(
                 objectStorage.putKeys.getFirst(), Duration.ofMinutes(5)));
+    }
+
+    @Test
+    void downloadStillReturnsTheSignedUrlWhenAuditPersistenceFails() {
+        reportFileService.upload(reportA, pdf("report.pdf"), admin());
+        doThrow(new RuntimeException("audit database unavailable"))
+                .when(auditService).recordAs(any(), any(), any(), any(), any());
+
+        assertThat(reportFileService.download(reportA, admin()))
+                .isEqualTo(URI.create("https://storage.example.test/signed-download"));
     }
 
     private MockMultipartFile pdf(String filename) {

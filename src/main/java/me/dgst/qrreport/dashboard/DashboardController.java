@@ -8,6 +8,8 @@ import java.util.UUID;
 
 import me.dgst.qrreport.auth.AppUserPrincipal;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -37,6 +39,9 @@ public class DashboardController {
 
     @GetMapping("/client")
     String clientDashboard(@AuthenticationPrincipal AppUserPrincipal principal, Model model) {
+        if (principal == null || principal.organizationId() == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         UUID organizationId = principal.organizationId();
         model.addAttribute("assignedReportCount", count("SELECT count(*) FROM reports WHERE organization_id = ? AND deleted_at IS NULL", organizationId));
         model.addAttribute("issuedQrCount", count("""

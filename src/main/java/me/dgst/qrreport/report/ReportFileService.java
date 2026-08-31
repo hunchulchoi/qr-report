@@ -76,8 +76,12 @@ public class ReportFileService {
         ReportFile file = reportFileRepository.findFirstByReportIdAndStatusOrderByVersionDesc(reportId, ReportFile.Status.ACTIVE)
                 .orElseThrow(() -> new ReportFileNotFoundException(reportId));
         URI url = objectStorage.presignGet(file.getObjectKey(), DOWNLOAD_URL_TTL);
-        auditService.recordAs(actor.userId(), AuditAction.FILE_DOWNLOADED, "REPORT", reportId,
-                Map.of("version", file.getVersion()));
+        try {
+            auditService.recordAs(actor.userId(), AuditAction.FILE_DOWNLOADED, "REPORT", reportId,
+                    Map.of("version", file.getVersion()));
+        } catch (RuntimeException exception) {
+            log.warn("Audit logging failed for report file download {}", reportId, exception);
+        }
         return url;
     }
 

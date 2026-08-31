@@ -1,26 +1,26 @@
 <!doctype html>
-<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, '고객사 관리', 'organizations')}">
 <head>
     <meta charset="UTF-8">
     <title>고객사 관리</title>
 </head>
-<body>
-<h1>고객사 관리</h1>
+<body><section aria-labelledby="page-title">
+<h1 id="page-title">고객사 관리</h1>
 <p th:if="${error}" th:text="${error}" role="alert">Please correct the form.</p>
 <form method="post" th:action="@{/admin/organizations}">
     <label>고객사명 <input name="name" required></label>
     <label>사업자등록번호 <input name="businessRegistrationNumber"></label>
     <button type="submit">고객사 추가</button>
 </form>
-<table>
-    <thead><tr><th>고객사</th><th>상태</th><th>관리</th></tr></thead>
+<table class="responsive-table">
+    <caption class="sr-only">고객사 목록</caption><thead><tr><th scope="col">고객사</th><th scope="col">상태</th><th scope="col">관리</th></tr></thead>
     <tbody>
     <tr th:each="organization : ${organizations}">
-        <td th:text="${organization.name}">고객사</td>
-        <td th:text="${organization.status}">ACTIVE</td>
-        <td><a th:href="@{/admin/organizations/{id}(id=${organization.id})}">열기</a></td>
+        <td data-label="고객사" th:text="${organization.name}">고객사</td>
+        <td data-label="상태" th:text="${organization.status}">ACTIVE</td>
+        <td data-label="관리"><a class="btn btn-outline" th:href="@{/admin/organizations/{id}(id=${organization.id})}">열기</a></td>
     </tr>
     </tbody>
 </table>
-</body>
+</section></body>
 </html>

@@ -1,5 +1,6 @@
 package me.dgst.qrreport.dashboard;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -18,6 +19,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -73,6 +75,18 @@ class DashboardControllerTest {
     }
 
     @Test
+    void dashboardUsesOneHtmlDocumentWithOneBodyAndLandmarks() throws Exception {
+        MvcResult result = mockMvc.perform(get("/admin").with(user(admin())))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String html = result.getResponse().getContentAsString();
+        assertThat(occurrences(html, "<html")).isEqualTo(1);
+        assertThat(occurrences(html, "<body")).isEqualTo(1);
+        assertThat(occurrences(html, "<main")).isEqualTo(1);
+    }
+
+    @Test
     void clientDashboardDisplaysOnlyItsOrganizationReportsAndClientNavigation() throws Exception {
         mockMvc.perform(get("/client").with(user(client(organizationA))))
                 .andExpect(status().isOk())
@@ -102,5 +116,9 @@ class DashboardControllerTest {
 
     private AppUserPrincipal client(UUID organizationId) {
         return new AppUserPrincipal(UUID.randomUUID(), organizationId, "client@example.com", UserRole.CLIENT);
+    }
+
+    private int occurrences(String value, String fragment) {
+        return value.split(java.util.regex.Pattern.quote(fragment), -1).length - 1;
     }
 }

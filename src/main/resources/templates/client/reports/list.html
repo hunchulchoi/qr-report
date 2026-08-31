@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, '내 보고서', 'reports')}">
 <head>
     <meta charset="UTF-8">
     <title>내 보고서</title>
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
-<body>
-<h1>내 보고서</h1>
+<body><section aria-labelledby="page-title">
+<h1 id="page-title">내 보고서</h1>
 <form th:action="@{/client/reports}" method="get" hx-get="/client/reports" hx-target="#report-results" hx-swap="outerHTML">
     <label>보고서 번호 <input name="reportNumber" th:value="${search.reportNumber}"></label>
     <label>제품명 <input name="productName" th:value="${search.productName}"></label>
@@ -15,17 +15,17 @@
     <button type="submit">검색</button>
 </form>
 
-<table id="report-results" th:fragment="results">
-    <thead><tr><th>보고서 번호</th><th>제품명</th><th>시험명</th><th>시험일</th><th>보기</th></tr></thead>
+<table id="report-results" th:fragment="results" class="responsive-table">
+    <caption class="sr-only">내 보고서 검색 결과</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">제품명</th><th scope="col">시험명</th><th scope="col">시험일</th><th scope="col">보기</th></tr></thead>
     <tbody>
     <tr th:each="report : ${reports.content}">
-        <td th:text="${report.reportNumber}">R-001</td>
-        <td th:text="${report.productName}">제품</td>
-        <td th:text="${report.testName}">시험</td>
-        <td th:text="${report.testDate}">2026-08-28</td>
-        <td><a th:href="@{/client/reports/{id}(id=${report.id})}">보기</a></td>
+        <td data-label="보고서 번호" th:text="${report.reportNumber}">R-001</td>
+        <td data-label="제품명" th:text="${report.productName}">제품</td>
+        <td data-label="시험명" th:text="${report.testName}">시험</td>
+        <td data-label="시험일" th:text="${report.testDate}">2026-08-28</td>
+        <td data-label="보기"><a class="btn btn-outline" th:href="@{/client/reports/{id}(id=${report.id})}">보기</a></td>
     </tr>
     </tbody>
 </table>
-</body>
+</section></body>
 </html>

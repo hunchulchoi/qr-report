@@ -1,7 +1,6 @@
 <!doctype html>
-<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, '고객사 대시보드', 'dashboard')}">
 <body>
-<div th:replace="~{layout/base :: layout(~{::section}, '고객사 대시보드', 'dashboard')}">
 <section aria-labelledby="page-title">
     <div class="page-heading"><div><h1 id="page-title">대시보드</h1><p><span th:text="${organizationName ?: '고객사'}">고객사</span> 워크스페이스의 배정 보고서를 확인합니다.</p></div><a class="btn btn-primary" th:href="@{/client/reports}">내 보고서 보기</a></div>
     <div class="metric-grid metric-grid-three" aria-label="내 보고서 지표">
@@ -14,6 +13,5 @@
         <tr th:if="${#lists.isEmpty(recentReports)}"><td colspan="4"><div class="empty-state">배정된 보고서가 없습니다. 담당자에게 문의해 주세요.</div></td></tr>
     </tbody></table></div></section>
 </section>
-</div>
 </body>
 </html>

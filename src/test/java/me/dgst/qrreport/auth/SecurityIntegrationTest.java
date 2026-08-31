@@ -90,6 +90,13 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void administratorCannotOpenClientRoute() throws Exception {
+        mockMvc.perform(get("/client").with(user(new AppUserPrincipal(
+                        UUID.randomUUID(), null, "admin@example.com", UserRole.ADMIN))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void validDatabaseUserLogsInAndRotatesTheSessionId() throws Exception {
         insertUser("admin@example.com", "correct-password", "ADMIN", "ACTIVE");
         var unauthenticatedSession = new MockHttpSession();

@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.io.InputStream;
 import java.net.URI;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 
 import me.dgst.qrreport.auth.AppUserPrincipal;
@@ -61,6 +62,7 @@ class AuditIntegrationTest {
             .withPassword("qr_report_audit_test");
 
     @Autowired private JdbcTemplate jdbcTemplate;
+    @Autowired private AuditService auditService;
     @Autowired private TransactionTemplate transactionTemplate;
     @Autowired private ReportFileService reportFileService;
     @Autowired private QrService qrService;
@@ -156,6 +158,19 @@ class AuditIntegrationTest {
                     .doesNotContain("TOP SECRET file body")
                     .doesNotContain("confidential.pdf");
         });
+    }
+
+    @Test
+    void usesTheForwardedClientAddressWhenTheTrustedProxySuppliesIt() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("10.0.0.5");
+        request.addHeader("X-Forwarded-For", "198.51.100.73, 10.0.0.5");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+        auditService.record(AuditAction.REPORT_UPDATED, "REPORT", UUID.randomUUID(), Map.of("status", "ACTIVE"));
+
+        assertThat(jdbcTemplate.queryForObject("SELECT ip_address FROM audit_logs", String.class))
+                .isEqualTo("198.51.100.73");
     }
 
     private MockHttpServletRequest withAuditIp(MockHttpServletRequest request) {

@@ -1,17 +1,14 @@
 <!doctype html>
-<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, ${report.reportNumber}, 'reports')}">
 <head>
     <meta charset="UTF-8">
     <title th:text="${report.reportNumber}">보고서</title>
 </head>
 <body>
-<h1 th:text="${report.reportNumber}">R-001</h1>
-<dl>
-    <dt>제품명</dt><dd th:text="${report.productName}">제품</dd>
-    <dt>시험명</dt><dd th:text="${report.testName}">시험</dd>
-    <dt>시험일</dt><dd th:text="${report.testDate}">2026-08-28</dd>
-    <dt>결과 요약</dt><dd th:text="${report.resultSummary}">결과</dd>
-</dl>
-<p><a th:href="@{/client/reports}">목록으로</a></p>
+<section aria-labelledby="page-title">
+    <div class="page-heading"><div><a th:href="@{/client/reports}">← 내 보고서 목록</a><h1 id="page-title" th:text="${report.productName}">제품명</h1><p class="mono" th:text="${report.reportNumber}">R-001</p></div>
+        <div class="action-group"><a class="btn btn-primary" th:if="${hasActiveFile}" th:href="@{/reports/{id}/file(id=${report.id})}">원본 PDF 다운로드</a><a class="btn btn-outline" th:if="${hasActiveQr}" th:href="@{/reports/{id}/qr.png(id=${report.id})}">QR PNG 다운로드</a><a class="btn btn-outline" th:if="${hasActiveQr}" th:href="@{/reports/{id}/qr.svg(id=${report.id})}">QR SVG 다운로드</a></div></div>
+    <section class="card" aria-labelledby="summary-title"><div class="card-heading"><h2 id="summary-title">임상시험 상세 정보</h2></div><table class="responsive-table"><caption class="sr-only">임상시험 보고서 상세</caption><tbody><tr><th scope="row">제품명</th><td data-label="제품명" th:text="${report.productName}">제품</td></tr><tr><th scope="row">시험명</th><td data-label="시험명" th:text="${report.testName}">시험</td></tr><tr><th scope="row">시험일</th><td data-label="시험일" th:text="${report.testDate ?: '미지정'}">2026-08-28</td></tr><tr><th scope="row">결과 요약</th><td data-label="결과 요약" th:text="${report.resultSummary ?: '등록된 요약 정보가 없습니다.'}">결과</td></tr></tbody></table></section>
+</section>
 </body>
 </html>

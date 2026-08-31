@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, '보고서 관리', 'reports')}">
 <head>
     <meta charset="UTF-8">
     <title>보고서 관리</title>
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
-<body>
-<h1>보고서 관리</h1>
+<body><section aria-labelledby="page-title">
+<h1 id="page-title">보고서 관리</h1>
 <p><a th:href="@{/admin/reports/new}">보고서 등록</a></p>
 <form th:action="@{/admin/reports}" method="get" hx-get="/admin/reports" hx-target="#report-results" hx-swap="outerHTML">
     <label>보고서 번호 <input name="reportNumber" th:value="${search.reportNumber}"></label>
@@ -16,18 +16,18 @@
     <button type="submit">검색</button>
 </form>
 
-<table id="report-results" th:fragment="results">
-    <thead><tr><th>보고서 번호</th><th>고객사</th><th>제품명</th><th>시험명</th><th>상태</th><th>관리</th></tr></thead>
+<table id="report-results" th:fragment="results" class="responsive-table">
+    <caption class="sr-only">보고서 검색 결과</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">고객사</th><th scope="col">제품명</th><th scope="col">시험명</th><th scope="col">상태</th><th scope="col">관리</th></tr></thead>
     <tbody>
     <tr th:each="report : ${reports.content}">
-        <td th:text="${report.reportNumber}">R-001</td>
-        <td th:text="${report.organizationName}">고객사</td>
-        <td th:text="${report.productName}">제품</td>
-        <td th:text="${report.testName}">시험</td>
-        <td th:text="${report.status}">ACTIVE</td>
-        <td><a th:href="@{/admin/reports/{id}(id=${report.id})}">열기</a></td>
+        <td data-label="보고서 번호" th:text="${report.reportNumber}">R-001</td>
+        <td data-label="고객사" th:text="${report.organizationName}">고객사</td>
+        <td data-label="제품명" th:text="${report.productName}">제품</td>
+        <td data-label="시험명" th:text="${report.testName}">시험</td>
+        <td data-label="상태" th:text="${report.status}">ACTIVE</td>
+        <td data-label="관리"><a class="btn btn-outline" th:href="@{/admin/reports/{id}(id=${report.id})}">열기</a></td>
     </tr>
     </tbody>
 </table>
-</body>
+</section></body>
 </html>

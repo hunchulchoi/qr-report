@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, ${organization.name}, 'organizations')}">
 <head>
     <meta charset="UTF-8">
     <title th:text="${organization.name} + ' 고객사 관리'">고객사 관리</title>
 </head>
-<body>
-<h1 th:text="${organization.name}">고객사</h1>
+<body><section aria-labelledby="page-title">
+<h1 id="page-title" th:text="${organization.name}">고객사</h1>
 <p th:if="${error}" th:text="${error}" role="alert">Please correct the form.</p>
 <form method="post" th:action="@{/admin/organizations/{id}(id=${organization.id})}">
     <label>고객사명 <input name="name" th:value="${organization.name}" required></label>
@@ -28,5 +28,5 @@
     <button type="submit">고객사 비활성화</button>
 </form>
 <p><a th:href="@{/admin/organizations}">목록으로</a></p>
-</body>
+</section></body>
 </html>

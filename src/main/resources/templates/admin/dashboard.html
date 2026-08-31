@@ -1,7 +1,6 @@
 <!doctype html>
-<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, '관리자 대시보드', 'dashboard')}">
 <body>
-<div th:replace="~{layout/base :: layout(~{::section}, '관리자 대시보드', 'dashboard')}">
 <section aria-labelledby="page-title">
     <div class="page-heading">
         <div><h1 id="page-title">대시보드</h1><p>고객사와 임상시험 보고서의 운영 현황을 확인합니다.</p></div>
@@ -27,6 +26,5 @@
         </section>
     </div>
 </section>
-</div>
 </body>
 </html>

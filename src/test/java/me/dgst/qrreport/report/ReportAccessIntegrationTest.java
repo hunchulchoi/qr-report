@@ -88,9 +88,25 @@ class ReportAccessIntegrationTest {
 
     @Test
     void clientCanOpenItsOwnReportByDirectUuid() throws Exception {
+        UUID issuerId = insertUser(organizationA, "issuer@example.com", "CLIENT");
+        insertActiveFile(reportA);
+        insertActiveQr(reportA, issuerId);
         mockMvc.perform(get("/client/reports/{reportId}", reportA).with(user(clientFor(organizationA))))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("A-100")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("A-100")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/reports/" + reportA + "/file")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/reports/" + reportA + "/qr.png")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/reports/" + reportA + "/qr.svg")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<caption")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("본문으로 바로가기")));
+    }
+
+    @Test
+    void clientDetailHidesDownloadActionsWithoutAnActiveFileOrQrCode() throws Exception {
+        mockMvc.perform(get("/client/reports/{reportId}", reportA).with(user(clientFor(organizationA))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("원본 PDF 다운로드"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("QR PNG 다운로드"))));
     }
 
     @Test
@@ -173,5 +189,28 @@ class ReportAccessIntegrationTest {
 
     private AppUserPrincipal clientFor(UUID organizationId) {
         return new AppUserPrincipal(UUID.randomUUID(), organizationId, "client@example.com", UserRole.CLIENT);
+    }
+
+    private UUID insertUser(UUID organizationId, String email, String role) {
+        UUID userId = UUID.randomUUID();
+        jdbcTemplate.update("""
+                INSERT INTO users (id, organization_id, email, password_hash, display_name, role, status)
+                VALUES (?, ?, ?, 'hash', 'User', ?, 'ACTIVE')
+                """, userId, organizationId, email, role);
+        return userId;
+    }
+
+    private void insertActiveFile(UUID reportId) {
+        jdbcTemplate.update("""
+                INSERT INTO report_files (id, report_id, object_key, original_filename, content_type, size_bytes, version, status)
+                VALUES (?, ?, ?, 'report.pdf', 'application/pdf', 12, 1, 'ACTIVE')
+                """, UUID.randomUUID(), reportId, "reports/" + UUID.randomUUID() + ".pdf");
+    }
+
+    private void insertActiveQr(UUID reportId, UUID issuerId) {
+        jdbcTemplate.update("""
+                INSERT INTO qr_codes (id, report_id, public_token, status, issued_by)
+                VALUES (?, ?, ?, 'ACTIVE', ?)
+                """, UUID.randomUUID(), reportId, "token-" + UUID.randomUUID(), issuerId);
     }
 }

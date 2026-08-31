@@ -30,3 +30,12 @@
 ## Verification
 
 - Focused RED/GREEN commands and the final `./gradlew test` command use `JAVA_HOME=/tmp/qr-report-jdk21` and `GRADLE_USER_HOME=/tmp/qr-report-gradle-home`.
+
+## Review Fix Round 1
+
+- Replaced nested-document composition with root-level Thymeleaf layout replacement; dashboard assertions now verify one `html`, `body`, and `main` landmark.
+- Moved organization and report CRUD/list/detail screens onto the shared layout, retaining the HTMX `#report-results` table as the `outerHTML` fragment root and adding semantic captions, scoped headers, card labels, and 44px action classes.
+- Client detail conditionally exposes PDF and QR downloads only when the active private file / QR record exists.
+- Download audits are best-effort: an audit persistence exception is logged and no longer interrupts private-file or QR download responses. The audit service accepts the trusted forwarded client address with remote-address fallback; Spring Framework forwarded-header processing is enabled for Traefik.
+- `/client` and `/client/**` now require `CLIENT`; the controller also rejects a missing organization scope before any query can take an unscoped branch.
+- The untracked empty `=` file was inspected but predates this fix round and cannot be definitively attributed to this agent, so it was intentionally left untouched.
