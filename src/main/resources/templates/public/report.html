@@ -1,23 +1,27 @@
 <!doctype html>
-<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<html lang="ko" xmlns:th="https://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
     <meta name="robots" content="noindex,nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Report verification</title>
+    <title>임상시험 검증</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<main>
-    <h1>Report verification</h1>
+<main class="shell page" role="main">
+    <section class="card" style="max-width:680px;margin:auto;padding:24px" aria-labelledby="report-title">
+    <p><span class="badge badge-active">검증 완료</span></p>
+    <h1 id="report-title" th:text="${report.productName}">제품명</h1>
     <dl>
-        <dt>Test name</dt><dd th:text="${report.testName}"></dd>
-        <dt>Report number</dt><dd th:text="${report.reportNumber}"></dd>
-        <dt>Product name</dt><dd th:text="${report.productName}"></dd>
-        <dt>Test date</dt><dd th:text="${report.testDate}"></dd>
-        <dt>Summary</dt><dd th:text="${report.resultSummary}"></dd>
-        <dt>Organization</dt><dd th:text="${report.organizationName}"></dd>
+        <dt>시험명</dt><dd th:text="${report.testName}"></dd>
+        <dt>보고서 번호</dt><dd class="mono" th:text="${report.reportNumber}"></dd>
+        <dt>제품명</dt><dd th:text="${report.productName}"></dd>
+        <dt>시험일</dt><dd th:text="${report.testDate}"></dd>
+        <dt>결과 요약</dt><dd th:text="${report.resultSummary}"></dd>
+        <dt>고객사</dt><dd th:text="${report.organizationName}"></dd>
     </dl>
-    <a th:if="${report.pdfUrl != null}" th:href="${report.pdfUrl}">Download PDF</a>
+    <a class="btn btn-primary" th:if="${report.pdfUrl != null}" th:href="${report.pdfUrl}">공인 시험성적서 원본 PDF 확인</a>
+    </section>
 </main>
 </body>
 </html>

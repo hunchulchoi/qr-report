@@ -4,8 +4,11 @@ import java.net.URI;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.Map;
 import java.util.UUID;
 
+import me.dgst.qrreport.audit.AuditAction;
+import me.dgst.qrreport.audit.AuditService;
 import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.auth.UserRole;
 import me.dgst.qrreport.report.Report;
@@ -27,6 +30,7 @@ public class QrService {
     private final QrCodeRepository qrCodeRepository;
     private final ObjectStorage objectStorage;
     private final JdbcTemplate jdbcTemplate;
+    private final AuditService auditService;
     private final String publicBaseUrl;
 
     public QrService(
@@ -34,11 +38,13 @@ public class QrService {
             QrCodeRepository qrCodeRepository,
             ObjectStorage objectStorage,
             JdbcTemplate jdbcTemplate,
+            AuditService auditService,
             @Value("${PUBLIC_BASE_URL:https://qr-report.devfor.link}") String publicBaseUrl) {
         this.reportRepository = reportRepository;
         this.qrCodeRepository = qrCodeRepository;
         this.objectStorage = objectStorage;
         this.jdbcTemplate = jdbcTemplate;
+        this.auditService = auditService;
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
     }
 
@@ -47,10 +53,10 @@ public class QrService {
         QrCode qrCode = qrCodeRepository.findByReportId(reportId).orElse(null);
         if (qrCode == null) {
             qrCode = qrCodeRepository.save(new QrCode(report, newPublicToken(), actor.userId()));
-            recordAudit(actor.userId(), "QR_ISSUED", reportId, "QR code issued");
+            auditService.recordAs(actor.userId(), AuditAction.QR_ISSUED, "REPORT_QR", reportId, Map.of("state", "issued"));
         } else if (qrCode.getStatus() == QrCode.Status.INACTIVE) {
             qrCode.activate();
-            recordAudit(actor.userId(), "QR_ISSUED", reportId, "QR code reissued");
+            auditService.recordAs(actor.userId(), AuditAction.QR_ISSUED, "REPORT_QR", reportId, Map.of("state", "reissued"));
         }
         return view(qrCode);
     }
@@ -60,7 +66,7 @@ public class QrService {
                 .orElseThrow(() -> new QrNotFoundException(reportId));
         findAuthorizedReport(reportId, actor);
         qrCode.deactivate();
-        recordAudit(actor.userId(), "QR_DEACTIVATED", reportId, "QR code deactivated");
+        auditService.recordAs(actor.userId(), AuditAction.QR_DEACTIVATED, "REPORT_QR", reportId, Map.of("state", "deactivated"));
     }
 
     public QrView download(UUID reportId, AppUserPrincipal actor, String format) {
@@ -70,7 +76,7 @@ public class QrService {
                 .orElseThrow(() -> new QrNotFoundException(reportId));
         jdbcTemplate.update("INSERT INTO qr_downloads (id, qr_code_id, downloaded_by, format) VALUES (?, ?, ?, ?)",
                 UUID.randomUUID(), qrCode.getId(), actor.userId(), format);
-        recordAudit(actor.userId(), "QR_DOWNLOADED", reportId, "QR code downloaded");
+        auditService.recordAs(actor.userId(), AuditAction.QR_DOWNLOADED, "REPORT_QR", reportId, Map.of("format", format));
         return view(qrCode);
     }
 
@@ -140,13 +146,6 @@ public class QrService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    private void recordAudit(UUID actorId, String action, UUID reportId, String summary) {
-        jdbcTemplate.update("""
-                        INSERT INTO audit_logs (id, actor_id, action, target_type, target_id, change_summary)
-                        VALUES (?, ?, ?, 'REPORT_QR', ?, ?)
-                        """,
-                UUID.randomUUID(), actorId, action, reportId, summary);
-    }
 }
 
 record QrView(String publicToken, String publicUrl) {

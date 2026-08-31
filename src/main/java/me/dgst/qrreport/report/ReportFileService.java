@@ -5,8 +5,11 @@ import java.io.InputStream;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.UUID;
 
+import me.dgst.qrreport.audit.AuditAction;
+import me.dgst.qrreport.audit.AuditService;
 import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.auth.UserRole;
 import me.dgst.qrreport.storage.ObjectStorage;
@@ -28,14 +31,17 @@ public class ReportFileService {
     private final ReportRepository reportRepository;
     private final ReportFileRepository reportFileRepository;
     private final ObjectStorage objectStorage;
+    private final AuditService auditService;
 
     public ReportFileService(
             ReportRepository reportRepository,
             ReportFileRepository reportFileRepository,
-            ObjectStorage objectStorage) {
+            ObjectStorage objectStorage,
+            AuditService auditService) {
         this.reportRepository = reportRepository;
         this.reportFileRepository = reportFileRepository;
         this.objectStorage = objectStorage;
+        this.auditService = auditService;
     }
 
     public void upload(UUID reportId, MultipartFile file, AppUserPrincipal actor) {
@@ -52,6 +58,8 @@ public class ReportFileService {
             int version = reportFileRepository.findLatestVersion(reportId) + 1;
             reportFileRepository.saveAndFlush(new ReportFile(
                     report, objectKey, originalFilename(file), file.getSize(), version));
+            auditService.recordAs(actor.userId(), AuditAction.FILE_UPLOADED, "REPORT", reportId,
+                    Map.of("version", version, "sizeBytes", file.getSize()));
         } catch (IOException exception) {
             throw new ReportFileStorageException("Could not read uploaded PDF", exception);
         } catch (RuntimeException exception) {
@@ -62,12 +70,15 @@ public class ReportFileService {
         }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public URI download(UUID reportId, AppUserPrincipal actor) {
         findAuthorizedReport(reportId, actor);
         ReportFile file = reportFileRepository.findFirstByReportIdAndStatusOrderByVersionDesc(reportId, ReportFile.Status.ACTIVE)
                 .orElseThrow(() -> new ReportFileNotFoundException(reportId));
-        return objectStorage.presignGet(file.getObjectKey(), DOWNLOAD_URL_TTL);
+        URI url = objectStorage.presignGet(file.getObjectKey(), DOWNLOAD_URL_TTL);
+        auditService.recordAs(actor.userId(), AuditAction.FILE_DOWNLOADED, "REPORT", reportId,
+                Map.of("version", file.getVersion()));
+        return url;
     }
 
     private void validate(MultipartFile file) {

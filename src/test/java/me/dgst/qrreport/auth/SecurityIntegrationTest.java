@@ -17,17 +17,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -36,7 +32,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
-@Import(SecurityIntegrationTest.ProtectedRouteTestController.class)
 class SecurityIntegrationTest {
 
     @Container
@@ -81,14 +76,17 @@ class SecurityIntegrationTest {
     void adminCanOpenAdminRoute() throws Exception {
         mockMvc.perform(get("/admin").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(content().string("admin"));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("대시보드")));
     }
 
     @Test
     void authenticatedClientCanOpenClientRoute() throws Exception {
-        mockMvc.perform(get("/client").with(user("client").roles("CLIENT")))
+        UUID organizationId = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO organizations (id, name) VALUES (?, 'Security test organization')", organizationId);
+        mockMvc.perform(get("/client").with(user(new AppUserPrincipal(
+                        UUID.randomUUID(), organizationId, "client@example.com", UserRole.CLIENT))))
                 .andExpect(status().isOk())
-                .andExpect(content().string("client"));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("대시보드")));
     }
 
     @Test
@@ -111,7 +109,7 @@ class SecurityIntegrationTest {
         assertThat(authenticatedSession.getId()).isNotEqualTo(sessionIdBeforeLogin);
         mockMvc.perform(get("/admin").session(authenticatedSession))
                 .andExpect(status().isOk())
-                .andExpect(content().string("admin"));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("대시보드")));
     }
 
     @Test
@@ -142,7 +140,7 @@ class SecurityIntegrationTest {
     void loginFailureMessageIsGeneric() throws Exception {
         mockMvc.perform(get("/login").param("error", "true"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Invalid email or password.")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("이메일 또는 비밀번호가 올바르지 않습니다.")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("unknown@example.com"))));
     }
 
@@ -165,18 +163,4 @@ class SecurityIntegrationTest {
                 status);
     }
 
-    @TestConfiguration(proxyBeanMethods = false)
-    @RestController
-    static class ProtectedRouteTestController {
-
-        @GetMapping("/admin")
-        String admin() {
-            return "admin";
-        }
-
-        @GetMapping("/client")
-        String client() {
-            return "client";
-        }
-    }
 }

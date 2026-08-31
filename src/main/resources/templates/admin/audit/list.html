@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<body>
+<div th:replace="~{layout/base :: layout(~{::section}, '감사 로그', 'audit')}">
+<section aria-labelledby="page-title">
+    <div class="page-heading"><div><h1 id="page-title">감사 로그</h1><p>주요 작업의 작업자, 대상, 변경 요약 및 접속 IP를 확인합니다.</p></div></div>
+    <div class="card"><div class="table-scroll"><table class="responsive-table"><caption>감사 로그 목록</caption><thead><tr><th scope="col">발생 일시</th><th scope="col">작업자</th><th scope="col">작업 유형</th><th scope="col">대상</th><th scope="col">변경 요약</th><th scope="col">IP 주소</th></tr></thead><tbody>
+        <tr th:each="event : ${auditLogs}"><td data-label="발생 일시" class="mono" th:text="${#temporals.format(event.createdAt, 'yyyy-MM-dd HH:mm:ss')}">2026-08-28 14:10:00</td><td data-label="작업자"><span th:text="${event.actorEmail ?: '삭제된 계정'}">admin@example.com</span><span class="badge badge-neutral" th:text="${event.actorRole ?: 'UNKNOWN'}">ADMIN</span></td><td data-label="작업 유형"><span class="badge badge-admin" th:text="${event.action}">REPORT_CREATED</span></td><td data-label="대상" class="mono"><span th:text="${event.targetType}">REPORT</span><span th:text="${event.targetId}">uuid</span></td><td data-label="변경 요약" th:text="${event.summary ?: '-'}">status=ACTIVE</td><td data-label="IP 주소" class="mono" th:text="${event.ipAddress ?: '-'}">127.0.0.1</td></tr>
+        <tr th:if="${#lists.isEmpty(auditLogs)}"><td colspan="6"><div class="empty-state">아직 기록된 감사 로그가 없습니다.</div></td></tr>
+    </tbody></table></div></div>
+    <nav class="pagination" aria-label="감사 로그 페이지"><a class="btn btn-outline" th:if="${page > 0}" th:href="@{/admin/audit(page=${page - 1})}">이전</a><span th:text="${page + 1} + ' 페이지'">1 페이지</span><a class="btn btn-outline" th:if="${hasNext}" th:href="@{/admin/audit(page=${page + 1})}">다음</a></nav>
+</section>
+</div>
+</body>
+</html>

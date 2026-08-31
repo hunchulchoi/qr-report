@@ -2,10 +2,12 @@ package me.dgst.qrreport.organization;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
+import me.dgst.qrreport.audit.AuditAction;
+import me.dgst.qrreport.audit.AuditService;
 import me.dgst.qrreport.auth.UserRole;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,17 +19,17 @@ public class OrganizationService {
     private final OrganizationRepository organizationRepository;
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JdbcTemplate jdbcTemplate;
+    private final AuditService auditService;
 
     public OrganizationService(
             OrganizationRepository organizationRepository,
             AppUserRepository appUserRepository,
             PasswordEncoder passwordEncoder,
-            JdbcTemplate jdbcTemplate) {
+            AuditService auditService) {
         this.organizationRepository = organizationRepository;
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
-        this.jdbcTemplate = jdbcTemplate;
+        this.auditService = auditService;
     }
 
     public UUID create(CreateOrganizationCommand command) {
@@ -70,11 +72,8 @@ public class OrganizationService {
     public void deactivate(UUID organizationId, UUID actorId) {
         Organization organization = findOrganization(organizationId);
         organization.deactivate();
-        jdbcTemplate.update("""
-                        INSERT INTO audit_logs (id, actor_id, action, target_type, target_id, change_summary)
-                        VALUES (gen_random_uuid(), ?, ?, ?, ?, ?)
-                        """,
-                actorId, "ORGANIZATION_DEACTIVATED", "ORGANIZATION", organizationId, "Organization deactivated");
+        auditService.recordAs(actorId, AuditAction.ORGANIZATION_DEACTIVATED, "ORGANIZATION", organizationId,
+                Map.of("status", "INACTIVE"));
     }
 
     @Transactional(readOnly = true)

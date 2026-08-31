@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:fragment="layout(content, pageTitle, currentNav)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title th:text="${pageTitle} + ' | 임상보고서 QR 플랫폼'">임상보고서 QR 플랫폼</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">본문으로 바로가기</a>
+<header class="site-header" role="banner">
+    <div class="shell header-row">
+        <a class="brand" th:href="${isAdmin} ? @{/admin} : @{/client}" aria-label="임상보고서 QR 플랫폼 홈">
+            <span class="brand-mark" aria-hidden="true">QR</span><span>임상보고서 QR 플랫폼</span>
+        </a>
+        <div class="account" th:if="${isAdmin or isClient}">
+            <span class="tenant-badge" th:if="${isClient and organizationName != null}" th:text="${organizationName}">고객사</span>
+            <span class="account-email" th:text="${currentUserEmail}">user@example.com</span>
+            <span class="badge badge-admin" th:if="${isAdmin}">관리자</span>
+            <span class="badge badge-neutral" th:if="${isClient}">고객사</span>
+            <form th:action="@{/logout}" method="post"><button class="btn btn-outline" type="submit">로그아웃</button></form>
+        </div>
+    </div>
+    <nav class="primary-nav shell" aria-label="메인 메뉴">
+        <th:block th:if="${isAdmin}">
+            <a th:href="@{/admin}" th:classappend="${currentNav == 'dashboard'} ? ' is-active'">대시보드</a>
+            <a th:href="@{/admin/organizations}" th:classappend="${currentNav == 'organizations'} ? ' is-active'">고객사 관리</a>
+            <a th:href="@{/admin/reports}" th:classappend="${currentNav == 'reports'} ? ' is-active'">보고서 관리</a>
+            <a th:href="@{/admin/audit}" th:classappend="${currentNav == 'audit'} ? ' is-active'">감사 로그</a>
+        </th:block>
+        <th:block th:if="${isClient}">
+            <a th:href="@{/client}" th:classappend="${currentNav == 'dashboard'} ? ' is-active'">대시보드</a>
+            <a th:href="@{/client/reports}" th:classappend="${currentNav == 'reports'} ? ' is-active'">내 보고서</a>
+        </th:block>
+    </nav>
+</header>
+<main id="main-content" class="shell page" role="main">
+    <div th:if="${error}" class="alert alert-danger" role="alert" aria-live="assertive" th:text="${error}">요청을 처리하지 못했습니다.</div>
+    <div th:replace="${content}"></div>
+</main>
+<footer class="site-footer" role="contentinfo"><div class="shell">© 2026 임상보고서 QR 플랫폼 · 화장품 임상시험 데이터 검증 시스템</div></footer>
+</body>
+</html>

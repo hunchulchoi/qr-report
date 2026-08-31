@@ -75,6 +75,10 @@ public class ReportFile {
         return objectKey;
     }
 
+    int getVersion() {
+        return version;
+    }
+
     Status getStatus() {
         return status;
     }

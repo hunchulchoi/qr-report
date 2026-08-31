@@ -1,8 +1,11 @@
 package me.dgst.qrreport.report;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 
+import me.dgst.qrreport.audit.AuditAction;
+import me.dgst.qrreport.audit.AuditService;
 import me.dgst.qrreport.organization.Organization;
 import me.dgst.qrreport.organization.OrganizationRepository;
 import org.springframework.stereotype.Service;
@@ -14,10 +17,15 @@ public class ReportService {
 
     private final ReportRepository reportRepository;
     private final OrganizationRepository organizationRepository;
+    private final AuditService auditService;
 
-    public ReportService(ReportRepository reportRepository, OrganizationRepository organizationRepository) {
+    public ReportService(
+            ReportRepository reportRepository,
+            OrganizationRepository organizationRepository,
+            AuditService auditService) {
         this.reportRepository = reportRepository;
         this.organizationRepository = organizationRepository;
+        this.auditService = auditService;
     }
 
     public UUID create(CreateReportCommand command) {
@@ -30,7 +38,10 @@ public class ReportService {
         }
         Organization organization = organizationRepository.findById(command.organizationId())
                 .orElseThrow(() -> new ReportNotFoundException(command.organizationId()));
-        return reportRepository.save(new Report(organization, command)).getId();
+        UUID reportId = reportRepository.save(new Report(organization, command)).getId();
+        auditService.record(AuditAction.REPORT_CREATED, "REPORT", reportId,
+                Map.of("reportNumber", command.reportNumber(), "organizationId", command.organizationId()));
+        return reportId;
     }
 
     public void update(UUID reportId, UpdateReportCommand command) {
@@ -41,6 +52,8 @@ public class ReportService {
             throw new DuplicateReportNumberException(command.reportNumber());
         }
         report.update(command);
+        auditService.record(AuditAction.REPORT_UPDATED, "REPORT", reportId,
+                Map.of("reportNumber", command.reportNumber(), "status", command.status()));
     }
 
     private void validate(String reportNumber, String productName, String testName, Report.Status status) {

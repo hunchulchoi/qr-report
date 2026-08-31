@@ -192,7 +192,7 @@ class QrFlowIntegrationTest {
 
         mockMvc.perform(get("/q/{token}", qr.publicToken()))
                 .andExpect(status().isNotFound())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("This QR code is unavailable")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("이 QR 코드는 현재 확인할 수 없습니다")));
     }
 
     private UUID insertOrganization(String name) {
