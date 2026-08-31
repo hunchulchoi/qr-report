@@ -24,3 +24,17 @@
 
 - Added the `qr` domain entity, repository, service, renderer, authenticated download controller, public controller, and public templates.
 - Added `QrFlowIntegrationTest`.
+
+## Deployment hardening tests
+
+### RED/GREEN
+
+- Added a regression test proving `/q/{token}/file` returns 404 when `public_pdf_enabled` is false.
+- Added a public-file regression test that records the `ObjectStorage` fake call and verifies that the redirect presigns exactly the active object key with `Duration.ofMinutes(5)`.
+- The added storage-call assertion first failed to compile because the prior test fake did not expose presigning history. The fake was then enhanced only in test code; no production change was required.
+
+### Verification
+
+- `QrFlowIntegrationTest`: 8 tests, 0 failures, 0 errors.
+- Full suite: 55 tests across 8 test classes, 0 failures, 0 errors.
+- `git diff --check`: passed.

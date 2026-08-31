@@ -9,7 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.InputStream;
 import java.net.URI;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import me.dgst.qrreport.auth.AppUserPrincipal;
@@ -59,6 +62,9 @@ class QrFlowIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private RecordingObjectStorage objectStorage;
+
     private UUID organizationA;
     private UUID organizationB;
     private UUID reportA;
@@ -66,6 +72,7 @@ class QrFlowIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        objectStorage.reset();
         jdbcTemplate.update("DELETE FROM audit_logs");
         jdbcTemplate.update("DELETE FROM qr_downloads");
         jdbcTemplate.update("DELETE FROM qr_codes");
@@ -158,6 +165,27 @@ class QrFlowIntegrationTest {
     }
 
     @Test
+    void publicPdfRouteIsUnavailableWhenTheReportDoesNotEnablePublicPdf() throws Exception {
+        var qr = qrService.issue(reportA, admin);
+
+        mockMvc.perform(get("/q/{token}/file", qr.publicToken()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void publicPdfRedirectPresignsOnlyTheActiveObjectForFiveMinutes() throws Exception {
+        UUID publicReport = insertReport(organizationA, "REPORT-300", true);
+        insertActivePdf(publicReport, "reports/public-object.pdf");
+        var qr = qrService.issue(publicReport, admin);
+
+        mockMvc.perform(get("/q/{token}/file", qr.publicToken()))
+                .andExpect(status().isFound());
+
+        assertThat(objectStorage.presignRequests).containsExactly(
+                new PresignRequest("reports/public-object.pdf", Duration.ofMinutes(5)));
+    }
+
+    @Test
     void inactiveQrShowsTheUnavailablePage() throws Exception {
         var qr = qrService.issue(reportA, admin);
         jdbcTemplate.update("UPDATE qr_codes SET status = 'INACTIVE' WHERE public_token = ?", qr.publicToken());
@@ -210,22 +238,35 @@ class QrFlowIntegrationTest {
 
         @Bean
         @Primary
-        ObjectStorage objectStorage() {
-            return new ObjectStorage() {
-                @Override
-                public StoredObject put(String key, InputStream input, long size, String contentType) {
-                    return new StoredObject(key, size, contentType);
-                }
+        RecordingObjectStorage objectStorage() {
+            return new RecordingObjectStorage();
+        }
+    }
 
-                @Override
-                public URI presignGet(String key, java.time.Duration ttl) {
-                    return URI.create("https://storage.example.test/signed-pdf");
-                }
+    record PresignRequest(String key, Duration ttl) {
+    }
 
-                @Override
-                public void delete(String key) {
-                }
-            };
+    static class RecordingObjectStorage implements ObjectStorage {
+
+        private final List<PresignRequest> presignRequests = new ArrayList<>();
+
+        void reset() {
+            presignRequests.clear();
+        }
+
+        @Override
+        public StoredObject put(String key, InputStream input, long size, String contentType) {
+            return new StoredObject(key, size, contentType);
+        }
+
+        @Override
+        public URI presignGet(String key, Duration ttl) {
+            presignRequests.add(new PresignRequest(key, ttl));
+            return URI.create("https://storage.example.test/signed-pdf");
+        }
+
+        @Override
+        public void delete(String key) {
         }
     }
 }
