@@ -39,3 +39,7 @@
 - Download audits are best-effort: an audit persistence exception is logged and no longer interrupts private-file or QR download responses. The audit service accepts the trusted forwarded client address with remote-address fallback; Spring Framework forwarded-header processing is enabled for Traefik.
 - `/client` and `/client/**` now require `CLIENT`; the controller also rejects a missing organization scope before any query can take an unscoped branch.
 - The untracked empty `=` file was inspected but predates this fix round and cannot be definitively attributed to this agent, so it was intentionally left untouched.
+
+## Review Fix Round 1 Follow-up
+
+- Added a RED/GREEN regression for failed audit persistence during PDF upload. Upload and download both complete when the isolated audit transaction fails; all remaining explicit audit calls use the same best-effort boundary so audit persistence cannot roll back report, QR, or organization business work.

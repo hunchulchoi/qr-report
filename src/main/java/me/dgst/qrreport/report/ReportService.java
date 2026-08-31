@@ -8,12 +8,16 @@ import me.dgst.qrreport.audit.AuditAction;
 import me.dgst.qrreport.audit.AuditService;
 import me.dgst.qrreport.organization.Organization;
 import me.dgst.qrreport.organization.OrganizationRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
 public class ReportService {
+
+    private static final Logger log = LoggerFactory.getLogger(ReportService.class);
 
     private final ReportRepository reportRepository;
     private final OrganizationRepository organizationRepository;
@@ -39,7 +43,7 @@ public class ReportService {
         Organization organization = organizationRepository.findById(command.organizationId())
                 .orElseThrow(() -> new ReportNotFoundException(command.organizationId()));
         UUID reportId = reportRepository.save(new Report(organization, command)).getId();
-        auditService.record(AuditAction.REPORT_CREATED, "REPORT", reportId,
+        recordAudit(AuditAction.REPORT_CREATED, reportId,
                 Map.of("reportNumber", command.reportNumber(), "organizationId", command.organizationId()));
         return reportId;
     }
@@ -52,7 +56,7 @@ public class ReportService {
             throw new DuplicateReportNumberException(command.reportNumber());
         }
         report.update(command);
-        auditService.record(AuditAction.REPORT_UPDATED, "REPORT", reportId,
+        recordAudit(AuditAction.REPORT_UPDATED, reportId,
                 Map.of("reportNumber", command.reportNumber(), "status", command.status()));
     }
 
@@ -62,6 +66,14 @@ public class ReportService {
         requireText(testName, "Test name is required");
         if (status == null) {
             throw new ReportValidationException("Report status is required");
+        }
+    }
+
+    private void recordAudit(AuditAction action, UUID reportId, Map<String, ?> details) {
+        try {
+            auditService.record(action, "REPORT", reportId, details);
+        } catch (RuntimeException exception) {
+            log.warn("Audit logging failed for report {}", reportId, exception);
         }
     }
 

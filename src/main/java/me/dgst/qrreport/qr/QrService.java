@@ -57,10 +57,10 @@ public class QrService {
         QrCode qrCode = qrCodeRepository.findByReportId(reportId).orElse(null);
         if (qrCode == null) {
             qrCode = qrCodeRepository.save(new QrCode(report, newPublicToken(), actor.userId()));
-            auditService.recordAs(actor.userId(), AuditAction.QR_ISSUED, "REPORT_QR", reportId, Map.of("state", "issued"));
+            recordAudit(actor, AuditAction.QR_ISSUED, reportId, Map.of("state", "issued"));
         } else if (qrCode.getStatus() == QrCode.Status.INACTIVE) {
             qrCode.activate();
-            auditService.recordAs(actor.userId(), AuditAction.QR_ISSUED, "REPORT_QR", reportId, Map.of("state", "reissued"));
+            recordAudit(actor, AuditAction.QR_ISSUED, reportId, Map.of("state", "reissued"));
         }
         return view(qrCode);
     }
@@ -70,7 +70,7 @@ public class QrService {
                 .orElseThrow(() -> new QrNotFoundException(reportId));
         findAuthorizedReport(reportId, actor);
         qrCode.deactivate();
-        auditService.recordAs(actor.userId(), AuditAction.QR_DEACTIVATED, "REPORT_QR", reportId, Map.of("state", "deactivated"));
+        recordAudit(actor, AuditAction.QR_DEACTIVATED, reportId, Map.of("state", "deactivated"));
     }
 
     public QrView download(UUID reportId, AppUserPrincipal actor, String format) {
@@ -80,11 +80,7 @@ public class QrService {
                 .orElseThrow(() -> new QrNotFoundException(reportId));
         jdbcTemplate.update("INSERT INTO qr_downloads (id, qr_code_id, downloaded_by, format) VALUES (?, ?, ?, ?)",
                 UUID.randomUUID(), qrCode.getId(), actor.userId(), format);
-        try {
-            auditService.recordAs(actor.userId(), AuditAction.QR_DOWNLOADED, "REPORT_QR", reportId, Map.of("format", format));
-        } catch (RuntimeException exception) {
-            log.warn("Audit logging failed for QR download {}", reportId, exception);
-        }
+        recordAudit(actor, AuditAction.QR_DOWNLOADED, reportId, Map.of("format", format));
         return view(qrCode);
     }
 
@@ -121,6 +117,14 @@ public class QrService {
                         ORDER BY version DESC LIMIT 1
                         """,
                 (resultSet, rowNum) -> resultSet.getString("object_key"), reportId).stream().findFirst();
+    }
+
+    private void recordAudit(AppUserPrincipal actor, AuditAction action, UUID reportId, Map<String, ?> details) {
+        try {
+            auditService.recordAs(actor.userId(), action, "REPORT_QR", reportId, details);
+        } catch (RuntimeException exception) {
+            log.warn("Audit logging failed for QR action {} on {}", action, reportId, exception);
+        }
     }
 
     private Report findAuthorizedReport(UUID reportId, AppUserPrincipal actor) {

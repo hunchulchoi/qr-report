@@ -7,6 +7,8 @@ import java.util.UUID;
 
 import me.dgst.qrreport.audit.AuditAction;
 import me.dgst.qrreport.audit.AuditService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import me.dgst.qrreport.auth.UserRole;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class OrganizationService {
+
+    private static final Logger log = LoggerFactory.getLogger(OrganizationService.class);
 
     private final OrganizationRepository organizationRepository;
     private final AppUserRepository appUserRepository;
@@ -72,8 +76,12 @@ public class OrganizationService {
     public void deactivate(UUID organizationId, UUID actorId) {
         Organization organization = findOrganization(organizationId);
         organization.deactivate();
-        auditService.recordAs(actorId, AuditAction.ORGANIZATION_DEACTIVATED, "ORGANIZATION", organizationId,
-                Map.of("status", "INACTIVE"));
+        try {
+            auditService.recordAs(actorId, AuditAction.ORGANIZATION_DEACTIVATED, "ORGANIZATION", organizationId,
+                    Map.of("status", "INACTIVE"));
+        } catch (RuntimeException exception) {
+            log.warn("Audit logging failed for organization deactivation {}", organizationId, exception);
+        }
     }
 
     @Transactional(readOnly = true)

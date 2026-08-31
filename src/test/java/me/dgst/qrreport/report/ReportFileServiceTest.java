@@ -261,6 +261,17 @@ class ReportFileServiceTest {
                 .isEqualTo(URI.create("https://storage.example.test/signed-download"));
     }
 
+    @Test
+    void uploadStillCompletesWhenAuditPersistenceFails() {
+        doThrow(new RuntimeException("audit database unavailable"))
+                .when(auditService).recordAs(any(), any(), any(), any(), any());
+
+        reportFileService.upload(reportA, pdf("report.pdf"), admin());
+
+        assertThat(fileCount()).isEqualTo(1);
+        assertThat(objectStorage.putKeys).hasSize(1);
+    }
+
     private MockMultipartFile pdf(String filename) {
         return new MockMultipartFile("file", filename, "application/pdf", PDF);
     }

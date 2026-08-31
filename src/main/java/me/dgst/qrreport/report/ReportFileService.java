@@ -58,8 +58,7 @@ public class ReportFileService {
             int version = reportFileRepository.findLatestVersion(reportId) + 1;
             reportFileRepository.saveAndFlush(new ReportFile(
                     report, objectKey, originalFilename(file), file.getSize(), version));
-            auditService.recordAs(actor.userId(), AuditAction.FILE_UPLOADED, "REPORT", reportId,
-                    Map.of("version", version, "sizeBytes", file.getSize()));
+            recordUploadAudit(actor, reportId, version, file.getSize());
         } catch (IOException exception) {
             throw new ReportFileStorageException("Could not read uploaded PDF", exception);
         } catch (RuntimeException exception) {
@@ -98,6 +97,15 @@ public class ReportFileService {
             }
         } catch (IOException exception) {
             throw new ReportFileStorageException("Could not read uploaded PDF", exception);
+        }
+    }
+
+    private void recordUploadAudit(AppUserPrincipal actor, UUID reportId, int version, long sizeBytes) {
+        try {
+            auditService.recordAs(actor.userId(), AuditAction.FILE_UPLOADED, "REPORT", reportId,
+                    Map.of("version", version, "sizeBytes", sizeBytes));
+        } catch (RuntimeException exception) {
+            log.warn("Audit logging failed for report file upload {}", reportId, exception);
         }
     }
 
