@@ -1,0 +1,29 @@
+server:
+  shutdown: graceful
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:30m}
+      cookie:
+        name: ${SESSION_COOKIE_NAME:QR_REPORT_SESSION}
+        secure: true
+        http-only: true
+        same-site: lax
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  flyway:
+    validate-on-migrate: true
+
+management:
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
