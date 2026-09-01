@@ -5,9 +5,13 @@ import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.organization.OrganizationService;
+import me.dgst.qrreport.qr.QrService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -24,14 +28,20 @@ public class AdminReportController {
     private final ReportService reportService;
     private final ReportQueryService reportQueryService;
     private final OrganizationService organizationService;
+    private final QrService qrService;
+    private final JdbcTemplate jdbcTemplate;
 
     public AdminReportController(
             ReportService reportService,
             ReportQueryService reportQueryService,
-            OrganizationService organizationService) {
+            OrganizationService organizationService,
+            QrService qrService,
+            JdbcTemplate jdbcTemplate) {
         this.reportService = reportService;
         this.reportQueryService = reportQueryService;
         this.organizationService = organizationService;
+        this.qrService = qrService;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @GetMapping
@@ -79,10 +89,15 @@ public class AdminReportController {
     }
 
     @GetMapping("/{reportId}")
-    String form(@PathVariable UUID reportId, Model model) {
+    String form(
+            @PathVariable UUID reportId,
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            Model model) {
         ReportView report = reportQueryService.findForAdmin(reportId).orElseThrow(() -> new ReportNotFoundException(reportId));
         model.addAttribute("organizations", organizationService.findAll());
         model.addAttribute("report", report);
+        model.addAttribute("hasActiveFile", hasActiveFile(reportId));
+        model.addAttribute("publicQrUrl", qrService.findActivePublicUrl(reportId, principal).orElse(null));
         return "admin/reports/form";
     }
 
@@ -130,5 +145,12 @@ public class AdminReportController {
 
     private boolean isHtmx(HttpServletRequest request) {
         return "true".equals(request.getHeader("HX-Request"));
+    }
+
+    private boolean hasActiveFile(UUID reportId) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                "SELECT exists (SELECT 1 FROM report_files WHERE report_id = ? AND status = 'ACTIVE')",
+                Boolean.class,
+                reportId));
     }
 }

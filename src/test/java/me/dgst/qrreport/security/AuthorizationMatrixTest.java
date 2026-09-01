@@ -111,7 +111,11 @@ class AuthorizationMatrixTest {
         mockMvc.perform(get("/q/active-token-a"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("A-100")));
+        mockMvc.perform(get("/q/active-token-a/file"))
+                .andExpect(status().isFound());
         mockMvc.perform(get("/q/inactive-token"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/q/inactive-token/file"))
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(get("/admin/reports").with(user(admin)))
@@ -121,6 +125,10 @@ class AuthorizationMatrixTest {
         mockMvc.perform(get("/reports/{reportId}/file", reportA).with(user(admin)))
                 .andExpect(status().isFound());
         mockMvc.perform(get("/reports/{reportId}/qr.png", reportA).with(user(admin)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/reports/{reportId}/file", reportB).with(user(admin)))
+                .andExpect(status().isFound());
+        mockMvc.perform(get("/reports/{reportId}/qr.svg", reportB).with(user(admin)))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/admin/reports").with(user(clientA)))
@@ -141,7 +149,23 @@ class AuthorizationMatrixTest {
                 .andExpect(status().isOk());
         mockMvc.perform(get("/reports/{reportId}/qr.svg", reportB).with(user(clientA)))
                 .andExpect(status().isNotFound());
+        mockMvc.perform(get("/admin/reports").with(user(clientB)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/client/reports").with(user(clientB)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("B-200")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("A-100"))));
+        mockMvc.perform(get("/client/reports/{reportId}", reportB).with(user(clientB)))
+                .andExpect(status().isOk());
         mockMvc.perform(get("/client/reports/{reportId}", reportA).with(user(clientB)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/reports/{reportId}/file", reportB).with(user(clientB)))
+                .andExpect(status().isFound());
+        mockMvc.perform(get("/reports/{reportId}/file", reportA).with(user(clientB)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/reports/{reportId}/qr.png", reportB).with(user(clientB)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/reports/{reportId}/qr.png", reportA).with(user(clientB)))
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(post("/admin/reports/{reportId}/qr", reportWithoutQr).with(user(admin)).with(csrf()))
@@ -150,6 +174,10 @@ class AuthorizationMatrixTest {
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT count(*) FROM qr_codes WHERE report_id = ? AND status = 'ACTIVE'", Integer.class, reportWithoutQr))
                 .isEqualTo(1);
+        mockMvc.perform(get("/admin/reports/{reportId}", reportWithoutQr).with(user(admin)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("공개 QR 확인")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("QR PNG 다운로드")));
     }
 
     @Test
@@ -187,6 +215,8 @@ class AuthorizationMatrixTest {
     void keepsTheBusinessResultWhenAuditPersistenceFailsAndRejectsUploadsOverThirtyMiB() throws Exception {
         doThrow(new RuntimeException("audit database unavailable"))
                 .when(auditService).record(any(), any(), any(), any());
+        doThrow(new RuntimeException("audit database unavailable"))
+                .when(auditService).recordAs(any(), any(), any(), any(), any());
 
         mockMvc.perform(post("/admin/reports").with(user(admin)).with(csrf())
                         .param("organizationId", organizationA.toString())
@@ -197,6 +227,9 @@ class AuthorizationMatrixTest {
                 .andExpect(redirectedUrl("/admin/reports"));
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT count(*) FROM reports WHERE report_number = 'AUDIT-RESILIENT'", Integer.class)).isEqualTo(1);
+
+        mockMvc.perform(get("/reports/{reportId}/file", reportA).with(user(admin)))
+                .andExpect(status().isFound());
 
         byte[] tooLargePdf = new byte[(int) (30L * 1024 * 1024 + 1)];
         System.arraycopy("%PDF-".getBytes(), 0, tooLargePdf, 0, 5);

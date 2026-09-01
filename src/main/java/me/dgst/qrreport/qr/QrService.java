@@ -5,6 +5,7 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import me.dgst.qrreport.audit.AuditAction;
@@ -82,6 +83,15 @@ public class QrService {
                 UUID.randomUUID(), qrCode.getId(), actor.userId(), format);
         recordAudit(actor, AuditAction.QR_DOWNLOADED, reportId, Map.of("format", format));
         return view(qrCode);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<String> findActivePublicUrl(UUID reportId, AppUserPrincipal actor) {
+        findAuthorizedReport(reportId, actor);
+        return qrCodeRepository.findByReportId(reportId)
+                .filter(code -> code.getStatus() == QrCode.Status.ACTIVE)
+                .map(this::view)
+                .map(QrView::publicUrl);
     }
 
     @Transactional(readOnly = true)

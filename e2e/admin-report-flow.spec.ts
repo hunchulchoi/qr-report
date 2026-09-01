@@ -1,12 +1,17 @@
 import { expect, test } from '@playwright/test';
 
-const adminEmail = process.env.E2E_ADMIN_EMAIL;
-const adminPassword = process.env.E2E_ADMIN_PASSWORD;
-const canRunAdminJourney = Boolean(adminEmail && adminPassword);
+function requiredEnvironment(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required; use npm test for the disposable local harness.`);
+  return value;
+}
+
+const baseUrl = requiredEnvironment('E2E_BASE_URL');
+const adminEmail = requiredEnvironment('E2E_ADMIN_EMAIL');
+const adminPassword = requiredEnvironment('E2E_ADMIN_PASSWORD');
+const createdClientPassword = requiredEnvironment('E2E_CREATED_CLIENT_PASSWORD');
 
 test.describe('administrator report journey', () => {
-  test.skip(!canRunAdminJourney, 'Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD for a local or deployed test tenant.');
-
   test('creates a customer and report, uploads a PDF, issues a QR, and downloads it', async ({ page }) => {
     const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const organizationName = `E2E customer ${suffix}`;
@@ -26,7 +31,7 @@ test.describe('administrator report journey', () => {
     await page.getByRole('row', { name: new RegExp(organizationName) }).getByRole('link', { name: '열기' }).click();
     await page.getByLabel('이메일').fill(clientEmail);
     await page.getByLabel('이름').fill('E2E client');
-    await page.getByLabel('비밀번호').fill('e2e-client-password');
+    await page.getByLabel('비밀번호').fill(createdClientPassword);
     await page.getByRole('button', { name: '계정 추가' }).click();
     await expect(page.getByText(clientEmail)).toBeVisible();
 
@@ -48,16 +53,19 @@ test.describe('administrator report journey', () => {
       buffer: Buffer.from('%PDF-1.7\nE2E sample PDF'),
     });
     await page.getByRole('button', { name: 'PDF 업로드' }).click();
-    await expect(page.getByText('PDF 업로드')).toBeVisible();
+    await expect(page.getByRole('link', { name: '원본 PDF 다운로드' })).toBeVisible();
     await page.getByRole('button', { name: 'QR 발급' }).click();
     const publicQr = page.getByRole('link', { name: '공개 QR 확인' });
     await expect(publicQr).toBeVisible();
     await expect(publicQr).toHaveAttribute('href', /\/q\//);
     const publicQrPath = await publicQr.getAttribute('href');
+    expect(new URL(publicQrPath!, baseUrl).origin).toBe(new URL(baseUrl).origin);
 
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('link', { name: 'QR PNG 다운로드' }).click();
     expect((await downloadPromise).suggestedFilename()).toBe('report-qr.png');
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'QR PNG 다운로드' })).toBeVisible();
     await page.goto(publicQrPath!);
     await expect(page.getByRole('heading', { name: 'E2E product' })).toBeVisible();
     await expect(page.getByRole('link', { name: '공인 시험성적서 원본 PDF 확인' })).toBeVisible();

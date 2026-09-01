@@ -2,7 +2,7 @@
   "name": "qr-report-browser-regressions",
   "private": true,
   "scripts": {
-    "test": "playwright test",
+    "test": "bash scripts/run-e2e.sh",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

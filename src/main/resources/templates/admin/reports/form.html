@@ -51,6 +51,7 @@
     <form method="post" th:action="@{/admin/reports/{id}/qr(id=${report.id})}">
         <button type="submit">QR 발급</button>
     </form>
+    <p th:if="${hasActiveFile}"><a th:href="@{/reports/{id}/file(id=${report.id})}">원본 PDF 다운로드</a></p>
     <p th:if="${publicQrUrl != null}">
         <a th:href="${publicQrUrl}">공개 QR 확인</a>
         <a th:href="@{/reports/{id}/qr.png(id=${report.id})}">QR PNG 다운로드</a>
