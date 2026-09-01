@@ -51,6 +51,6 @@ pg_dump --format=custom --no-owner --no-privileges --file "$output_dir/database.
 mc stat --json "$s3_alias/$s3_bucket" > "$output_dir/object-store-bucket.json"
 mc ls --recursive --json "$s3_alias/$s3_bucket" > "$output_dir/object-store-objects.jsonl"
 mc mirror --quiet "$s3_alias/$s3_bucket" "$output_dir/objects"
-(cd "$output_dir" && sha256sum database.dump object-store-bucket.json object-store-objects.jsonl > SHA256SUMS)
+(cd "$output_dir" && find . -type f ! -name SHA256SUMS -print | LC_ALL=C sort | xargs sha256sum --binary > SHA256SUMS)
 
 echo "backup created: $output_dir"

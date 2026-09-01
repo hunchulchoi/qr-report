@@ -31,8 +31,15 @@ for attempt in $(seq 1 60); do
   sleep 1
 done
 docker exec "$smoke_db" pg_isready -U qr_report_smoke -d qr_report_smoke >/dev/null
+for attempt in $(seq 1 60); do
+  if docker run --rm --network "container:${smoke_minio}" --entrypoint /bin/sh minio/mc -c \
+    "mc alias set smoke http://127.0.0.1:9000 smokeadmin smoke-password-123 >/dev/null && mc ready smoke >/dev/null"; then
+    break
+  fi
+  sleep 1
+done
 docker run --rm --network "container:${smoke_minio}" --entrypoint /bin/sh minio/mc -c \
-  "mc alias set smoke http://127.0.0.1:9000 smokeadmin smoke-password-123 >/dev/null && mc mb --ignore-existing smoke/qr-report-smoke >/dev/null"
+  "mc alias set smoke http://127.0.0.1:9000 smokeadmin smoke-password-123 >/dev/null && mc ready smoke >/dev/null && mc mb --ignore-existing smoke/qr-report-smoke >/dev/null"
 
 docker run --detach --name "$smoke_app" --network "$smoke_network" -p 127.0.0.1::8080 \
   -e SPRING_PROFILES_ACTIVE=prod \
