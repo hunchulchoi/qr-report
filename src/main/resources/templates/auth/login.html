@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>로그인 | 임상보고서 QR 플랫폼</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<main class="shell page" role="main">
-    <section class="card" style="max-width:460px;margin:40px auto;padding:28px" aria-labelledby="login-title">
+<main class="shell login-page" role="main">
+    <section class="card login-panel" aria-labelledby="login-title">
+    <div class="login-brand"><span class="brand-mark" aria-hidden="true">QR</span><span>임상보고서 QR 플랫폼</span></div>
     <h1 id="login-title">임상보고서 플랫폼 로그인</h1>
     <p class="form-help">관리자 또는 고객사 계정으로 접속하세요.</p>
     <p th:if="${param.error}" class="alert alert-danger" role="alert" aria-live="assertive">이메일 또는 비밀번호가 올바르지 않습니다.</p>
@@ -21,7 +23,7 @@
         <label class="form-label" for="password">비밀번호</label>
         <input class="form-input" id="password" name="password" type="password" autocomplete="current-password" required>
 
-        <button class="btn btn-primary" style="width:100%" type="submit">로그인</button>
+        <button class="btn btn-primary" type="submit">로그인</button>
     </form>
     </section>
 </main>

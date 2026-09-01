@@ -5,14 +5,15 @@
     <meta name="robots" content="noindex,nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>임상시험 검증</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 <main class="shell page" role="main">
-    <section class="card" style="max-width:680px;margin:auto;padding:24px" aria-labelledby="report-title">
-    <p><span class="badge badge-active">검증 완료</span></p>
+    <section class="card public-report" aria-labelledby="report-title">
+    <span class="badge badge-active">검증 완료</span>
     <h1 id="report-title" th:text="${report.productName}">제품명</h1>
-    <dl>
+    <dl class="report-details">
         <dt>시험명</dt><dd th:text="${report.testName}"></dd>
         <dt>보고서 번호</dt><dd class="mono" th:text="${report.reportNumber}"></dd>
         <dt>제품명</dt><dd th:text="${report.productName}"></dd>
