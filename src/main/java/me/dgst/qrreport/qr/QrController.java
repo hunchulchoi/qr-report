@@ -13,6 +13,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class QrController {
@@ -24,6 +26,16 @@ public class QrController {
     public QrController(QrService qrService, QrImageRenderer qrImageRenderer) {
         this.qrService = qrService;
         this.qrImageRenderer = qrImageRenderer;
+    }
+
+    @PostMapping("/admin/reports/{reportId}/qr")
+    String issue(
+            @PathVariable UUID reportId,
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            RedirectAttributes redirectAttributes) {
+        QrView qr = qrService.issue(reportId, principal);
+        redirectAttributes.addFlashAttribute("publicQrUrl", qr.publicUrl());
+        return "redirect:/admin/reports/" + reportId;
     }
 
     @GetMapping("/reports/{reportId}/qr.png")

@@ -7,7 +7,7 @@
 </head>
 <body><section aria-labelledby="page-title">
 <h1 id="page-title">내 보고서</h1>
-<form th:action="@{/client/reports}" method="get" hx-get="/client/reports" hx-target="#report-results" hx-swap="outerHTML">
+<form aria-label="내 보고서 검색" th:action="@{/client/reports}" method="get" hx-get="/client/reports" hx-target="#report-results" hx-swap="outerHTML">
     <label>보고서 번호 <input name="reportNumber" th:value="${search.reportNumber}"></label>
     <label>제품명 <input name="productName" th:value="${search.productName}"></label>
     <label>시험명 <input name="testName" th:value="${search.testName}"></label>

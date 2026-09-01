@@ -42,6 +42,21 @@
     <label>공개 PDF <input name="publicPdfEnabled" type="checkbox" value="true" th:checked="${report.publicPdfEnabled}"></label>
     <button type="submit">저장</button>
 </form>
+<section th:if="${report != null}" aria-labelledby="file-qr-title">
+    <h2 id="file-qr-title">PDF 및 QR</h2>
+    <form method="post" enctype="multipart/form-data" th:action="@{/admin/reports/{id}/file(id=${report.id})}">
+        <label>PDF 파일 <input name="file" type="file" accept="application/pdf" required></label>
+        <button type="submit">PDF 업로드</button>
+    </form>
+    <form method="post" th:action="@{/admin/reports/{id}/qr(id=${report.id})}">
+        <button type="submit">QR 발급</button>
+    </form>
+    <p th:if="${publicQrUrl != null}">
+        <a th:href="${publicQrUrl}">공개 QR 확인</a>
+        <a th:href="@{/reports/{id}/qr.png(id=${report.id})}">QR PNG 다운로드</a>
+        <a th:href="@{/reports/{id}/qr.svg(id=${report.id})}">QR SVG 다운로드</a>
+    </p>
+</section>
 <p><a th:href="@{/admin/reports}">목록으로</a></p>
 </section></body>
 </html>
