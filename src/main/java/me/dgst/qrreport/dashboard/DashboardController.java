@@ -75,12 +75,16 @@ public class DashboardController {
     private List<RecentReport> recentReports(UUID organizationId) {
         String sql = organizationId == null
                 ? """
-                    SELECT report.id, report.report_number, report.product_name, report.test_name, organization.name, report.status
+                    SELECT report.id, report.report_number, report.product_name, report.test_name,
+                           organization.id AS organization_id, organization.name,
+                           organization.logo_thumbnail_object_key IS NOT NULL AS organization_has_logo, report.status
                     FROM reports report JOIN organizations organization ON organization.id = report.organization_id
                     WHERE report.deleted_at IS NULL ORDER BY report.created_at DESC LIMIT 5
                     """
                 : """
-                    SELECT report.id, report.report_number, report.product_name, report.test_name, organization.name, report.status
+                    SELECT report.id, report.report_number, report.product_name, report.test_name,
+                           organization.id AS organization_id, organization.name,
+                           organization.logo_thumbnail_object_key IS NOT NULL AS organization_has_logo, report.status
                     FROM reports report JOIN organizations organization ON organization.id = report.organization_id
                     WHERE report.organization_id = ? AND report.status = 'ACTIVE' AND report.deleted_at IS NULL
                     ORDER BY report.created_at DESC LIMIT 5
@@ -103,7 +107,8 @@ public class DashboardController {
         return new RecentReport(
                 resultSet.getObject("id", UUID.class), resultSet.getString("report_number"),
                 resultSet.getString("product_name"), resultSet.getString("test_name"),
-                resultSet.getString("name"), resultSet.getString("status"));
+                resultSet.getObject("organization_id", UUID.class), resultSet.getString("name"),
+                resultSet.getBoolean("organization_has_logo"), resultSet.getString("status"));
     }
 
     private AuditRow mapAuditRow(ResultSet resultSet, int rowNum) throws SQLException {
@@ -114,7 +119,8 @@ public class DashboardController {
                 resultSet.getString("ip_address"), resultSet.getString("email"), resultSet.getString("role"));
     }
 
-    public record RecentReport(UUID id, String reportNumber, String productName, String testName, String organizationName, String status) { }
+    public record RecentReport(UUID id, String reportNumber, String productName, String testName,
+            UUID organizationId, String organizationName, boolean organizationHasLogo, String status) { }
 
     public record AuditRow(
             Instant createdAt, String action, String targetType, UUID targetId, String summary,

@@ -20,7 +20,7 @@
     <tbody>
     <tr th:each="report : ${reports.content}">
         <td data-label="보고서 번호" th:text="${report.reportNumber}">R-001</td>
-        <td data-label="고객사" th:text="${report.organizationName}">고객사</td>
+        <td data-label="고객사"><span class="organization-cell"><img class="organization-logo" th:if="${report.organizationHasLogo}" th:src="@{/organization-logos/{id}(id=${report.organizationId})}" alt=""><span class="organization-initial" th:unless="${report.organizationHasLogo}" aria-hidden="true" th:text="${#strings.substring(report.organizationName, 0, 1)}">고</span><span th:text="${report.organizationName}">고객사</span></span></td>
         <td data-label="제품명" th:text="${report.productName}">제품</td>
         <td data-label="시험명" th:text="${report.testName}">시험</td>
         <td data-label="상태" th:text="${report.status}">ACTIVE</td>
