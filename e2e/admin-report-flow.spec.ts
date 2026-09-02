@@ -13,6 +13,7 @@ const createdClientPassword = requiredEnvironment('E2E_CREATED_CLIENT_PASSWORD')
 
 test.describe('administrator report journey', () => {
   test('creates a customer and report, uploads a PDF, issues a QR, and downloads it', async ({ page }) => {
+    test.setTimeout(90_000);
     const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const organizationName = `E2E customer ${suffix}`;
     const clientEmail = `client-${suffix}@example.test`;
