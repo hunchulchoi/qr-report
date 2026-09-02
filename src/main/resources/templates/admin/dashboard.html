@@ -4,7 +4,7 @@
 <section aria-labelledby="page-title">
     <div class="page-heading">
         <div><h1 id="page-title">대시보드</h1><p>고객사와 임상시험 보고서의 운영 현황을 확인합니다.</p></div>
-        <div class="action-group"><a class="btn btn-outline" th:href="@{/admin/organizations}">고객사 관리</a><a class="btn btn-primary" th:href="@{/admin/reports/new}">신규 보고서 등록</a></div>
+        <div class="action-group"><a class="btn btn-outline" th:href="@{/admin/organizations}"><iconify-icon icon="solar:buildings-2-linear" aria-hidden="true"></iconify-icon>고객사 관리</a><a class="btn btn-primary" th:href="@{/admin/reports/new}"><iconify-icon icon="solar:add-square-linear" aria-hidden="true"></iconify-icon>신규 보고서 등록</a></div>
     </div>
     <div class="metric-grid" aria-label="운영 지표">
         <article class="metric-card"><p>활성 고객사</p><strong th:text="${activeOrganizationCount}">0</strong><span>개사</span></article>

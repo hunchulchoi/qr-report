@@ -48,7 +48,7 @@ public class SecurityConfig {
                 .authenticationProvider(appUserAuthenticationProvider)
                 .addFilterAfter(clientOrganizationActiveFilter, SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/login", "/logout", "/q/**", "/css/**", "/js/**", "/actuator/health").permitAll()
+                        .requestMatchers("/login", "/logout", "/q/**", "/css/**", "/js/**", "/favicon.svg", "/favicon.ico", "/actuator/health").permitAll()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/client", "/client/**").hasRole("CLIENT")
                         .anyRequest().authenticated())

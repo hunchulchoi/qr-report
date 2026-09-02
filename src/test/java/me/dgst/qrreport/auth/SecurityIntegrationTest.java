@@ -67,6 +67,13 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void faviconIsPubliclyAvailableWithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/favicon.svg"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/svg+xml"));
+    }
+
+    @Test
     void clientIsForbiddenFromAdminRoute() throws Exception {
         mockMvc.perform(get("/admin").with(user("client").roles("CLIENT")))
                 .andExpect(status().isForbidden());

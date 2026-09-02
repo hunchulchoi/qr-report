@@ -6,12 +6,13 @@
     <title>로그인 | 임상보고서 QR 플랫폼</title>
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
 </head>
 <body>
 <aside class="demo-banner" aria-label="데모 페이지 안내"><strong>데모 페이지</strong> · 클라이언트의 서비스 이해를 돕기 위한 화면입니다.</aside>
 <main class="shell login-page" role="main">
     <section class="card login-panel" aria-labelledby="login-title">
-    <div class="login-brand"><span class="brand-mark" aria-hidden="true">QR</span><span>임상보고서 QR 플랫폼</span></div>
+    <div class="login-brand"><span class="brand-mark" aria-hidden="true"><iconify-icon icon="solar:document-medicine-bold-duotone"></iconify-icon></span><span>임상보고서 QR 플랫폼</span></div>
     <h1 id="login-title">임상보고서 플랫폼 로그인</h1>
     <p class="form-help">관리자 또는 고객사 계정으로 접속하세요.</p>
     <p th:if="${param.error}" class="alert alert-danger" role="alert" aria-live="assertive">이메일 또는 비밀번호가 올바르지 않습니다.</p>
@@ -24,7 +25,7 @@
         <label class="form-label" for="password">비밀번호</label>
         <input class="form-input" id="password" name="password" type="password" autocomplete="current-password" required>
 
-        <button class="btn btn-primary" type="submit">로그인</button>
+        <button class="btn btn-primary" type="submit"><iconify-icon icon="solar:login-2-linear" aria-hidden="true"></iconify-icon>로그인</button>
     </form>
     </section>
 </main>

@@ -7,6 +7,7 @@
     <title>임상시험 검증</title>
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
 </head>
 <body>
 <aside class="demo-banner" aria-label="데모 페이지 안내"><strong>데모 페이지</strong> · 클라이언트의 서비스 이해를 돕기 위한 화면입니다.</aside>
@@ -22,7 +23,7 @@
         <dt>결과 요약</dt><dd th:text="${report.resultSummary}"></dd>
         <dt>고객사</dt><dd th:text="${report.organizationName}"></dd>
     </dl>
-    <a class="btn btn-primary" th:if="${report.pdfUrl != null}" th:href="${report.pdfUrl}">공인 시험성적서 원본 PDF 확인</a>
+    <a class="btn btn-primary" th:if="${report.pdfUrl != null}" th:href="${report.pdfUrl}"><iconify-icon icon="solar:file-download-linear" aria-hidden="true"></iconify-icon>공인 시험성적서 원본 PDF 확인</a>
     </section>
 </main>
 </body>

@@ -6,14 +6,13 @@
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
 <body><section aria-labelledby="page-title">
-<h1 id="page-title">보고서 관리</h1>
-<p><a th:href="@{/admin/reports/new}">보고서 등록</a></p>
-<form aria-label="보고서 검색" th:action="@{/admin/reports}" method="get" hx-get="/admin/reports" hx-target="#report-results" hx-swap="outerHTML">
+<div class="page-heading"><div><h1 id="page-title">보고서 관리</h1><p>임상시험 보고서를 검색하고 QR 발급 상태를 관리합니다.</p></div><a class="btn btn-primary" th:href="@{/admin/reports/new}"><iconify-icon icon="solar:add-square-linear" aria-hidden="true"></iconify-icon>보고서 등록</a></div>
+<form class="filter-panel" aria-label="보고서 검색" th:action="@{/admin/reports}" method="get" hx-get="/admin/reports" hx-target="#report-results" hx-swap="outerHTML">
     <label>보고서 번호 <input name="reportNumber" th:value="${search.reportNumber}"></label>
     <label>제품명 <input name="productName" th:value="${search.productName}"></label>
     <label>시험명 <input name="testName" th:value="${search.testName}"></label>
     <input type="hidden" name="size" th:value="${search.size}">
-    <button type="submit">검색</button>
+    <button class="btn btn-primary" type="submit"><iconify-icon icon="solar:magnifer-linear" aria-hidden="true"></iconify-icon>검색</button>
 </form>
 
 <table id="report-results" th:fragment="results" class="responsive-table">
@@ -25,7 +24,7 @@
         <td data-label="제품명" th:text="${report.productName}">제품</td>
         <td data-label="시험명" th:text="${report.testName}">시험</td>
         <td data-label="상태" th:text="${report.status}">ACTIVE</td>
-        <td data-label="관리"><a class="btn btn-outline" th:href="@{/admin/reports/{id}(id=${report.id})}">열기</a></td>
+        <td data-label="관리"><a class="btn btn-outline" th:href="@{/admin/reports/{id}(id=${report.id})}"><iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>열기</a></td>
     </tr>
     </tbody>
 </table>

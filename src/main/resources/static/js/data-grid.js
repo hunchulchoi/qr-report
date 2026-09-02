@@ -25,7 +25,7 @@
                 <input type="search" placeholder="표 안에서 검색" autocomplete="off">
             </label>
             <div class="data-grid-summary" role="status" aria-live="polite"></div>
-            <button class="btn btn-outline data-grid-reset" type="button">초기화</button>
+            <button class="btn btn-outline data-grid-reset" type="button"><iconify-icon icon="solar:restart-linear" aria-hidden="true"></iconify-icon>초기화</button>
         `;
 
         const currentParent = table.parentElement;

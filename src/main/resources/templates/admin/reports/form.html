@@ -5,10 +5,10 @@
     <title th:text="${report == null ? '보고서 등록' : '보고서 수정'}">보고서</title>
 </head>
 <body><section aria-labelledby="page-title">
-<h1 id="page-title" th:text="${report == null ? '보고서 등록' : '보고서 수정'}">보고서</h1>
+<div class="page-heading"><div><a class="icon-link" th:href="@{/admin/reports}"><iconify-icon icon="solar:arrow-left-linear" aria-hidden="true"></iconify-icon>보고서 목록</a><h1 id="page-title" th:text="${report == null ? '보고서 등록' : '보고서 수정'}">보고서</h1></div></div>
 <p th:if="${error}" th:text="${error}" role="alert">Please correct the form.</p>
 
-<form th:if="${report == null}" method="post" th:action="@{/admin/reports}">
+<form class="form-card" th:if="${report == null}" method="post" th:action="@{/admin/reports}">
     <label>고객사
         <select name="organizationId" required>
             <option value="">선택</option>
@@ -24,10 +24,10 @@
         <select name="status"><option value="ACTIVE">ACTIVE</option><option value="DRAFT">DRAFT</option><option value="INACTIVE">INACTIVE</option></select>
     </label>
     <label>공개 PDF <input name="publicPdfEnabled" type="checkbox" value="true"></label>
-    <button type="submit">등록</button>
+    <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:add-square-linear" aria-hidden="true"></iconify-icon>등록</button></div>
 </form>
 
-<form th:if="${report != null}" method="post" th:action="@{/admin/reports/{id}(id=${report.id})}">
+<form class="form-card" th:if="${report != null}" method="post" th:action="@{/admin/reports/{id}(id=${report.id})}">
     <p>고객사: <span th:text="${report.organizationName}">고객사</span></p>
     <label>보고서 번호 <input name="reportNumber" th:value="${report.reportNumber}" required></label>
     <label>제품명 <input name="productName" th:value="${report.productName}" required></label>
@@ -40,16 +40,16 @@
         </select>
     </label>
     <label>공개 PDF <input name="publicPdfEnabled" type="checkbox" value="true" th:checked="${report.publicPdfEnabled}"></label>
-    <button type="submit">저장</button>
+    <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:diskette-linear" aria-hidden="true"></iconify-icon>저장</button></div>
 </form>
 <section th:if="${report != null}" aria-labelledby="file-qr-title">
-    <h2 id="file-qr-title">PDF 및 QR</h2>
-    <form method="post" enctype="multipart/form-data" th:action="@{/admin/reports/{id}/file(id=${report.id})}">
+    <h2 class="section-heading" id="file-qr-title">PDF 및 QR</h2>
+    <form class="form-card" method="post" enctype="multipart/form-data" th:action="@{/admin/reports/{id}/file(id=${report.id})}">
         <label>PDF 파일 <input name="file" type="file" accept="application/pdf" required></label>
-        <button type="submit">PDF 업로드</button>
+        <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:upload-linear" aria-hidden="true"></iconify-icon>PDF 업로드</button></div>
     </form>
-    <form method="post" th:action="@{/admin/reports/{id}/qr(id=${report.id})}">
-        <button type="submit">QR 발급</button>
+    <form class="form-actions" method="post" th:action="@{/admin/reports/{id}/qr(id=${report.id})}">
+        <button class="btn btn-outline" type="submit"><iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>QR 발급</button>
     </form>
     <p th:if="${hasActiveFile}"><a th:href="@{/reports/{id}/file(id=${report.id})}">원본 PDF 다운로드</a></p>
     <p th:if="${publicQrUrl != null}">
@@ -58,6 +58,5 @@
         <a th:href="@{/reports/{id}/qr.svg(id=${report.id})}">QR SVG 다운로드</a>
     </p>
 </section>
-<p><a th:href="@{/admin/reports}">목록으로</a></p>
 </section></body>
 </html>
