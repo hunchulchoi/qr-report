@@ -10,6 +10,10 @@
         const originalRows = [...body.rows];
         const dataRows = originalRows.filter(row => !row.querySelector("td[colspan]"));
         if (!dataRows.length) return;
+        dataRows.forEach(row => {
+            const statusCell = row.querySelector('[data-label="상태"]');
+            row.classList.toggle("is-inactive", statusCell?.textContent.trim() === "INACTIVE");
+        });
 
         const caption = table.caption?.textContent.trim() || "목록";
         const existingGrid = table.closest(".data-grid");

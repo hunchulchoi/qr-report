@@ -140,7 +140,7 @@ INSERT INTO users (id, organization_id, email, password_hash, display_name, role
 INSERT INTO reports (id, organization_id, report_number, product_name, test_name, test_date, result_summary, status, public_pdf_enabled) VALUES
   (:'report_a_id'::uuid, :'organization_a_id'::uuid, :'report_a_number', 'E2E public product', 'E2E safety test', '2026-08-28', 'E2E public summary', 'ACTIVE', TRUE),
   (:'report_b_id'::uuid, :'organization_b_id'::uuid, :'report_b_number', 'E2E client B product', 'E2E safety test', '2026-08-28', 'E2E client B summary', 'ACTIVE', FALSE),
-  (:'inactive_report_id'::uuid, :'organization_a_id'::uuid, 'E2E-INACTIVE', 'E2E inactive product', 'E2E safety test', '2026-08-28', 'E2E inactive summary', 'ACTIVE', FALSE);
+  (:'inactive_report_id'::uuid, :'organization_a_id'::uuid, 'E2E-INACTIVE', 'E2E inactive product', 'E2E safety test', '2026-08-28', 'E2E inactive summary', 'INACTIVE', FALSE);
 INSERT INTO report_files (id, report_id, object_key, original_filename, content_type, size_bytes, version, status)
 VALUES (gen_random_uuid(), :'report_a_id'::uuid, 'reports/' || :'report_a_id' || '/fixture.pdf', 'fixture.pdf', 'application/pdf', 12, 1, 'ACTIVE');
 INSERT INTO qr_codes (id, report_id, public_token, status, issued_by) VALUES

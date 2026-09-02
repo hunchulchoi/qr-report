@@ -23,6 +23,7 @@ test('table grids support quick search, accessible sorting, reset, and htmx refr
   await page.goto('/admin/reports');
 
   const grid = page.getByRole('region', { name: '보고서 검색 결과' });
+  await expect(grid.getByRole('row', { name: /E2E-INACTIVE/ })).toHaveClass(/is-inactive/);
   await expect.poll(async () => {
     const row = grid.locator('tbody tr:not([hidden])').first();
     return (await row.boundingBox())?.height ?? 999;
