@@ -13,6 +13,9 @@
 <aside class="demo-banner" aria-label="데모 페이지 안내"><strong>데모 페이지</strong> · 클라이언트의 서비스 이해를 돕기 위한 화면입니다.</aside>
 <main class="shell page" role="main">
     <section class="card public-report" aria-labelledby="report-title">
+    <div class="public-organization" th:if="${report.organizationLogoUrl != null}">
+        <img th:src="${report.organizationLogoUrl}" th:alt="${report.organizationName} + ' 로고'">
+    </div>
     <span class="badge badge-active">검증 완료</span>
     <h1 id="report-title" th:text="${report.productName}">제품명</h1>
     <dl class="report-details">

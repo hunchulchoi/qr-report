@@ -21,7 +21,10 @@
             <span class="brand-mark" aria-hidden="true"><iconify-icon icon="solar:document-medicine-bold-duotone"></iconify-icon></span><span>임상보고서 QR 플랫폼</span>
         </a>
         <div class="account" th:if="${isAdmin or isClient}">
-            <span class="tenant-badge" th:if="${isClient and organizationName != null}" th:text="${organizationName}">고객사</span>
+            <span class="tenant-badge tenant-identity" th:if="${isClient and organizationName != null}">
+                <img class="tenant-logo" th:if="${organizationLogoUrl != null}" th:src="${organizationLogoUrl}" alt="">
+                <span th:text="${organizationName}">고객사</span>
+            </span>
             <span class="account-email" th:text="${currentUserEmail}">user@example.com</span>
             <span class="badge badge-admin" th:if="${isAdmin}">관리자</span>
             <span class="badge badge-neutral" th:if="${isClient}">고객사</span>

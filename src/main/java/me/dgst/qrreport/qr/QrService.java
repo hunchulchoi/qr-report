@@ -105,7 +105,9 @@ public class QrService {
         boolean hasPublicPdf = report.isPublicPdfEnabled() && activeObjectKey(report.getId()).isPresent();
         return new PublicReportView(
                 report.getTestName(), report.getReportNumber(), report.getProductName(), report.getTestDate(), report.getResultSummary(),
-                report.getOrganization().getName(), hasPublicPdf ? publicPdfPath(qrCode.getPublicToken()) : null);
+                report.getOrganization().getName(),
+                report.getOrganization().hasLogo() ? "/organization-logos/" + report.getOrganization().getId() : null,
+                hasPublicPdf ? publicPdfPath(qrCode.getPublicToken()) : null);
     }
 
     @Transactional(readOnly = true)
@@ -180,6 +182,7 @@ record PublicReportView(
         java.time.LocalDate testDate,
         String resultSummary,
         String organizationName,
+        String organizationLogoUrl,
         String pdfUrl) {
 }
 

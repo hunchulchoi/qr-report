@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 @Controller
 @RequestMapping("/admin/organizations")
@@ -92,6 +93,23 @@ public class AdminOrganizationController {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             addFormModel(organizationId, model);
             model.addAttribute("error", "Enter a valid, unique email address and try again.");
+            return "admin/organizations/form";
+        }
+    }
+
+    @PostMapping("/{organizationId}/logo")
+    String uploadLogo(
+            @PathVariable UUID organizationId,
+            @RequestParam("logo") MultipartFile logo,
+            Model model,
+            HttpServletResponse response) {
+        try {
+            organizationService.uploadLogo(organizationId, logo);
+            return "redirect:/admin/organizations/" + organizationId;
+        } catch (OrganizationLogoValidationException exception) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            addFormModel(organizationId, model);
+            model.addAttribute("error", exception.getMessage());
             return "admin/organizations/form";
         }
     }

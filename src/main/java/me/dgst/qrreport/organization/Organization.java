@@ -33,6 +33,18 @@ public class Organization {
     @Column(name = "business_registration_number")
     private String businessRegistrationNumber;
 
+    @Column(name = "logo_object_key")
+    private String logoObjectKey;
+
+    @Column(name = "logo_content_type")
+    private String logoContentType;
+
+    @Column(name = "logo_thumbnail_object_key", length = 1024)
+    private String logoThumbnailObjectKey;
+
+    @Column(name = "logo_thumbnail_content_type", length = 64)
+    private String logoThumbnailContentType;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status = Status.ACTIVE;
@@ -67,6 +79,26 @@ public class Organization {
         return status;
     }
 
+    public String getLogoObjectKey() {
+        return logoObjectKey;
+    }
+
+    public String getLogoContentType() {
+        return logoContentType;
+    }
+
+    public String getLogoThumbnailObjectKey() {
+        return logoThumbnailObjectKey;
+    }
+
+    public String getLogoThumbnailContentType() {
+        return logoThumbnailContentType;
+    }
+
+    public boolean hasLogo() {
+        return logoThumbnailObjectKey != null && !logoThumbnailObjectKey.isBlank();
+    }
+
     void update(String name, String businessRegistrationNumber) {
         this.name = name;
         this.businessRegistrationNumber = businessRegistrationNumber;
@@ -74,6 +106,14 @@ public class Organization {
 
     void deactivate() {
         this.status = Status.INACTIVE;
+    }
+
+    void updateLogo(String logoObjectKey, String logoContentType,
+            String logoThumbnailObjectKey, String logoThumbnailContentType) {
+        this.logoObjectKey = logoObjectKey;
+        this.logoContentType = logoContentType;
+        this.logoThumbnailObjectKey = logoThumbnailObjectKey;
+        this.logoThumbnailContentType = logoThumbnailContentType;
     }
 
     @PrePersist

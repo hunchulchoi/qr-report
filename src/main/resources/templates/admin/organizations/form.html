@@ -7,6 +7,20 @@
 <body><section aria-labelledby="page-title">
 <div class="page-heading"><div><a class="icon-link" th:href="@{/admin/organizations}"><iconify-icon icon="solar:arrow-left-linear" aria-hidden="true"></iconify-icon>고객사 목록</a><h1 id="page-title" th:text="${organization.name}">고객사</h1></div></div>
 <p th:if="${error}" th:text="${error}" role="alert">Please correct the form.</p>
+<section class="form-card logo-card" aria-labelledby="logo-title">
+    <div class="logo-preview">
+        <img th:if="${organization.hasLogo()}" th:src="@{/organization-logos/{id}(id=${organization.id})}" th:alt="${organization.name} + ' 로고'">
+        <span th:unless="${organization.hasLogo()}" aria-hidden="true"><iconify-icon icon="solar:gallery-add-linear"></iconify-icon></span>
+    </div>
+    <div>
+        <h2 id="logo-title">고객사 로고</h2>
+        <p class="form-help">PNG, JPEG, WebP · 최대 2MB · 정사각형 또는 가로형 권장</p>
+        <form class="logo-upload" method="post" enctype="multipart/form-data" th:action="@{/admin/organizations/{id}/logo(id=${organization.id})}">
+            <label>로고 이미지 <input name="logo" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+            <button class="btn btn-primary" type="submit"><iconify-icon icon="solar:upload-linear" aria-hidden="true"></iconify-icon>로고 업로드</button>
+        </form>
+    </div>
+</section>
 <form class="form-card" method="post" th:action="@{/admin/organizations/{id}(id=${organization.id})}">
     <label>고객사명 <input name="name" th:value="${organization.name}" required></label>
     <label>사업자등록번호 <input name="businessRegistrationNumber" th:value="${organization.businessRegistrationNumber}"></label>

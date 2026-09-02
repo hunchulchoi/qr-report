@@ -29,6 +29,13 @@ test.describe('administrator report journey', () => {
     await page.getByRole('button', { name: '고객사 추가' }).click();
     await expect(page.getByRole('row', { name: new RegExp(organizationName) })).toBeVisible();
     await page.getByRole('row', { name: new RegExp(organizationName) }).getByRole('link', { name: '열기' }).click();
+    await page.getByLabel('로고 이미지').setInputFiles({
+      name: 'logo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'),
+    });
+    await page.getByRole('button', { name: '로고 업로드' }).click();
+    await expect(page.getByRole('img', { name: `${organizationName} 로고` })).toBeVisible();
     await page.getByLabel('이메일').fill(clientEmail);
     await page.getByLabel('이름').fill('E2E client');
     await page.getByLabel('비밀번호').fill(createdClientPassword);
@@ -67,6 +74,7 @@ test.describe('administrator report journey', () => {
     await page.reload();
     await expect(page.getByRole('link', { name: 'QR PNG 다운로드' })).toBeVisible();
     await page.goto(publicQrPath!);
+    await expect(page.getByRole('img', { name: `${organizationName} 로고` })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'E2E product' })).toBeVisible();
     await expect(page.getByRole('link', { name: '공인 시험성적서 원본 PDF 확인' })).toBeVisible();
   });

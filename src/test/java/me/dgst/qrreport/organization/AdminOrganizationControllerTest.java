@@ -1,19 +1,31 @@
 package me.dgst.qrreport.organization;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.util.UUID;
+import java.net.URI;
+import java.util.Base64;
 
 import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.auth.UserRole;
+import me.dgst.qrreport.storage.ObjectStorage;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +35,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -55,6 +68,9 @@ class AdminOrganizationControllerTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @MockBean
+    private ObjectStorage objectStorage;
 
     @BeforeEach
     void clearData() {
@@ -119,6 +135,51 @@ class AdminOrganizationControllerTest {
         assertThat(organization.getName()).isEqualTo("Renamed Acme");
         assertThat(organization.getStatus()).isEqualTo(Organization.Status.INACTIVE);
         assertThat(jdbcTemplate.queryForObject("SELECT email FROM users", String.class)).isEqualTo("member@example.com");
+    }
+
+    @Test
+    void administratorCanUploadAValidatedLogoAndThePublicLogoRouteRedirectsToStorage() throws Exception {
+        UUID organizationId = organizationService.create(new CreateOrganizationCommand("Acme Cosmetics", null));
+        byte[] png = Base64.getDecoder().decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+        MockMultipartFile logo = new MockMultipartFile("logo", "logo.png", "image/png", png);
+
+        mockMvc.perform(multipart("/admin/organizations/{id}/logo", organizationId)
+                        .file(logo)
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/organizations/" + organizationId));
+
+        Organization organization = organizationRepository.findById(organizationId).orElseThrow();
+        assertThat(organization.getLogoObjectKey()).startsWith("organizations/" + organizationId + "/logo/").endsWith(".png");
+        assertThat(organization.getLogoContentType()).isEqualTo("image/png");
+        assertThat(organization.getLogoThumbnailObjectKey())
+                .startsWith("organizations/" + organizationId + "/logo-thumbnail/").endsWith(".png");
+        assertThat(organization.getLogoThumbnailContentType()).isEqualTo("image/png");
+        verify(objectStorage).put(eq(organization.getLogoObjectKey()), any(), eq((long) png.length), eq("image/png"));
+        verify(objectStorage).put(eq(organization.getLogoThumbnailObjectKey()), any(), anyLong(), eq("image/png"));
+
+        when(objectStorage.presignGet(eq(organization.getLogoThumbnailObjectKey()), any()))
+                .thenReturn(URI.create("https://storage.example/logo-thumbnail.png"));
+        mockMvc.perform(get("/organization-logos/{id}", organizationId))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800"))
+                .andExpect(redirectedUrl("https://storage.example/logo-thumbnail.png"));
+    }
+
+    @Test
+    void administratorCannotUploadAFileDisguisedAsALogo() throws Exception {
+        UUID organizationId = organizationService.create(new CreateOrganizationCommand("Acme Cosmetics", null));
+        MockMultipartFile logo = new MockMultipartFile("logo", "logo.png", "image/png", "not-an-image".getBytes());
+
+        mockMvc.perform(multipart("/admin/organizations/{id}/logo", organizationId)
+                        .file(logo)
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("admin/organizations/form"))
+                .andExpect(model().attribute("error", "PNG, JPEG, WebP 이미지 파일만 등록할 수 있습니다."));
     }
 
     @Test

@@ -29,7 +29,12 @@ class UiModelAdvice {
         model.addAttribute("currentUserEmail", principal.email());
         if (client && principal.organizationId() != null) {
             organizationRepository.findById(principal.organizationId())
-                    .ifPresent(organization -> model.addAttribute("organizationName", organization.getName()));
+                    .ifPresent(organization -> {
+                        model.addAttribute("organizationName", organization.getName());
+                        if (organization.hasLogo()) {
+                            model.addAttribute("organizationLogoUrl", "/organization-logos/" + organization.getId());
+                        }
+                    });
         }
     }
 }
