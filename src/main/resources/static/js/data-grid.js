@@ -26,7 +26,7 @@
             </label>
             <div class="data-grid-summary" role="status" aria-live="polite"></div>
             <div class="data-grid-actions">
-                <button class="btn btn-outline data-grid-export" type="button"><iconify-icon icon="solar:file-download-linear" aria-hidden="true"></iconify-icon>엑셀 저장</button>
+                <button class="btn btn-outline data-grid-export" type="button"><iconify-icon icon="vscode-icons:file-type-excel" aria-hidden="true"></iconify-icon>엑셀 저장</button>
                 <button class="btn btn-outline data-grid-reset" type="button"><iconify-icon icon="solar:restart-linear" aria-hidden="true"></iconify-icon>초기화</button>
             </div>
         `;
