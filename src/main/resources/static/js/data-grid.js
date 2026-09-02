@@ -25,7 +25,10 @@
                 <input type="search" placeholder="표 안에서 검색" autocomplete="off">
             </label>
             <div class="data-grid-summary" role="status" aria-live="polite"></div>
-            <button class="btn btn-outline data-grid-reset" type="button"><iconify-icon icon="solar:restart-linear" aria-hidden="true"></iconify-icon>초기화</button>
+            <div class="data-grid-actions">
+                <button class="btn btn-outline data-grid-export" type="button"><iconify-icon icon="solar:file-download-linear" aria-hidden="true"></iconify-icon>엑셀 저장</button>
+                <button class="btn btn-outline data-grid-reset" type="button"><iconify-icon icon="solar:restart-linear" aria-hidden="true"></iconify-icon>초기화</button>
+            </div>
         `;
 
         const currentParent = table.parentElement;
@@ -47,6 +50,7 @@
 
         const input = toolbar.querySelector("input");
         const summary = toolbar.querySelector(".data-grid-summary");
+        const exportButton = toolbar.querySelector(".data-grid-export");
         const reset = toolbar.querySelector(".data-grid-reset");
         const headers = [...table.tHead.rows[0].cells];
         let sortIndex = -1;
@@ -77,7 +81,11 @@
             }
 
             dataRows.forEach(row => row.hidden = !visible.includes(row));
-            visible.forEach(row => body.append(row));
+            dataRows.forEach(row => row.classList.remove("is-striped"));
+            visible.forEach((row, index) => {
+                row.classList.toggle("is-striped", index % 2 === 1);
+                body.append(row);
+            });
             emptyRow.remove();
             if (!visible.length) body.append(emptyRow);
             summary.textContent = `전체 ${dataRows.length}건 중 ${visible.length}건`;
@@ -110,6 +118,28 @@
         });
 
         input.addEventListener("input", update);
+        exportButton.addEventListener("click", () => {
+            if (!window.XLSX) {
+                summary.textContent = "엑셀 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.";
+                return;
+            }
+            const exportColumns = headers
+                .map((header, index) => ({ label: header.textContent.replace(/[↕↑↓]/g, "").trim(), index }))
+                .filter(column => column.label && !actionHeaders.has(column.label));
+            const visibleRows = dataRows.filter(row => !row.hidden);
+            const values = [
+                exportColumns.map(column => column.label),
+                ...visibleRows.map(row => exportColumns.map(column => row.cells[column.index]?.textContent.trim() || ""))
+            ];
+            const worksheet = window.XLSX.utils.aoa_to_sheet(values);
+            worksheet["!cols"] = exportColumns.map((column, index) => ({
+                wch: Math.min(50, Math.max(column.label.length + 2, ...values.slice(1).map(row => String(row[index] || "").length + 2)))
+            }));
+            const workbook = window.XLSX.utils.book_new();
+            window.XLSX.utils.book_append_sheet(workbook, worksheet, "목록");
+            const safeName = caption.replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, "-") || "목록";
+            window.XLSX.writeFile(workbook, `${safeName}.xlsx`);
+        });
         reset.addEventListener("click", () => {
             input.value = "";
             sortIndex = -1;

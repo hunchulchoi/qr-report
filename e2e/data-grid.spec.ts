@@ -25,9 +25,14 @@ test('table grids support quick search, accessible sorting, reset, and htmx refr
   await expect(grid.getByText(reportB)).toBeVisible();
   await expect(grid.getByText(reportA)).not.toBeVisible();
   await expect(grid.getByRole('status')).toContainText('1건');
+  const downloadPromise = page.waitForEvent('download');
+  await grid.getByRole('button', { name: '엑셀 저장' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/보고서-검색-결과\.xlsx$/);
 
   await grid.getByRole('button', { name: '초기화' }).click();
   await expect(grid.getByText(reportA)).toBeVisible();
+  await expect(grid.locator('tbody tr:not([hidden])').nth(1)).toHaveClass(/is-striped/);
   const numberHeader = grid.getByRole('columnheader', { name: /보고서 번호/ });
   await numberHeader.getByRole('button').click();
   await expect(numberHeader).toHaveAttribute('aria-sort', 'ascending');
