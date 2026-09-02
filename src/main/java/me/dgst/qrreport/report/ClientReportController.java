@@ -30,6 +30,7 @@ public class ClientReportController {
     @GetMapping
     String list(
             @AuthenticationPrincipal AppUserPrincipal principal,
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) String reportNumber,
             @RequestParam(required = false) String productName,
             @RequestParam(required = false) String testName,
@@ -37,7 +38,7 @@ public class ClientReportController {
             @RequestParam(required = false) Integer size,
             Model model,
             HttpServletRequest request) {
-        ReportSearch search = new ReportSearch(reportNumber, productName, testName, page, size);
+        ReportSearch search = new ReportSearch(q, reportNumber, productName, testName, page, size);
         model.addAttribute("reports", reportQueryService.searchForClient(principal.organizationId(), search));
         model.addAttribute("search", search);
         return isHtmx(request) ? "client/reports/list :: results" : "client/reports/list";

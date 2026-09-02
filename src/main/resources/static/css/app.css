@@ -20,7 +20,13 @@ a:hover { color:var(--primary-dark); }
 .demo-banner strong { color:var(--primary); }
 
 .site-header { position:sticky; top:0; z-index:5; background:rgb(255 255 255/.96); border-bottom:1px solid var(--line); }
-.header-row { min-height:68px; display:flex; gap:20px; align-items:center; justify-content:space-between; }
+.header-row { min-height:68px; display:flex; gap:16px; align-items:center; justify-content:space-between; }
+.header-search { position:relative; flex:1 1 220px; max-width:440px; min-width:0; }
+.header-search input { width:100%; min-height:40px; border:1px solid var(--line-strong); border-radius:8px; padding:8px 11px 8px 36px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2366727e' stroke-width='1.8' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 11px center; color:var(--ink); font:inherit; }
+.header-search input:focus { border-color:#60a5fa; box-shadow:0 0 0 3px rgb(37 99 235/.12); outline:none; }
+.header-search-suggest { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:8; max-height:280px; overflow:auto; border:1px solid var(--line); border-radius:10px; background:#fff; box-shadow:var(--shadow); padding:6px; }
+.header-search-option { display:block; width:100%; border:0; border-radius:7px; padding:8px 10px; background:transparent; color:var(--ink); cursor:pointer; font:inherit; text-align:left; }
+.header-search-option:hover,.header-search-option:focus { background:var(--primary-soft); outline:none; }
 .brand { display:inline-flex; gap:10px; align-items:center; color:var(--ink); text-decoration:none; font-size:17px; font-weight:720; letter-spacing:-.02em; white-space:nowrap; }
 .brand-mark { display:grid; width:36px; height:36px; place-items:center; border:1px solid #bfdbfe; border-radius:10px; background:var(--primary-soft); color:var(--primary); font-size:19px; }
 .account,.action-group,.actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
@@ -161,6 +167,7 @@ h2 { font-size:17px; font-weight:700; letter-spacing:-.018em; line-height:1.45; 
 @media (max-width:900px) { .dashboard-grid { grid-template-columns:1fr; } .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .account-email { display:none; } }
 @media (max-width:640px) {
   .header-row { min-height:60px; } .brand { font-size:15px; } .account { gap:5px; }
+  .header-search { flex-basis:100%; max-width:none; }
   .tenant-badge { max-width:115px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .primary-nav { gap:18px; } .page { padding-top:24px; padding-bottom:40px; }
   .page-heading { flex-direction:column; margin-bottom:22px; }

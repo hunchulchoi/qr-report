@@ -13,6 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
     <script th:src="@{/js/driver.js}" defer></script>
     <script th:src="@{/js/data-grid.js}" defer></script>
+    <script th:src="@{/js/search-suggest.js}" defer></script>
     <script th:src="@{/js/tour-guide.js}" defer></script>
 </head>
 <body th:data-page-key="${isAdmin} ? (${currentNav == 'dashboard'} ? 'admin-dashboard' : (${currentNav == 'organizations'} ? 'admin-organizations' : (${currentNav == 'reports'} ? 'admin-reports' : 'admin-audit'))) : (${isClient} ? 'client-reports' : 'public-report')">
@@ -23,6 +24,14 @@
         <a class="brand" th:href="${isAdmin} ? @{/admin} : @{/client}" aria-label="임상보고서 QR 플랫폼 홈">
             <span class="brand-mark" aria-hidden="true"><iconify-icon icon="solar:document-medicine-bold-duotone"></iconify-icon></span><span>임상보고서 QR 플랫폼</span>
         </a>
+        <form class="header-search" th:if="${isAdmin or isClient}" role="search" method="get"
+              th:action="${searchAction}" th:attr="data-suggest-url=${suggestUrl}">
+            <label class="sr-only" for="global-search-q">보고서 검색</label>
+            <input id="global-search-q" type="search" name="q" th:value="${globalQuery}"
+                   placeholder="보고서·제품·시험 검색" autocomplete="off"
+                   role="combobox" aria-autocomplete="list" aria-controls="global-search-suggest" aria-expanded="false">
+            <div id="global-search-suggest" class="header-search-suggest" hidden role="listbox"></div>
+        </form>
         <div class="account" th:if="${isAdmin or isClient}">
             <!-- Tour Guide Help Button -->
             <button id="guide-help-btn" class="btn btn-outline btn-guide-pulse" type="button" aria-label="화면 사용법 보기">

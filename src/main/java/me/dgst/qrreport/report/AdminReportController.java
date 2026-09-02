@@ -46,6 +46,7 @@ public class AdminReportController {
 
     @GetMapping
     String list(
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) String reportNumber,
             @RequestParam(required = false) String productName,
             @RequestParam(required = false) String testName,
@@ -53,7 +54,7 @@ public class AdminReportController {
             @RequestParam(required = false) Integer size,
             Model model,
             HttpServletRequest request) {
-        addListModel(reportNumber, productName, testName, page, size, model);
+        addListModel(q, reportNumber, productName, testName, page, size, model);
         return isHtmx(request) ? "admin/reports/list :: results" : "admin/reports/list";
     }
 
@@ -132,13 +133,14 @@ public class AdminReportController {
     }
 
     private void addListModel(
+            String q,
             String reportNumber,
             String productName,
             String testName,
             Integer page,
             Integer size,
             Model model) {
-        ReportSearch search = new ReportSearch(reportNumber, productName, testName, page, size);
+        ReportSearch search = new ReportSearch(q, reportNumber, productName, testName, page, size);
         model.addAttribute("reports", reportQueryService.searchForAdmin(search));
         model.addAttribute("search", search);
     }

@@ -20,6 +20,10 @@ management:
       exposure:
         include: health
 
+qr-report:
+  search:
+    index-directory: ${QR_REPORT_LUCENE_DIR:./data/lucene}
+
 ---
 spring:
   config:

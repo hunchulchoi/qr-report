@@ -1,5 +1,6 @@
 package me.dgst.qrreport.report;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,6 +20,9 @@ public interface ReportRepository extends JpaRepository<Report, UUID> {
             Report.Status status);
 
     Optional<Report> findByIdAndDeletedAtIsNull(UUID reportId);
+
+    @Query("SELECT report FROM Report report JOIN FETCH report.organization WHERE report.deletedAt IS NULL")
+    List<Report> findAllNotDeletedWithOrganization();
 
     @Query("""
             SELECT report FROM Report report

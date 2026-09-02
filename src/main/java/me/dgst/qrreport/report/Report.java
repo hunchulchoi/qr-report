@@ -117,6 +117,10 @@ public class Report {
         return deletedAt;
     }
 
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     void update(UpdateReportCommand command) {
         apply(command.reportNumber(), command.productName(), command.testName(), command.testDate(), command.resultSummary(),
                 command.status(), command.publicPdfEnabled());

@@ -4,3 +4,7 @@ spring:
     url: jdbc:postgresql://localhost:5432/qr_report_test
     username: qr_report_test
     password: qr_report_test
+
+qr-report:
+  search:
+    index-directory: ":memory:"

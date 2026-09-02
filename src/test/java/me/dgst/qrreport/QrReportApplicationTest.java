@@ -60,6 +60,7 @@ class QrReportApplicationTest {
                 "report_files",
                 "qr_codes",
                 "qr_downloads",
-                "audit_logs");
+                "audit_logs",
+                "search_suggestion_cache");
     }
 }

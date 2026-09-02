@@ -8,10 +8,14 @@ import me.dgst.qrreport.audit.AuditAction;
 import me.dgst.qrreport.audit.AuditService;
 import me.dgst.qrreport.organization.Organization;
 import me.dgst.qrreport.organization.OrganizationRepository;
+import me.dgst.qrreport.search.IndexedReport;
+import me.dgst.qrreport.search.ReportSearchService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
 @Transactional
@@ -22,14 +26,17 @@ public class ReportService {
     private final ReportRepository reportRepository;
     private final OrganizationRepository organizationRepository;
     private final AuditService auditService;
+    private final ReportSearchService reportSearchService;
 
     public ReportService(
             ReportRepository reportRepository,
             OrganizationRepository organizationRepository,
-            AuditService auditService) {
+            AuditService auditService,
+            ReportSearchService reportSearchService) {
         this.reportRepository = reportRepository;
         this.organizationRepository = organizationRepository;
         this.auditService = auditService;
+        this.reportSearchService = reportSearchService;
     }
 
     public UUID create(CreateReportCommand command) {
@@ -42,10 +49,11 @@ public class ReportService {
         }
         Organization organization = organizationRepository.findById(command.organizationId())
                 .orElseThrow(() -> new ReportNotFoundException(command.organizationId()));
-        UUID reportId = reportRepository.save(new Report(organization, command)).getId();
-        recordAudit(AuditAction.REPORT_CREATED, reportId,
+        Report saved = reportRepository.save(new Report(organization, command));
+        recordAudit(AuditAction.REPORT_CREATED, saved.getId(),
                 Map.of("reportNumber", command.reportNumber(), "organizationId", command.organizationId()));
-        return reportId;
+        indexAfterCommit(saved);
+        return saved.getId();
     }
 
     public void update(UUID reportId, UpdateReportCommand command) {
@@ -58,6 +66,7 @@ public class ReportService {
         report.update(command);
         recordAudit(AuditAction.REPORT_UPDATED, reportId,
                 Map.of("reportNumber", command.reportNumber(), "status", command.status()));
+        indexAfterCommit(report);
     }
 
     private void validate(String reportNumber, String productName, String testName, Report.Status status) {
@@ -66,6 +75,20 @@ public class ReportService {
         requireText(testName, "Test name is required");
         if (status == null) {
             throw new ReportValidationException("Report status is required");
+        }
+    }
+
+    private void indexAfterCommit(Report report) {
+        IndexedReport snapshot = IndexedReport.from(report);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    reportSearchService.index(snapshot);
+                }
+            });
+        } else {
+            reportSearchService.index(snapshot);
         }
     }
 
