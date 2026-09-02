@@ -8,7 +8,7 @@
         <article class="metric-card"><p>QR 발급 완료</p><strong th:text="${issuedQrCount}">0</strong><span>건</span></article>
         <article class="metric-card"><p>다운로드 가능 PDF</p><strong th:text="${downloadablePdfCount}">0</strong><span>건</span></article>
     </div>
-    <section class="card" aria-labelledby="recent-reports-title"><div class="card-heading"><h2 id="recent-reports-title">최근 업데이트 보고서</h2><a th:href="@{/client/reports}">전체 보기</a></div><div class="table-scroll"><table class="responsive-table"><caption class="sr-only">내 최근 보고서 목록</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">제품명</th><th scope="col">시험명</th><th scope="col">다운로드</th></tr></thead><tbody>
+    <section class="card" aria-labelledby="recent-reports-title"><div class="card-heading"><h2 id="recent-reports-title">최근 업데이트 보고서</h2><a th:href="@{/client/reports}">전체 보기</a></div><div class="table-scroll"><table class="responsive-table" data-grid-compact="true"><caption class="sr-only">내 최근 보고서 목록</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">제품명</th><th scope="col">시험명</th><th scope="col">다운로드</th></tr></thead><tbody>
         <tr th:each="report : ${recentReports}"><td data-label="보고서 번호" class="mono" th:text="${report.reportNumber}">R-001</td><td data-label="제품명" th:text="${report.productName}">제품</td><td data-label="시험명" th:text="${report.testName}">시험</td><td data-label="다운로드" class="actions"><a class="btn btn-outline" th:href="@{/client/reports/{id}(id=${report.id})}"><iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>상세 보기</a></td></tr>
         <tr th:if="${#lists.isEmpty(recentReports)}"><td colspan="4"><div class="empty-state">배정된 보고서가 없습니다. 담당자에게 문의해 주세요.</div></td></tr>
     </tbody></table></div></section>

@@ -52,6 +52,10 @@
         const summary = toolbar.querySelector(".data-grid-summary");
         const exportButton = toolbar.querySelector(".data-grid-export");
         const reset = toolbar.querySelector(".data-grid-reset");
+        if (table.dataset.gridCompact === "true") {
+            toolbar.querySelector(".data-grid-actions").remove();
+            toolbar.classList.add("is-compact");
+        }
         const headers = [...table.tHead.rows[0].cells];
         let sortIndex = -1;
         let sortDirection = "none";

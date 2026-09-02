@@ -16,6 +16,10 @@ test('table grids support quick search, accessible sorting, reset, and htmx refr
   await page.getByLabel('이메일 주소').fill(adminEmail);
   await page.getByLabel('비밀번호').fill(adminPassword);
   await page.getByRole('button', { name: '로그인' }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  const dashboardGrid = page.getByRole('region', { name: '최근 등록된 보고서 목록' });
+  await expect(dashboardGrid.getByRole('button', { name: '엑셀 저장' })).toHaveCount(0);
+  await expect(dashboardGrid.getByRole('button', { name: '초기화' })).toHaveCount(0);
   await page.goto('/admin/reports');
 
   const grid = page.getByRole('region', { name: '보고서 검색 결과' });

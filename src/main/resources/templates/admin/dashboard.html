@@ -15,7 +15,7 @@
     <div class="dashboard-grid">
         <section class="card" aria-labelledby="recent-reports-title">
             <div class="card-heading"><h2 id="recent-reports-title">최근 등록된 보고서</h2><a th:href="@{/admin/reports}">전체 보고서</a></div>
-            <div class="table-scroll"><table class="responsive-table"><caption class="sr-only">최근 등록된 보고서 목록</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">고객사</th><th scope="col">제품명</th><th scope="col">상태</th></tr></thead><tbody>
+            <div class="table-scroll"><table class="responsive-table" data-grid-compact="true"><caption class="sr-only">최근 등록된 보고서 목록</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">고객사</th><th scope="col">제품명</th><th scope="col">상태</th></tr></thead><tbody>
                 <tr th:each="report : ${recentReports}"><td data-label="보고서 번호"><a class="mono" th:href="@{/admin/reports/{id}(id=${report.id})}" th:text="${report.reportNumber}">R-001</a></td><td data-label="고객사" th:text="${report.organizationName}">고객사</td><td data-label="제품명" th:text="${report.productName}">제품</td><td data-label="상태"><span class="badge badge-active" th:text="${report.status}">ACTIVE</span></td></tr>
                 <tr th:if="${#lists.isEmpty(recentReports)}"><td colspan="4"><div class="empty-state">등록된 보고서가 없습니다. 새 보고서를 등록해 주세요.</div></td></tr>
             </tbody></table></div>
