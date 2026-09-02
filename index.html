@@ -6,8 +6,6 @@
   <title>QR 임상시험 보고서 관리 플랫폼 - 로그인</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Driver.js CSS & Custom Styles -->
-  <link rel="stylesheet" href="css/driver.css" />
   <link rel="stylesheet" href="css/app.css" />
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white">
@@ -26,14 +24,6 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <!-- Tour Guide Trigger Button -->
-        <button id="guide-help-btn" class="btn-guide-pulse flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 text-sm font-semibold border border-blue-500/40 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>📖 사용법 보기</span>
-        </button>
-
         <a href="public-report.html" class="text-xs text-slate-400 hover:text-slate-200 transition">공개 QR 예시</a>
       </div>
     </div>
@@ -74,7 +64,7 @@
             <a href="#" class="text-blue-400 hover:text-blue-300">비밀번호 찾기</a>
           </div>
 
-          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 transition duration-200 mt-2">
+          <button type="submit" id="login-submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 transition duration-200 mt-2">
             로그인
           </button>
         </form>
@@ -112,19 +102,15 @@
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
       <p>© 2026 QR Report Platform. All rights reserved.</p>
       <div class="flex items-center gap-4">
-        <button onclick="QRTourGuide.resetAllTourPreferences()" class="hover:text-slate-400 transition text-[11px] underline">
-          투어 가이드 설정 초기화
-        </button>
-        <span class="text-slate-600">|</span>
         <a href="public-report.html" class="hover:text-slate-400 transition">소비자 QR 페이지</a>
       </div>
     </div>
   </footer>
 
   <!-- Scripts -->
-  <script src="js/driver.js"></script>
+  <script src="js/sweetalert2.all.min.js"></script>
+  <script src="js/notify.js"></script>
   <script src="js/data-store.js"></script>
-  <script src="js/tour-guide.js"></script>
   <script>
     function setCredentials(email, pwd, target) {
       document.getElementById('email').value = email;
@@ -141,9 +127,6 @@
         window.location.href = 'client-reports.html';
       }
     }
-
-    // Initialize Tour Guide for login page
-    QRTourGuide.initPageTour('login', 500);
   </script>
 </body>
 </html>

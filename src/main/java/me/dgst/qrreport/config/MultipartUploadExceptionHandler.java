@@ -13,6 +13,6 @@ public class MultipartUploadExceptionHandler {
     ResponseEntity<String> uploadedFileIsTooLarge() {
         return ResponseEntity.status(413)
                 .contentType(MediaType.TEXT_HTML)
-                .body("Uploaded file is too large. Maximum PDF size is 30 MiB.");
+                .body("올린 파일이 너무 큽니다. PDF는 30MB 이하만 올릴 수 있습니다.");
     }
 }

@@ -41,13 +41,13 @@ public class QrController {
     @GetMapping("/reports/{reportId}/qr.png")
     ResponseEntity<byte[]> png(@PathVariable UUID reportId, @AuthenticationPrincipal AppUserPrincipal principal) {
         QrView qr = qrService.download(reportId, principal, "PNG");
-        return image(qrImageRenderer.png(qr.publicUrl(), DEFAULT_PIXELS), MediaType.IMAGE_PNG, "report-qr.png");
+        return image(qrImageRenderer.png(qr.publicUrl(), DEFAULT_PIXELS, qr.productName(), qr.reportNumber()), MediaType.IMAGE_PNG, "report-qr.png");
     }
 
     @GetMapping("/reports/{reportId}/qr.svg")
     ResponseEntity<byte[]> svg(@PathVariable UUID reportId, @AuthenticationPrincipal AppUserPrincipal principal) {
         QrView qr = qrService.download(reportId, principal, "SVG");
-        return image(qrImageRenderer.svg(qr.publicUrl(), DEFAULT_PIXELS).getBytes(StandardCharsets.UTF_8),
+        return image(qrImageRenderer.svg(qr.publicUrl(), DEFAULT_PIXELS, qr.productName(), qr.reportNumber()).getBytes(StandardCharsets.UTF_8),
                 MediaType.valueOf("image/svg+xml"), "report-qr.svg");
     }
 

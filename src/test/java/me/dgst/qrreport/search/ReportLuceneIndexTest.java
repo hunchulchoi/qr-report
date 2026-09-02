@@ -32,8 +32,16 @@ class ReportLuceneIndexTest {
             index.upsert(document(organizationId, "R-KO-1", "피부자극시험", "보습력 평가"));
             index.commit();
 
-            assertThat(index.suggest("피", null)).contains("피부자극시험");
-            assertThat(index.suggest("보습", null)).contains("보습력 평가");
+            assertThat(index.suggest("피", null))
+                    .extracting(SearchSuggestion::text)
+                    .contains("피부자극시험");
+            assertThat(index.suggest("피", null))
+                    .extracting(SearchSuggestion::kind)
+                    .contains(SearchMatchKind.PRODUCT);
+            assertThat(index.suggest("피", null).getFirst().highlightedHtml()).contains("<mark>");
+            assertThat(index.suggest("보습", null))
+                    .extracting(SearchSuggestion::text)
+                    .contains("보습력 평가");
         }
     }
 
@@ -48,7 +56,10 @@ class ReportLuceneIndexTest {
 
             assertThat(index.search("피부", orgA).stream().map(IndexedReport::reportNumber))
                     .containsExactly("A-1");
-            assertThat(index.suggest("피", orgB)).contains("피부장벽시험").doesNotContain("피부자극시험");
+            assertThat(index.suggest("피", orgB))
+                    .extracting(SearchSuggestion::text)
+                    .contains("피부장벽시험")
+                    .doesNotContain("피부자극시험");
         }
     }
 

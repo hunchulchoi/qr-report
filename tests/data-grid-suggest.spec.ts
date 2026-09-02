@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('data-grid search autocomplete', () => {
+  test('lists matching table values and applies the picked suggestion', async ({ page }) => {
+    await page.goto('/tests/fixtures/data-grid-suggest.html');
+
+    const grid = page.getByRole('region', { name: '보고서 검색 결과' });
+    const search = grid.getByLabel('목록 검색');
+    await search.fill('보습');
+
+    const listbox = grid.getByRole('listbox');
+    await expect(listbox).toBeVisible();
+    await expect(listbox.getByRole('option', { name: /보습 크림/ })).toBeVisible();
+    await expect(listbox.getByRole('option', { name: /선크림/ })).toHaveCount(0);
+
+    await listbox.getByRole('option', { name: /보습 크림/ }).click();
+    await expect(search).toHaveValue('보습 크림');
+    await expect(grid.getByText('R-100')).toBeVisible();
+    await expect(grid.getByText('R-200')).not.toBeVisible();
+  });
+
+  test('merges Lucene suggestions from the header suggest URL', async ({ page }) => {
+    await page.route('**/mock-suggest**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          suggestions: [
+            {
+              kind: 'PRODUCT',
+              kindLabel: '제품',
+              text: '보습 에센스',
+              highlightedHtml: '<mark>보습</mark> 에센스',
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto('/tests/fixtures/data-grid-suggest.html');
+    const grid = page.getByRole('region', { name: '보고서 검색 결과' });
+    await grid.getByLabel('목록 검색').fill('보습');
+
+    const listbox = grid.getByRole('listbox');
+    await expect(listbox.getByRole('option', { name: '제품 보습 에센스' })).toBeVisible();
+    await expect(listbox.getByRole('option', { name: /보습 크림/ })).toBeVisible();
+  });
+});

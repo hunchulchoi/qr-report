@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <title th:text="${organization.name} + ' 고객사 관리'">고객사 관리</title>
 </head>
-<body><section aria-labelledby="page-title">
+<body><section aria-labelledby="page-title" data-tour-page="admin-organization-detail">
 <div class="page-heading"><div><a class="icon-link" th:href="@{/admin/organizations}"><iconify-icon icon="solar:arrow-left-linear" aria-hidden="true"></iconify-icon>고객사 목록</a><h1 id="page-title" th:text="${organization.name}">고객사</h1></div></div>
-<p th:if="${error}" th:text="${error}" role="alert">Please correct the form.</p>
-<section class="form-card logo-card" aria-labelledby="logo-title">
+<section class="form-card logo-card" id="org-logo-card" aria-labelledby="logo-title">
     <div class="logo-preview">
         <img th:if="${organization.hasLogo()}" th:src="@{/organization-logos/{id}(id=${organization.id})}" th:alt="${organization.name} + ' 로고'">
         <span th:unless="${organization.hasLogo()}" aria-hidden="true"><iconify-icon icon="solar:gallery-add-linear"></iconify-icon></span>
@@ -21,14 +20,14 @@
         </form>
     </div>
 </section>
-<form class="form-card" method="post" th:action="@{/admin/organizations/{id}(id=${organization.id})}">
+<form class="form-card" id="org-profile-form" method="post" th:action="@{/admin/organizations/{id}(id=${organization.id})}">
     <label>고객사명 <input name="name" th:value="${organization.name}" required></label>
     <label>사업자등록번호 <input name="businessRegistrationNumber" th:value="${organization.businessRegistrationNumber}"></label>
     <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:diskette-linear" aria-hidden="true"></iconify-icon>저장</button></div>
 </form>
 
 <h2 class="section-heading">고객사 계정</h2>
-<form class="form-card" method="post" th:action="@{/admin/organizations/{id}/users(id=${organization.id})}">
+<form class="form-card" id="org-user-form" method="post" th:action="@{/admin/organizations/{id}/users(id=${organization.id})}">
     <label>이메일 <input type="email" name="email" required></label>
     <label>이름 <input name="displayName" required></label>
     <label>비밀번호 <input type="password" name="password" required></label>
@@ -38,7 +37,14 @@
     <li th:each="user : ${users}" th:text="${user.email}">member@example.com</li>
 </ul>
 
-<form class="form-actions" method="post" th:action="@{/admin/organizations/{id}/deactivate(id=${organization.id})}" th:if="${organization.status.name() == 'ACTIVE'}">
+<form class="form-actions" id="org-deactivate-form" method="post"
+      th:action="@{/admin/organizations/{id}/deactivate(id=${organization.id})}"
+      th:if="${organization.status.name() == 'ACTIVE'}"
+      data-confirm="이 고객사를 비활성화할까요?"
+      data-confirm-text="소속 사용자는 로그인할 수 없습니다. 기존 감사 기록은 남습니다."
+      data-confirm-ok="비활성화"
+      data-confirm-cancel="취소"
+      data-confirm-danger="true">
     <button class="btn btn-danger" type="submit"><iconify-icon icon="solar:forbidden-circle-linear" aria-hidden="true"></iconify-icon>고객사 비활성화</button>
 </form>
 </section></body>

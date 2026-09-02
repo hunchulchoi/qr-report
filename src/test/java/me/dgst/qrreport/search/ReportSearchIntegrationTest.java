@@ -80,7 +80,9 @@ class ReportSearchIntegrationTest {
         mockMvc.perform(get("/admin/reports").with(user(admin())).param("q", "피부"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("R-KO-1")))
-                .andExpect(content().string(Matchers.containsString("R-KO-2")));
+                .andExpect(content().string(Matchers.containsString("R-KO-2")))
+                .andExpect(content().string(Matchers.containsString("<mark>")))
+                .andExpect(content().string(Matchers.containsString("class=\"search-match-kind\"")));
 
         mockMvc.perform(get("/admin/reports").with(user(admin())).param("q", "자극"))
                 .andExpect(status().isOk())
@@ -106,12 +108,16 @@ class ReportSearchIntegrationTest {
         mockMvc.perform(get("/admin/search/suggest").with(user(admin())).param("q", "피"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(content().string(Matchers.containsString("피부자극시험")));
+                .andExpect(content().string(Matchers.containsString("피부자극시험")))
+                .andExpect(content().string(Matchers.containsString("\"kindLabel\":\"제품\"")))
+                .andExpect(content().string(Matchers.containsString("<mark>")));
 
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM search_suggestion_cache", Integer.class))
                 .isEqualTo(1);
 
-        jdbcTemplate.update("UPDATE search_suggestion_cache SET suggestions = CAST(? AS jsonb)", "[\"cached-hit\"]");
+        jdbcTemplate.update(
+                "UPDATE search_suggestion_cache SET suggestions = CAST(? AS jsonb)",
+                "[{\"kind\":\"PRODUCT\",\"text\":\"cached-hit\",\"highlightedHtml\":\"cached-hit\"}]");
 
         mockMvc.perform(get("/admin/search/suggest").with(user(admin())).param("q", "피"))
                 .andExpect(status().isOk())

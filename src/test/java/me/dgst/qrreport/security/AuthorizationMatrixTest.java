@@ -224,7 +224,7 @@ class AuthorizationMatrixTest {
                         .param("productName", "Audit product")
                         .param("testName", "Audit test"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/admin/reports"));
+                .andExpect(redirectedUrlPattern("/admin/reports/*"));
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT count(*) FROM reports WHERE report_number = 'AUDIT-RESILIENT'", Integer.class)).isEqualTo(1);
 
@@ -236,7 +236,7 @@ class AuthorizationMatrixTest {
         mockMvc.perform(multipart("/admin/reports/{reportId}/file", reportA)
                         .file(new MockMultipartFile("file", "large.pdf", "application/pdf", tooLargePdf))
                         .with(user(admin)).with(csrf()))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().is3xxRedirection());
     }
 
     private UUID insertOrganization(String name, String status) {

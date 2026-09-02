@@ -194,7 +194,7 @@ class AdminOrganizationControllerTest {
                         .param("displayName", "Member"))
                 .andExpect(status().isBadRequest())
                 .andExpect(view().name("admin/organizations/form"))
-                .andExpect(model().attribute("error", "Enter a valid, unique email address and try again."));
+                .andExpect(model().attribute("error", "올바른 이메일 주소를 입력하거나, 이미 등록된 주소가 아닌지 확인해 주세요."));
     }
 
     @Test
@@ -217,7 +217,7 @@ class AdminOrganizationControllerTest {
                         .param("businessRegistrationNumber", "123-45-67890"))
                 .andExpect(status().isBadRequest())
                 .andExpect(view().name("admin/organizations/list"))
-                .andExpect(model().attribute("error", "Enter an organization name and try again."));
+                .andExpect(model().attribute("error", "고객사명을 입력해 주세요."));
     }
 
     @Test
@@ -231,7 +231,7 @@ class AdminOrganizationControllerTest {
                         .param("businessRegistrationNumber", "123-45-67890"))
                 .andExpect(status().isBadRequest())
                 .andExpect(view().name("admin/organizations/form"))
-                .andExpect(model().attribute("error", "Enter an organization name and try again."));
+                .andExpect(model().attribute("error", "고객사명을 입력해 주세요."));
     }
 
     @Test
@@ -248,7 +248,7 @@ class AdminOrganizationControllerTest {
                         .param("displayName", "Other Member"))
                 .andExpect(status().isBadRequest())
                 .andExpect(view().name("admin/organizations/form"))
-                .andExpect(model().attribute("error", "Enter a valid, unique email address and try again."));
+                .andExpect(model().attribute("error", "올바른 이메일 주소를 입력하거나, 이미 등록된 주소가 아닌지 확인해 주세요."));
     }
 
     @Test

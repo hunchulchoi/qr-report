@@ -58,12 +58,12 @@ public class OrganizationService {
     }
 
     public UUID create(CreateOrganizationCommand command) {
-        requireText(command.name(), "Organization name is required");
+        requireText(command.name(), "고객사명을 입력해 주세요.");
         return organizationRepository.save(new Organization(command.name(), command.businessRegistrationNumber())).getId();
     }
 
     public void update(UUID organizationId, UpdateOrganizationCommand command) {
-        requireText(command.name(), "Organization name is required");
+        requireText(command.name(), "고객사명을 입력해 주세요.");
         Organization organization = findOrganization(organizationId);
         organization.update(command.name(), command.businessRegistrationNumber());
     }

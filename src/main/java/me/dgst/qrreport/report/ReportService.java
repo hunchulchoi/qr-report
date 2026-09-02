@@ -41,7 +41,7 @@ public class ReportService {
 
     public UUID create(CreateReportCommand command) {
         if (command.organizationId() == null) {
-            throw new ReportValidationException("Organization is required");
+            throw new ReportValidationException("고객사를 선택해 주세요.");
         }
         validate(command.reportNumber(), command.productName(), command.testName(), command.status());
         if (reportRepository.existsByReportNumber(command.reportNumber())) {
@@ -70,11 +70,11 @@ public class ReportService {
     }
 
     private void validate(String reportNumber, String productName, String testName, Report.Status status) {
-        requireText(reportNumber, "Report number is required");
-        requireText(productName, "Product name is required");
-        requireText(testName, "Test name is required");
+        requireText(reportNumber, "보고서 번호를 입력해 주세요.");
+        requireText(productName, "제품명을 입력해 주세요.");
+        requireText(testName, "시험명을 입력해 주세요.");
         if (status == null) {
-            throw new ReportValidationException("Report status is required");
+            throw new ReportValidationException("보고서 상태를 선택해 주세요.");
         }
     }
 
@@ -145,6 +145,6 @@ final class ReportValidationException extends IllegalArgumentException {
 final class DuplicateReportNumberException extends IllegalArgumentException {
 
     DuplicateReportNumberException(String reportNumber) {
-        super("Report number is already in use: " + reportNumber);
+        super("이미 사용 중인 보고서 번호입니다.");
     }
 }

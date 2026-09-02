@@ -5,10 +5,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
 
 import org.apache.lucene.analysis.Analyzer;
@@ -118,11 +117,11 @@ public final class ReportLuceneIndex implements Closeable {
         }
     }
 
-    public List<String> suggest(String prefix, UUID organizationId) {
+    public List<SearchSuggestion> suggest(String prefix, UUID organizationId) {
         return suggest(prefix, organizationId, false, 8);
     }
 
-    public List<String> suggest(String prefix, UUID organizationId, boolean activeOnly, int limit) {
+    public List<SearchSuggestion> suggest(String prefix, UUID organizationId, boolean activeOnly, int limit) {
         String normalized = prefix == null ? "" : prefix.trim().toLowerCase(Locale.ROOT);
         if (normalized.isEmpty() || limit < 1) {
             return List.of();
@@ -135,18 +134,18 @@ public final class ReportLuceneIndex implements Closeable {
                 return List.of();
             }
             TopFieldDocs docs = searcher.search(scopedQuery(normalized, organizationId, activeOnly, false), 40, CREATED_AT_DESC);
-            LinkedHashSet<String> suggestions = new LinkedHashSet<>();
+            LinkedHashMap<String, SearchSuggestion> suggestions = new LinkedHashMap<>();
             for (ScoreDoc scoreDoc : docs.scoreDocs) {
                 IndexedReport report = toReport(searcher.storedFields().document(scoreDoc.doc));
-                addSuggestion(suggestions, report.productName(), normalized);
-                addSuggestion(suggestions, report.testName(), normalized);
-                addSuggestion(suggestions, report.reportNumber(), normalized);
-                addSuggestion(suggestions, report.organizationName(), normalized);
+                addSuggestion(suggestions, SearchMatchKind.PRODUCT, report.productName(), prefix);
+                addSuggestion(suggestions, SearchMatchKind.TEST, report.testName(), prefix);
+                addSuggestion(suggestions, SearchMatchKind.REPORT, report.reportNumber(), prefix);
+                addSuggestion(suggestions, SearchMatchKind.ORGANIZATION, report.organizationName(), prefix);
                 if (suggestions.size() >= limit) {
                     break;
                 }
             }
-            return List.copyOf(suggestions);
+            return List.copyOf(suggestions.values());
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         } finally {
@@ -242,13 +241,26 @@ public final class ReportLuceneIndex implements Closeable {
                 Instant.ofEpochMilli(document.getField("createdAt").numericValue().longValue()));
     }
 
-    private void addSuggestion(Set<String> suggestions, String phrase, String prefix) {
-        if (phrase == null || phrase.isBlank()) {
+    private void addSuggestion(
+            LinkedHashMap<String, SearchSuggestion> suggestions,
+            SearchMatchKind kind,
+            String phrase,
+            String query) {
+        if (!phraseMatches(phrase, query)) {
             return;
         }
-        if (phrase.toLowerCase(Locale.ROOT).contains(prefix) || noriTokensContain(phrase, prefix)) {
-            suggestions.add(phrase);
+        suggestions.putIfAbsent(kind.name() + '\n' + phrase, new SearchSuggestion(
+                kind,
+                phrase,
+                SearchHighlighter.highlight(phrase, query)));
+    }
+
+    private boolean phraseMatches(String phrase, String query) {
+        if (phrase == null || phrase.isBlank()) {
+            return false;
         }
+        String prefix = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        return SearchHighlighter.matches(phrase, prefix) || noriTokensContain(phrase, prefix);
     }
 
     private boolean noriTokensContain(String phrase, String prefix) {

@@ -11,7 +11,9 @@ RUN ./gradlew --no-daemon bootJar -x test
 FROM eclipse-temurin:21-jre-jammy
 
 RUN groupadd --system app \
-    && useradd --system --gid app --no-create-home app
+    && useradd --system --gid app --no-create-home app \
+    && mkdir -p /app/data \
+    && chown app:app /app/data
 WORKDIR /app
 COPY --from=build /workspace/build/libs/*.jar app.jar
 USER app

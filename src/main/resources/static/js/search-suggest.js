@@ -17,18 +17,35 @@
         input.setAttribute("aria-expanded", "false");
     }
 
+    function suggestionText(item) {
+        return typeof item === "string" ? item : (item && item.text) || "";
+    }
+
     function show(suggestions) {
         list.replaceChildren();
         if (!suggestions.length) {
             hide();
             return;
         }
-        suggestions.forEach(function (text) {
+        suggestions.forEach(function (item) {
+            var text = suggestionText(item);
             var option = document.createElement("button");
             option.type = "button";
             option.className = "header-search-option";
             option.setAttribute("role", "option");
-            option.textContent = text;
+            if (item && item.kindLabel) {
+                var badge = document.createElement("span");
+                badge.className = "search-match-kind";
+                badge.textContent = item.kindLabel;
+                option.appendChild(badge);
+            }
+            var label = document.createElement("span");
+            if (item && item.highlightedHtml) {
+                label.innerHTML = item.highlightedHtml;
+            } else {
+                label.textContent = text;
+            }
+            option.appendChild(label);
             option.addEventListener("click", function () {
                 input.value = text;
                 hide();

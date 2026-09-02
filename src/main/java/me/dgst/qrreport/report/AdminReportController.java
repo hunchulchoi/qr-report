@@ -75,16 +75,25 @@ public class AdminReportController {
             @RequestParam(required = false) String resultSummary,
             @RequestParam(defaultValue = "ACTIVE") Report.Status status,
             @RequestParam(defaultValue = "false") boolean publicPdfEnabled,
+            @AuthenticationPrincipal AppUserPrincipal principal,
             Model model,
             HttpServletResponse response) {
         try {
-            reportService.create(new CreateReportCommand(
+            UUID reportId = reportService.create(new CreateReportCommand(
                     organizationId, reportNumber, productName, testName, testDate, resultSummary, status, publicPdfEnabled));
-            return "redirect:/admin/reports";
-        } catch (ReportValidationException | DuplicateReportNumberException exception) {
+            if (principal != null) {
+                qrService.issue(reportId, principal);
+            }
+            return "redirect:/admin/reports/" + reportId;
+        } catch (DuplicateReportNumberException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            model.addAttribute("organizations", organizationService.findAll());
-            model.addAttribute("error", "Enter complete report information with a unique report number.");
+            addCreateFormModel(model, organizationId, reportNumber, productName, testName, testDate, resultSummary, status, publicPdfEnabled);
+            model.addAttribute("reportNumberError", "이미 사용 중인 보고서 번호입니다.");
+            return "admin/reports/form";
+        } catch (ReportValidationException exception) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            addCreateFormModel(model, organizationId, reportNumber, productName, testName, testDate, resultSummary, status, publicPdfEnabled);
+            model.addAttribute("error", exception.getMessage());
             return "admin/reports/form";
         }
     }
@@ -99,6 +108,7 @@ public class AdminReportController {
         model.addAttribute("report", report);
         model.addAttribute("hasActiveFile", hasActiveFile(reportId));
         model.addAttribute("publicQrUrl", qrService.findActivePublicUrl(reportId, principal).orElse(null));
+        model.addAttribute("qrHistory", qrService.history(reportId, principal).orElse(null));
         return "admin/reports/form";
     }
 
@@ -112,17 +122,31 @@ public class AdminReportController {
             @RequestParam(required = false) String resultSummary,
             @RequestParam(defaultValue = "ACTIVE") Report.Status status,
             @RequestParam(defaultValue = "false") boolean publicPdfEnabled,
+            @AuthenticationPrincipal AppUserPrincipal principal,
             Model model,
             HttpServletResponse response) {
         try {
             reportService.update(reportId, new UpdateReportCommand(
                     reportNumber, productName, testName, testDate, resultSummary, status, publicPdfEnabled));
             return "redirect:/admin/reports/" + reportId;
-        } catch (ReportValidationException | DuplicateReportNumberException exception) {
+        } catch (DuplicateReportNumberException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             model.addAttribute("organizations", organizationService.findAll());
             model.addAttribute("report", reportQueryService.findForAdmin(reportId).orElseThrow(() -> new ReportNotFoundException(reportId)));
-            model.addAttribute("error", "Enter complete report information with a unique report number.");
+            model.addAttribute("submittedReportNumber", reportNumber);
+            model.addAttribute("reportNumberError", "이미 사용 중인 보고서 번호입니다.");
+            model.addAttribute("hasActiveFile", hasActiveFile(reportId));
+            model.addAttribute("publicQrUrl", qrService.findActivePublicUrl(reportId, principal).orElse(null));
+            model.addAttribute("qrHistory", qrService.history(reportId, principal).orElse(null));
+            return "admin/reports/form";
+        } catch (ReportValidationException exception) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            model.addAttribute("organizations", organizationService.findAll());
+            model.addAttribute("report", reportQueryService.findForAdmin(reportId).orElseThrow(() -> new ReportNotFoundException(reportId)));
+            model.addAttribute("error", exception.getMessage());
+            model.addAttribute("hasActiveFile", hasActiveFile(reportId));
+            model.addAttribute("publicQrUrl", qrService.findActivePublicUrl(reportId, principal).orElse(null));
+            model.addAttribute("qrHistory", qrService.history(reportId, principal).orElse(null));
             return "admin/reports/form";
         }
     }
@@ -143,6 +167,28 @@ public class AdminReportController {
         ReportSearch search = new ReportSearch(q, reportNumber, productName, testName, page, size);
         model.addAttribute("reports", reportQueryService.searchForAdmin(search));
         model.addAttribute("search", search);
+    }
+
+    private void addCreateFormModel(
+            Model model,
+            UUID organizationId,
+            String reportNumber,
+            String productName,
+            String testName,
+            LocalDate testDate,
+            String resultSummary,
+            Report.Status status,
+            boolean publicPdfEnabled) {
+        model.addAttribute("organizations", organizationService.findAll());
+        model.addAttribute("report", null);
+        model.addAttribute("submittedOrganizationId", organizationId);
+        model.addAttribute("submittedReportNumber", reportNumber);
+        model.addAttribute("submittedProductName", productName);
+        model.addAttribute("submittedTestName", testName);
+        model.addAttribute("submittedTestDate", testDate);
+        model.addAttribute("submittedResultSummary", resultSummary);
+        model.addAttribute("submittedStatus", status);
+        model.addAttribute("submittedPublicPdfEnabled", publicPdfEnabled);
     }
 
     private boolean isHtmx(HttpServletRequest request) {

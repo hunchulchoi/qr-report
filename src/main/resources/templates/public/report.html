@@ -9,24 +9,29 @@
     <link rel="stylesheet" th:href="@{/css/driver.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
+    <script th:src="@{/js/sweetalert2.all.min.js}" defer></script>
+    <script th:src="@{/js/notify.js}" defer></script>
     <script th:src="@{/js/driver.js}" defer></script>
     <script th:src="@{/js/tour-guide.js}" defer></script>
 </head>
-<body>
-<aside class="demo-banner" aria-label="데모 페이지 안내"><strong>데모 페이지</strong> · 클라이언트의 서비스 이해를 돕기 위한 화면입니다.</aside>
+<body data-tour-page="public-report">
 <main class="shell page" role="main">
     <section id="public-badge-header" class="card public-report" aria-labelledby="report-title">
     <div class="public-organization" th:if="${report.organizationLogoUrl != null}">
         <img th:src="${report.organizationLogoUrl}" th:alt="${report.organizationName} + ' 로고'">
     </div>
     <span class="badge badge-active">검증 완료</span>
+    <button id="guide-help-btn" class="btn btn-outline btn-guide-pulse" type="button" aria-label="화면 사용법 보기">
+        <iconify-icon icon="solar:book-bookmark-minimalistic-linear" aria-hidden="true"></iconify-icon>
+        <span>사용법 보기</span>
+    </button>
     <h1 id="report-title" th:text="${report.productName}">제품명</h1>
     <dl class="report-details" id="public-product-info">
         <dt>시험명</dt><dd th:text="${report.testName}"></dd>
         <dt>보고서 번호</dt><dd class="mono" th:text="${report.reportNumber}"></dd>
         <dt>제품명</dt><dd th:text="${report.productName}"></dd>
         <dt>시험일</dt><dd th:text="${report.testDate}"></dd>
-        <dt>결과 요약</dt><dd th:text="${report.resultSummary}"></dd>
+        <dt>결과 요약</dt><dd id="public-summary-card" th:text="${report.resultSummary}"></dd>
         <dt>고객사</dt><dd th:text="${report.organizationName}"></dd>
     </dl>
     <div id="public-pdf-section" th:if="${report.pdfUrl != null}">

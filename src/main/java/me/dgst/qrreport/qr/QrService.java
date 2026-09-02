@@ -3,7 +3,7 @@ package me.dgst.qrreport.qr;
 import java.net.URI;
 import java.security.SecureRandom;
 import java.time.Duration;
-import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,6 +29,8 @@ public class QrService {
     private static final Logger log = LoggerFactory.getLogger(QrService.class);
 
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String PUBLIC_TOKEN_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    private static final int PUBLIC_TOKEN_LENGTH = 10;
     private static final Duration PUBLIC_PDF_TTL = Duration.ofMinutes(5);
 
     private final ReportRepository reportRepository;
@@ -83,6 +85,30 @@ public class QrService {
                 UUID.randomUUID(), qrCode.getId(), actor.userId(), format);
         recordAudit(actor, AuditAction.QR_DOWNLOADED, reportId, Map.of("format", format));
         return view(qrCode);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<QrHistory> history(UUID reportId, AppUserPrincipal actor) {
+        findAuthorizedReport(reportId, actor);
+        return qrCodeRepository.findByReportId(reportId).map(qrCode -> {
+            String issuerEmail = jdbcTemplate.query("""
+                            SELECT email FROM users WHERE id = ?
+                            """,
+                    (resultSet, rowNum) -> resultSet.getString("email"), qrCode.issuedBy()).stream().findFirst().orElse(null);
+            List<QrDownloadRow> downloads = jdbcTemplate.query("""
+                            SELECT download.downloaded_at, download.format, downloader.email
+                            FROM qr_downloads download
+                            LEFT JOIN users downloader ON downloader.id = download.downloaded_by
+                            WHERE download.qr_code_id = ?
+                            ORDER BY download.downloaded_at DESC
+                            """,
+                    (resultSet, rowNum) -> new QrDownloadRow(
+                            resultSet.getObject("downloaded_at", java.time.OffsetDateTime.class).toInstant(),
+                            resultSet.getString("format"),
+                            resultSet.getString("email")),
+                    qrCode.getId());
+            return new QrHistory(qrCode.issuedAt(), issuerEmail, qrCode.getStatus().name(), downloads);
+        });
     }
 
     @Transactional(readOnly = true)
@@ -157,7 +183,11 @@ public class QrService {
     }
 
     private QrView view(QrCode qrCode) {
-        return new QrView(qrCode.getPublicToken(), publicBaseUrl + "/q/" + qrCode.getPublicToken());
+        return new QrView(
+                qrCode.getPublicToken(),
+                publicBaseUrl + "/q/" + qrCode.getPublicToken(),
+                qrCode.getReport().getProductName(),
+                qrCode.getReport().getReportNumber());
     }
 
     private String publicPdfPath(String publicToken) {
@@ -165,14 +195,22 @@ public class QrService {
     }
 
     private String newPublicToken() {
-        byte[] bytes = new byte[32];
-        RANDOM.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        StringBuilder token = new StringBuilder(PUBLIC_TOKEN_LENGTH);
+        for (int index = 0; index < PUBLIC_TOKEN_LENGTH; index++) {
+            token.append(PUBLIC_TOKEN_ALPHABET.charAt(RANDOM.nextInt(PUBLIC_TOKEN_ALPHABET.length())));
+        }
+        return token.toString();
     }
 
 }
 
-record QrView(String publicToken, String publicUrl) {
+record QrView(String publicToken, String publicUrl, String productName, String reportNumber) {
+}
+
+record QrHistory(java.time.Instant issuedAt, String issuedByEmail, String status, java.util.List<QrDownloadRow> downloads) {
+}
+
+record QrDownloadRow(java.time.Instant downloadedAt, String format, String downloadedByEmail) {
 }
 
 record PublicReportView(

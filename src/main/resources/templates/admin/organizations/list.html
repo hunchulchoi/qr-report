@@ -4,15 +4,14 @@
     <meta charset="UTF-8">
     <title>고객사 관리</title>
 </head>
-<body><section aria-labelledby="page-title">
+<body><section aria-labelledby="page-title" data-tour-page="admin-organizations">
 <div class="page-heading"><div><h1 id="page-title">고객사 관리</h1><p>보고서를 발급할 고객사와 계정을 관리합니다.</p></div></div>
-<p th:if="${error}" th:text="${error}" role="alert">Please correct the form.</p>
-<form class="filter-panel" method="post" th:action="@{/admin/organizations}">
+<form class="filter-panel" id="org-search-filter-bar" method="post" th:action="@{/admin/organizations}">
     <label>고객사명 <input name="name" required></label>
     <label>사업자등록번호 <input name="businessRegistrationNumber"></label>
-    <button class="btn btn-primary" type="submit"><iconify-icon icon="solar:add-square-linear" aria-hidden="true"></iconify-icon>고객사 추가</button>
+    <button class="btn btn-primary" id="btn-open-org-modal" type="submit"><iconify-icon icon="solar:add-square-linear" aria-hidden="true"></iconify-icon>고객사 추가</button>
 </form>
-<table class="responsive-table">
+<table class="responsive-table" id="org-table-container">
     <caption class="sr-only">고객사 목록</caption><thead><tr><th scope="col">고객사</th><th scope="col">상태</th><th scope="col">관리</th></tr></thead>
     <tbody>
     <tr th:each="organization : ${organizations}">

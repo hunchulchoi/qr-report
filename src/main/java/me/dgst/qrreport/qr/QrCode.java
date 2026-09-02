@@ -67,6 +67,14 @@ public class QrCode {
         return id;
     }
 
+    UUID issuedBy() {
+        return issuedBy;
+    }
+
+    Instant issuedAt() {
+        return issuedAt;
+    }
+
     Report getReport() {
         return report;
     }

@@ -69,6 +69,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                         .sessionFixation(sessionFixation -> sessionFixation.changeSessionId()))
+                .headers(headers -> headers.httpStrictTransportSecurity(hsts -> hsts
+                        .includeSubDomains(true)
+                        .maxAgeInSeconds(31536000)))
                 .httpBasic(AbstractHttpConfigurer::disable);
         return http.build();
     }

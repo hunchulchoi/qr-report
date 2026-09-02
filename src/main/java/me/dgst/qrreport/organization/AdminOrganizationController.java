@@ -45,7 +45,7 @@ public class AdminOrganizationController {
         } catch (OrganizationValidationException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             model.addAttribute("organizations", organizationService.findAll());
-            model.addAttribute("error", "Enter an organization name and try again.");
+            model.addAttribute("error", "고객사명을 입력해 주세요.");
             return "admin/organizations/list";
         }
     }
@@ -70,7 +70,7 @@ public class AdminOrganizationController {
         } catch (OrganizationValidationException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             addFormModel(organizationId, model);
-            model.addAttribute("error", "Enter an organization name and try again.");
+            model.addAttribute("error", "고객사명을 입력해 주세요.");
             return "admin/organizations/form";
         }
     }
@@ -92,7 +92,7 @@ public class AdminOrganizationController {
         } catch (IllegalArgumentException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             addFormModel(organizationId, model);
-            model.addAttribute("error", "Enter a valid, unique email address and try again.");
+            model.addAttribute("error", "올바른 이메일 주소를 입력하거나, 이미 등록된 주소가 아닌지 확인해 주세요.");
             return "admin/organizations/form";
         }
     }

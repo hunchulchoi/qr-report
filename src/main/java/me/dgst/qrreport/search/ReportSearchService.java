@@ -6,7 +6,6 @@ import java.util.UUID;
 import me.dgst.qrreport.report.ReportRepository;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ReportSearchService {
@@ -28,7 +27,7 @@ public class ReportSearchService {
         return index.search(query, organizationId, activeOnly, pageable.getPageNumber(), pageable.getPageSize());
     }
 
-    public List<String> suggest(String query, UUID organizationId, boolean activeOnly) {
+    public List<SearchSuggestion> suggest(String query, UUID organizationId, boolean activeOnly) {
         String normalized = query == null ? "" : query.trim();
         if (normalized.isEmpty()) {
             return List.of();
@@ -39,7 +38,7 @@ public class ReportSearchService {
         String cacheQuery = normalized;
         return suggestionCache.find(cacheQuery, organizationId, activeOnly)
                 .orElseGet(() -> {
-                    List<String> suggestions = index.suggest(cacheQuery, organizationId, activeOnly, 8);
+                    List<SearchSuggestion> suggestions = index.suggest(cacheQuery, organizationId, activeOnly, 8);
                     suggestionCache.put(cacheQuery, organizationId, activeOnly, suggestions);
                     return suggestions;
                 });
@@ -51,7 +50,6 @@ public class ReportSearchService {
         suggestionCache.clear();
     }
 
-    @Transactional(readOnly = true)
     public void rebuild() {
         index.deleteAll();
         reportRepository.findAllNotDeletedWithOrganization().forEach(report -> index.upsert(IndexedReport.from(report)));

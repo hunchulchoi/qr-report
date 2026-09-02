@@ -41,6 +41,8 @@ test.describe('client tenant isolation', () => {
 
     await page.goto('/client');
     await page.getByRole('button', { name: '로그아웃' }).click();
+    await expect(page.locator('.swal2-popup')).toBeVisible();
+    await page.locator('.swal2-confirm').click();
     await expect(page).toHaveURL(/\/login/);
     await signIn(page, clientB.email, clientB.password);
     await page.goto('/client/reports');

@@ -52,8 +52,8 @@ test.describe('administrator report journey', () => {
     await page.getByLabel('결과 요약').fill('E2E public summary');
     await page.getByLabel('공개 PDF').check();
     await page.getByRole('button', { name: '등록' }).click();
-    await expect(page).toHaveURL(/\/admin\/reports$/);
-    await page.getByRole('row', { name: new RegExp(reportNumber) }).getByRole('link', { name: '열기' }).click();
+    await expect(page).toHaveURL(/\/admin\/reports\/[0-9a-f-]{36}$/i);
+    await expect(page.getByRole('link', { name: '공개 QR 확인' })).toBeVisible();
 
     await page.getByLabel('PDF 파일').setInputFiles({
       name: 'report.pdf',

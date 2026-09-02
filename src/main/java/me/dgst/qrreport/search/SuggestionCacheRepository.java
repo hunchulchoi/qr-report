@@ -17,7 +17,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 class SuggestionCacheRepository {
 
-    private static final TypeReference<List<String>> STRING_LIST = new TypeReference<>() {
+    private static final TypeReference<List<SearchSuggestion>> SUGGESTIONS = new TypeReference<>() {
     };
 
     private final JdbcTemplate jdbcTemplate;
@@ -28,7 +28,7 @@ class SuggestionCacheRepository {
         this.objectMapper = objectMapper;
     }
 
-    Optional<List<String>> find(String query, UUID organizationId, boolean activeOnly) {
+    Optional<List<SearchSuggestion>> find(String query, UUID organizationId, boolean activeOnly) {
         List<String> rows = jdbcTemplate.query(
                 """
                         SELECT suggestions::text
@@ -41,13 +41,13 @@ class SuggestionCacheRepository {
             return Optional.empty();
         }
         try {
-            return Optional.of(objectMapper.readValue(rows.get(0), STRING_LIST));
+            return Optional.of(objectMapper.readValue(rows.get(0), SUGGESTIONS));
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Failed to read suggestion cache", exception);
         }
     }
 
-    void put(String query, UUID organizationId, boolean activeOnly, List<String> suggestions) {
+    void put(String query, UUID organizationId, boolean activeOnly, List<SearchSuggestion> suggestions) {
         try {
             jdbcTemplate.update(
                     """

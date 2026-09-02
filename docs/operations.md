@@ -117,7 +117,7 @@ restore는 source와 같은 DB명, libpq URI 형태의 DB명, 비어 있지 않�
 
 ## 월 비용 점검 입력
 
-매월 다음 값을 소유자가 기록한다: 앱 호스트 CPU/RAM/디스크와 트래픽, PostgreSQL 인스턴스·스토리지·백업·egress, S3 저장량·요청·egress·version 저장량, 백업 보관량, 도메인/DNS/TLS, 로그·모니터링, 지원 인력 시간. 실제 청구서와 예산 차이, 다음 달 용량 계획, 불필요한 version/백업 정리 승인 여부를 함께 검토한다.
+월 예상 금액의 기준표는 `docs/cost.md`입니다. 매월 다음 값을 소유자가 기록한다: 앱 호스트 CPU/RAM/디스크와 트래픽, PostgreSQL 인스턴스·스토리지·백업·egress, S3 저장량·요청·egress·version 저장량, 백업 보관량, 도메인/DNS/TLS, 로그·모니터링, 지원 인력 시간. 실제 청구서와 예산 차이, 다음 달 용량 계획, 불필요한 version/백업 정리 승인 여부를 함께 검토한다.
 
 ## 알려진 MVP 제한
 

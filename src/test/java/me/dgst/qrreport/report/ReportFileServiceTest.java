@@ -109,7 +109,8 @@ class ReportFileServiceTest {
         MockMultipartFile file = new MockMultipartFile("file", "report.pdf", "text/plain", PDF);
 
         assertThatThrownBy(() -> reportFileService.upload(reportA, file, admin()))
-                .isInstanceOf(ReportFileValidationException.class);
+                .isInstanceOf(ReportFileValidationException.class)
+                .hasMessage("PDF 파일만 올릴 수 있습니다.");
         assertThat(fileCount()).isZero();
         assertThat(objectStorage.putKeys).isEmpty();
     }
@@ -141,7 +142,7 @@ class ReportFileServiceTest {
 
         assertThat(response.getStatus()).isEqualTo(413);
         assertThat(response.getContentType()).startsWith("text/html");
-        assertThat(response.getContentAsString()).isEqualTo("Uploaded file is too large. Maximum PDF size is 30 MiB.");
+        assertThat(response.getContentAsString()).isEqualTo("올린 파일이 너무 큽니다. PDF는 30MB 이하만 올릴 수 있습니다.");
     }
 
     @Test
@@ -149,7 +150,8 @@ class ReportFileServiceTest {
         MockMultipartFile file = new MockMultipartFile("file", "report.pdf", "application/pdf", new byte[0]);
 
         assertThatThrownBy(() -> reportFileService.upload(reportA, file, admin()))
-                .isInstanceOf(ReportFileValidationException.class);
+                .isInstanceOf(ReportFileValidationException.class)
+                .hasMessage("PDF 파일을 선택해 주세요.");
         assertThat(fileCount()).isZero();
         assertThat(objectStorage.putKeys).isEmpty();
     }
@@ -161,7 +163,8 @@ class ReportFileServiceTest {
         MockMultipartFile file = new MockMultipartFile("file", "report.pdf", "application/pdf", oversized);
 
         assertThatThrownBy(() -> reportFileService.upload(reportA, file, admin()))
-                .isInstanceOf(ReportFileValidationException.class);
+                .isInstanceOf(ReportFileValidationException.class)
+                .hasMessage("PDF는 30MB 이하만 올릴 수 있습니다.");
         assertThat(fileCount()).isZero();
         assertThat(objectStorage.putKeys).isEmpty();
     }
@@ -172,7 +175,8 @@ class ReportFileServiceTest {
                 "file", "report.pdf", "application/pdf", "not a PDF".getBytes());
 
         assertThatThrownBy(() -> reportFileService.upload(reportA, file, admin()))
-                .isInstanceOf(ReportFileValidationException.class);
+                .isInstanceOf(ReportFileValidationException.class)
+                .hasMessage("올린 파일이 PDF가 아닙니다.");
         assertThat(fileCount()).isZero();
         assertThat(objectStorage.putKeys).isEmpty();
     }

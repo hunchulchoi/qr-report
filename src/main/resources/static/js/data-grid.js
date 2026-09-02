@@ -20,13 +20,15 @@
         const grid = existingGrid || document.createElement("section");
         grid.className = "data-grid";
         grid.setAttribute("aria-label", caption);
+        const suggestId = `data-grid-suggest-${Math.random().toString(36).slice(2, 10)}`;
 
         const toolbar = document.createElement("div");
         toolbar.className = "data-grid-toolbar";
         toolbar.innerHTML = `
             <label class="data-grid-search">
                 <span>목록 검색</span>
-                <input type="search" placeholder="표 안에서 검색" autocomplete="off">
+                <input type="search" placeholder="표 안에서 검색" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${suggestId}">
+                <div id="${suggestId}" class="header-search-suggest data-grid-suggest" hidden role="listbox"></div>
             </label>
             <div class="data-grid-summary" role="status" aria-live="polite"></div>
             <div class="data-grid-actions">
@@ -53,6 +55,7 @@
         else grid.append(toolbar, scroll);
 
         const input = toolbar.querySelector("input");
+        const suggestList = toolbar.querySelector(".data-grid-suggest");
         const summary = toolbar.querySelector(".data-grid-summary");
         const exportButton = toolbar.querySelector(".data-grid-export");
         const reset = toolbar.querySelector(".data-grid-reset");
@@ -99,6 +102,138 @@
             summary.textContent = `전체 ${dataRows.length}건 중 ${visible.length}건`;
         }
 
+        function escapeHtml(value) {
+            return value.replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[char]));
+        }
+
+        function highlightText(text, query) {
+            const needle = query.trim();
+            if (!needle) {
+                return escapeHtml(text);
+            }
+            const index = text.toLocaleLowerCase("ko").indexOf(needle.toLocaleLowerCase("ko"));
+            if (index < 0) {
+                return escapeHtml(text);
+            }
+            return escapeHtml(text.slice(0, index))
+                + "<mark>" + escapeHtml(text.slice(index, index + needle.length)) + "</mark>"
+                + escapeHtml(text.slice(index + needle.length));
+        }
+
+        function headerLabel(header) {
+            return header.textContent.replace(/[↕↑↓]/g, "").trim();
+        }
+
+        function kindFromHeader(label) {
+            if (label.includes("보고서")) return "보고서";
+            if (label.includes("제품")) return "제품";
+            if (label.includes("시험")) return "시험";
+            if (label.includes("고객사")) return "고객사";
+            return "목록";
+        }
+
+        function localSuggestions(query) {
+            const needle = query.trim().toLocaleLowerCase("ko");
+            const seen = new Set();
+            const items = [];
+            dataRows.forEach(row => {
+                headers.forEach((header, index) => {
+                    const label = headerLabel(header);
+                    if (!label || actionHeaders.has(label)) return;
+                    const text = row.cells[index]?.textContent.trim() || "";
+                    if (!text || seen.has(text) || !text.toLocaleLowerCase("ko").includes(needle)) return;
+                    seen.add(text);
+                    items.push({
+                        text,
+                        kindLabel: kindFromHeader(label),
+                        highlightedHtml: highlightText(text, query)
+                    });
+                });
+            });
+            return items;
+        }
+
+        function mergeSuggestions(remote, local) {
+            const seen = new Set();
+            const merged = [];
+            [...remote, ...local].forEach(item => {
+                const text = typeof item === "string" ? item : item?.text;
+                if (!text || seen.has(text) || merged.length >= 8) return;
+                seen.add(text);
+                merged.push(typeof item === "string" ? { text, highlightedHtml: highlightText(text, input.value) } : item);
+            });
+            return merged;
+        }
+
+        function hideSuggest() {
+            suggestList.hidden = true;
+            suggestList.replaceChildren();
+            input.setAttribute("aria-expanded", "false");
+        }
+
+        function showSuggest(items) {
+            suggestList.replaceChildren();
+            if (!items.length) {
+                hideSuggest();
+                return;
+            }
+            items.forEach(item => {
+                const text = item.text;
+                const option = document.createElement("button");
+                option.type = "button";
+                option.className = "header-search-option";
+                option.setAttribute("role", "option");
+                if (item.kindLabel) {
+                    const badge = document.createElement("span");
+                    badge.className = "search-match-kind";
+                    badge.textContent = item.kindLabel;
+                    option.append(badge);
+                }
+                const label = document.createElement("span");
+                label.innerHTML = item.highlightedHtml || escapeHtml(text);
+                option.append(label);
+                option.addEventListener("click", () => {
+                    input.value = text;
+                    hideSuggest();
+                    update();
+                    input.focus();
+                });
+                suggestList.append(option);
+            });
+            suggestList.hidden = false;
+            input.setAttribute("aria-expanded", "true");
+        }
+
+        let suggestTimer = 0;
+        let suggestSeq = 0;
+
+        function scheduleSuggest() {
+            const query = input.value.trim();
+            window.clearTimeout(suggestTimer);
+            if (!query) {
+                hideSuggest();
+                return;
+            }
+            const local = localSuggestions(query);
+            showSuggest(local);
+            const url = document.querySelector(".header-search")?.getAttribute("data-suggest-url");
+            if (!url) {
+                return;
+            }
+            const seq = ++suggestSeq;
+            suggestTimer = window.setTimeout(() => {
+                fetch(url + "?q=" + encodeURIComponent(query), { headers: { Accept: "application/json" } })
+                    .then(response => response.ok ? response.json() : { suggestions: [] })
+                    .then(data => {
+                        if (seq !== suggestSeq || input.value.trim() !== query) return;
+                        showSuggest(mergeSuggestions(data.suggestions || [], localSuggestions(query)));
+                    })
+                    .catch(() => {
+                        if (seq === suggestSeq) showSuggest(localSuggestions(query));
+                    });
+            }, 180);
+        }
+
         headers.forEach((header, index) => {
             const label = header.textContent.trim();
             if (!label || actionHeaders.has(label)) return;
@@ -125,10 +260,22 @@
             });
         });
 
-        input.addEventListener("input", update);
+        input.addEventListener("input", () => {
+            update();
+            scheduleSuggest();
+        });
+        input.addEventListener("keydown", event => {
+            if (event.key === "Escape") hideSuggest();
+        });
+        document.addEventListener("click", event => {
+            if (!toolbar.querySelector(".data-grid-search").contains(event.target)) {
+                hideSuggest();
+            }
+        });
         exportButton.addEventListener("click", () => {
             if (!window.XLSX) {
                 summary.textContent = "엑셀 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.";
+                window.QRNotify?.error("엑셀 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.");
                 return;
             }
             const exportColumns = headers
@@ -147,6 +294,7 @@
             window.XLSX.utils.book_append_sheet(workbook, worksheet, "목록");
             const safeName = caption.replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, "-") || "목록";
             window.XLSX.writeFile(workbook, `${safeName}.xlsx`);
+            window.QRNotify?.success("엑셀 파일을 저장했습니다.");
         });
         reset.addEventListener("click", () => {
             input.value = "";
@@ -158,6 +306,7 @@
                 if (indicator) indicator.textContent = "↕";
             });
             update();
+            hideSuggest();
             input.focus();
         });
         update();

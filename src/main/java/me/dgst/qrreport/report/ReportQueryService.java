@@ -1,6 +1,7 @@
 package me.dgst.qrreport.report;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -12,6 +13,8 @@ import java.util.stream.Collectors;
 import me.dgst.qrreport.search.IndexedReport;
 import me.dgst.qrreport.search.ReportSearchHits;
 import me.dgst.qrreport.search.ReportSearchService;
+import me.dgst.qrreport.search.SearchHighlighter;
+import me.dgst.qrreport.search.SearchMatchKind;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -44,7 +47,12 @@ public class ReportQueryService {
 
     public Page<ReportView> searchForClient(UUID organizationId, ReportSearch search) {
         if (hasLuceneQuery(search)) {
-            return hydrate(reportSearchService.searchHits(search.q(), organizationId, true, pageable(search)), pageable(search), organizationId, true);
+            return hydrate(
+                    reportSearchService.searchHits(search.q(), organizationId, true, pageable(search)),
+                    pageable(search),
+                    organizationId,
+                    true,
+                    search.q());
         }
         return reportRepository.searchActiveForOrganization(
                         organizationId,
@@ -57,7 +65,12 @@ public class ReportQueryService {
 
     public Page<ReportView> searchForAdmin(ReportSearch search) {
         if (hasLuceneQuery(search)) {
-            return hydrate(reportSearchService.searchHits(search.q(), null, false, pageable(search)), pageable(search), null, false);
+            return hydrate(
+                    reportSearchService.searchHits(search.q(), null, false, pageable(search)),
+                    pageable(search),
+                    null,
+                    false,
+                    search.q());
         }
         return reportRepository.searchForAdmin(
                         escapeLike(search.reportNumber()),
@@ -67,7 +80,12 @@ public class ReportQueryService {
                 .map(ReportView::from);
     }
 
-    private Page<ReportView> hydrate(ReportSearchHits hits, Pageable pageable, UUID organizationId, boolean activeOnly) {
+    private Page<ReportView> hydrate(
+            ReportSearchHits hits,
+            Pageable pageable,
+            UUID organizationId,
+            boolean activeOnly,
+            String query) {
         List<UUID> ids = hits.reports().stream().map(IndexedReport::id).toList();
         Map<UUID, Report> loaded = reportRepository.findAllById(ids).stream()
                 .collect(Collectors.toMap(Report::getId, report -> report));
@@ -77,7 +95,7 @@ public class ReportQueryService {
                 .filter(report -> report.getDeletedAt() == null)
                 .filter(report -> !activeOnly || report.getStatus() == Report.Status.ACTIVE)
                 .filter(report -> organizationId == null || organizationId.equals(report.getOrganization().getId()))
-                .map(ReportView::from)
+                .map(report -> ReportView.from(report, query))
                 .toList();
         return new PageImpl<>(views, pageable, hits.total());
     }
@@ -120,9 +138,23 @@ record ReportView(
         LocalDate testDate,
         String resultSummary,
         Report.Status status,
-        boolean publicPdfEnabled) {
+        boolean publicPdfEnabled,
+        String reportNumberHtml,
+        String organizationNameHtml,
+        String productNameHtml,
+        String testNameHtml,
+        List<String> matchedKinds) {
+
+    ReportView {
+        matchedKinds = matchedKinds == null ? List.of() : List.copyOf(matchedKinds);
+    }
 
     static ReportView from(Report report) {
+        return from(report, null);
+    }
+
+    static ReportView from(Report report, String query) {
+        boolean highlight = query != null && !query.isBlank();
         return new ReportView(
                 report.getId(),
                 report.getOrganization().getId(),
@@ -134,6 +166,28 @@ record ReportView(
                 report.getTestDate(),
                 report.getResultSummary(),
                 report.getStatus(),
-                report.isPublicPdfEnabled());
+                report.isPublicPdfEnabled(),
+                highlight ? SearchHighlighter.highlight(report.getReportNumber(), query) : null,
+                highlight ? SearchHighlighter.highlight(report.getOrganization().getName(), query) : null,
+                highlight ? SearchHighlighter.highlight(report.getProductName(), query) : null,
+                highlight ? SearchHighlighter.highlight(report.getTestName(), query) : null,
+                highlight ? matchedKinds(report, query) : List.of());
+    }
+
+    private static List<String> matchedKinds(Report report, String query) {
+        List<String> kinds = new ArrayList<>();
+        if (SearchHighlighter.matches(report.getReportNumber(), query)) {
+            kinds.add(SearchMatchKind.REPORT.label());
+        }
+        if (SearchHighlighter.matches(report.getProductName(), query)) {
+            kinds.add(SearchMatchKind.PRODUCT.label());
+        }
+        if (SearchHighlighter.matches(report.getOrganization().getName(), query)) {
+            kinds.add(SearchMatchKind.ORGANIZATION.label());
+        }
+        if (SearchHighlighter.matches(report.getTestName(), query)) {
+            kinds.add(SearchMatchKind.TEST.label());
+        }
+        return kinds;
     }
 }

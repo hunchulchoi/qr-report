@@ -7,6 +7,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -54,6 +55,7 @@ class ReportAccessIntegrationTest {
     private UUID organizationB;
     private UUID reportA;
     private UUID reportB;
+    private AppUserPrincipal administrator;
 
     @BeforeEach
     void setUpReports() {
@@ -66,6 +68,8 @@ class ReportAccessIntegrationTest {
 
         organizationA = createOrganization("Organization A");
         organizationB = createOrganization("Organization B");
+        UUID adminId = insertUser(null, "admin@example.com", "ADMIN");
+        administrator = new AppUserPrincipal(adminId, null, "admin@example.com", UserRole.ADMIN);
         reportA = insertReport(organizationA, "A-100", "A product", "A test", "ACTIVE", null);
         reportB = insertReport(organizationB, "B-200", "B product", "B test", "ACTIVE", null);
     }
@@ -137,13 +141,20 @@ class ReportAccessIntegrationTest {
     @Test
     void duplicateReportNumberFailsWithoutCreatingAnotherReport() throws Exception {
         mockMvc.perform(post("/admin/reports")
-                        .with(user("admin").roles("ADMIN"))
+                        .with(user(administrator))
                         .with(csrf())
                         .param("organizationId", organizationB.toString())
                         .param("reportNumber", "A-100")
                         .param("productName", "Duplicate product")
                         .param("testName", "Duplicate test"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(model().attribute("reportNumberError", "이미 사용 중인 보고서 번호입니다."))
+                .andExpect(model().attributeDoesNotExist("error"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("이미 사용 중인 보고서 번호입니다.")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-invalid=\"true\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"report-number-error\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(
+                        "Enter complete report information with a unique report number."))));
 
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reports WHERE report_number = ?", Integer.class, "A-100"))
                 .isEqualTo(1);
@@ -152,16 +163,24 @@ class ReportAccessIntegrationTest {
     @Test
     void adminCanRegisterAReport() throws Exception {
         mockMvc.perform(post("/admin/reports")
-                        .with(user("admin").roles("ADMIN"))
+                        .with(user(administrator))
                         .with(csrf())
                         .param("organizationId", organizationA.toString())
                         .param("reportNumber", "A-101")
                         .param("productName", "Registered product")
                         .param("testName", "Registered test"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/admin/reports"));
+                .andExpect(status().is3xxRedirection());
+
+        UUID createdId = jdbcTemplate.queryForObject(
+                "SELECT id FROM reports WHERE report_number = ?", UUID.class, "A-101");
+        mockMvc.perform(get("/admin/reports/{id}", createdId).with(user(administrator)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("QR 발급 이력")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("공개 QR 확인")));
 
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reports WHERE report_number = ?", Integer.class, "A-101"))
+                .isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM qr_codes WHERE report_id = ?", Integer.class, createdId))
                 .isEqualTo(1);
     }
 

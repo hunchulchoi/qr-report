@@ -145,6 +145,8 @@
   </div>
 
   <!-- Scripts -->
+  <script src="js/sweetalert2.all.min.js"></script>
+  <script src="js/notify.js"></script>
   <script src="js/driver.js"></script>
   <script src="js/data-store.js"></script>
   <script src="js/tour-guide.js"></script>
@@ -179,7 +181,7 @@
           </td>
           <td class="px-5 py-3.5 text-slate-400 text-[11px]">${o.createdAt}</td>
           <td class="px-5 py-3.5 text-right space-x-1">
-            <button onclick="alert('${o.name} 소속 사용자 계정 관리')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-[11px]">
+            <button type="button" onclick="QRNotify.info('${o.name} 소속 사용자 계정 관리')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-[11px]">
               계정 관리
             </button>
           </td>

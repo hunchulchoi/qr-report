@@ -6,11 +6,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>QR 확인 불가</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/driver.css">
     <link rel="stylesheet" href="/css/app.css">
     <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
+    <script src="/js/sweetalert2.all.min.js" defer></script>
+    <script src="/js/notify.js" defer></script>
+    <script src="/js/driver.js" defer></script>
+    <script src="/js/tour-guide.js" defer></script>
 </head>
-<body>
-<aside class="demo-banner" aria-label="데모 페이지 안내"><strong>데모 페이지</strong> · 클라이언트의 서비스 이해를 돕기 위한 화면입니다.</aside>
-<main class="shell page" role="main"><section class="card public-report" aria-labelledby="unavailable-title"><span class="badge badge-neutral">조회 불가</span><h1 id="unavailable-title">이 QR 코드는 현재 확인할 수 없습니다</h1><p>비활성화되었거나 유효하지 않은 QR 코드입니다. 발급 기관에 문의해 주세요.</p></section></main>
+<body data-tour-page="public-unavailable">
+<main class="shell page" role="main">
+    <section id="unavailable-card" class="card public-report" aria-labelledby="unavailable-title">
+        <span class="badge badge-neutral">조회 불가</span>
+        <button id="guide-help-btn" class="btn btn-outline btn-guide-pulse" type="button" aria-label="화면 사용법 보기">
+            <iconify-icon icon="solar:book-bookmark-minimalistic-linear" aria-hidden="true"></iconify-icon>
+            <span>사용법 보기</span>
+        </button>
+        <h1 id="unavailable-title">이 QR 코드는 현재 확인할 수 없습니다</h1>
+        <p>비활성화되었거나 유효하지 않은 QR 코드입니다. 발급 기관에 문의해 주세요.</p>
+    </section>
+</main>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.QRTourGuide) {
+            window.QRTourGuide.initPageTour('public-unavailable');
+        }
+    });
+</script>
 </body>
 </html>

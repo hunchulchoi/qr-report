@@ -33,7 +33,7 @@ public class DashboardController {
         model.addAttribute("issuedQrCount", count("SELECT count(*) FROM qr_codes WHERE status = 'ACTIVE'"));
         model.addAttribute("auditCount", count("SELECT count(*) FROM audit_logs"));
         model.addAttribute("recentReports", recentReports(null));
-        model.addAttribute("recentAuditLogs", recentAuditLogs(5, 0));
+        model.addAttribute("recentQrIssues", recentQrIssues());
         return "admin/dashboard";
     }
 
@@ -93,6 +93,17 @@ public class DashboardController {
                 : jdbcTemplate.query(sql, this::mapRecentReport, organizationId);
     }
 
+    private List<RecentQrIssue> recentQrIssues() {
+        return jdbcTemplate.query("""
+                        SELECT report.id, report.report_number, report.product_name, qr.issued_at, issuer.email
+                        FROM qr_codes qr
+                        JOIN reports report ON report.id = qr.report_id
+                        LEFT JOIN users issuer ON issuer.id = qr.issued_by
+                        WHERE report.deleted_at IS NULL
+                        ORDER BY qr.issued_at DESC LIMIT 5
+                        """, this::mapRecentQrIssue);
+    }
+
     private List<AuditRow> recentAuditLogs(int limit, int offset) {
         return jdbcTemplate.query("""
                         SELECT log.created_at, log.action, log.target_type, log.target_id, log.change_summary, log.ip_address,
@@ -111,6 +122,15 @@ public class DashboardController {
                 resultSet.getBoolean("organization_has_logo"), resultSet.getString("status"));
     }
 
+    private RecentQrIssue mapRecentQrIssue(ResultSet resultSet, int rowNum) throws SQLException {
+        return new RecentQrIssue(
+                resultSet.getObject("id", UUID.class),
+                resultSet.getString("report_number"),
+                resultSet.getString("product_name"),
+                resultSet.getObject("issued_at", java.time.OffsetDateTime.class).toInstant(),
+                resultSet.getString("email"));
+    }
+
     private AuditRow mapAuditRow(ResultSet resultSet, int rowNum) throws SQLException {
         return new AuditRow(
                 resultSet.getObject("created_at", java.time.OffsetDateTime.class).toInstant(),
@@ -121,6 +141,8 @@ public class DashboardController {
 
     public record RecentReport(UUID id, String reportNumber, String productName, String testName,
             UUID organizationId, String organizationName, boolean organizationHasLogo, String status) { }
+
+    public record RecentQrIssue(UUID reportId, String reportNumber, String productName, Instant issuedAt, String issuerEmail) { }
 
     public record AuditRow(
             Instant createdAt, String action, String targetType, UUID targetId, String summary,

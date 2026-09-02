@@ -10,53 +10,43 @@
   const STORAGE_PREFIX = 'qr_tour_dont_show_';
   const STORAGE_COMPLETED_PREFIX = 'qr_tour_completed_';
 
+  function step(element, title, description, side, align) {
+    return {
+      element,
+      popover: {
+        title,
+        description,
+        side: side || 'bottom',
+        align: align || 'start'
+      }
+    };
+  }
+
+  const STEP_SEARCH = step(
+    '#global-search',
+    '🔍 한글 통합 검색',
+    '상단 검색은 Lucene + Nori로 한국어를 형태소 분석합니다. 입력하면 보고서·제품·고객사·시험 자동완성이 뜨고, 목록에는 일치 종류 뱃지와 하이라이트가 표시됩니다.'
+  );
+  const STEP_NAV = step(
+    '#global-nav',
+    '🧭 메뉴 이동',
+    '역할에 맞는 메뉴만 보입니다. 관리자는 고객사·보고서·감사 로그, 고객사는 대시보드와 내 보고서입니다.'
+  );
+  const STEP_HELP = step(
+    '#guide-help-btn',
+    '📖 사용법 보기 버튼',
+    '언제든 이 버튼이나 우측 하단 플로팅 버튼을 누르면 이 화면 투어를 다시 볼 수 있습니다.',
+    'left',
+    'center'
+  );
+
   // Step definitions for each page
   const tourConfigs = {
-    'login': {
-      title: '로그인 화면 사용법',
-      steps: [
-        {
-          element: '#login-card',
-          popover: {
-            title: '🔐 QR 보고서 플랫폼 로그인',
-            description: '임상시험 보고서 및 제품 QR 코드를 안전하게 관리하고 발급할 수 있는 통합 포털입니다.',
-            side: 'bottom',
-            align: 'center'
-          }
-        },
-        {
-          element: '#quick-login-buttons',
-          popover: {
-            title: '⚡ 빠른 데모 로그인',
-            description: '관리자(ADMIN) 또는 고객사(CLIENT) 계정 버튼을 클릭하면 이메일과 비밀번호가 자동으로 입력되어 편리하게 체험할 수 있습니다.',
-            side: 'top',
-            align: 'center'
-          }
-        },
-        {
-          element: '#security-notice',
-          popover: {
-            title: '🛡️ 철저한 보안 정책',
-            description: '역할 기반 접근 제어(RBAC), 임상 보고서 비공개 격리 보관, 그리고 고유 토큰 기반 QR 시스템으로 안전하게 보호됩니다.',
-            side: 'top',
-            align: 'center'
-          }
-        },
-        {
-          element: '#guide-help-btn',
-          popover: {
-            title: '📖 사용법 보기 버튼',
-            description: '언제든 이 버튼이나 우측 하단 플로팅 버튼을 누르면 화면 사용법 투어를 다시 확인할 수 있습니다.',
-            side: 'left',
-            align: 'start'
-          }
-        }
-      ]
-    },
-
     'admin-dashboard': {
       title: '관리자 대시보드 사용법',
       steps: [
+        STEP_SEARCH,
+        STEP_NAV,
         {
           element: '#dashboard-stats-grid',
           popover: {
@@ -87,8 +77,8 @@
         {
           element: '#recent-audit-section',
           popover: {
-            title: '🔍 최근 시스템 감사 로그',
-            description: '관리자와 고객사의 주요 활동(보고서 등록, QR 발급, PDF 다운로드 등)이 위변조 불가능하게 실시간 기록됩니다.',
+            title: '🔍 최근 QR 발급',
+            description: '가장 최근에 발급한 고정 QR과 발급자를 확인합니다. 보고서 번호로 상세 화면의 발급 이력으로 이동합니다.',
             side: 'top',
             align: 'start'
           }
@@ -117,6 +107,8 @@
     'admin-organizations': {
       title: '고객사 관리 사용법',
       steps: [
+        STEP_SEARCH,
+        STEP_NAV,
         {
           element: '#btn-open-org-modal',
           popover: {
@@ -156,9 +148,56 @@
       ]
     },
 
+    'admin-organization-detail': {
+      title: '고객사 상세 사용법',
+      steps: [
+        STEP_SEARCH,
+        STEP_NAV,
+        {
+          element: '#org-logo-card',
+          popover: {
+            title: '고객사 로고',
+            description: '공개 QR 페이지와 고객사 포털에 표시할 로고를 업로드합니다. PNG, JPEG, WebP · 최대 2MB입니다.',
+            side: 'bottom',
+            align: 'start'
+          }
+        },
+        {
+          element: '#org-profile-form',
+          popover: {
+            title: '고객사 정보',
+            description: '상호와 사업자등록번호를 수정한 뒤 저장합니다.',
+            side: 'bottom',
+            align: 'start'
+          }
+        },
+        {
+          element: '#org-user-form',
+          popover: {
+            title: '고객사 계정',
+            description: '해당 고객사 포털에 로그인할 사용자 이메일·이름·비밀번호를 추가합니다.',
+            side: 'top',
+            align: 'start'
+          }
+        },
+        {
+          element: '#org-deactivate-form',
+          popover: {
+            title: '고객사 비활성화',
+            description: '비활성 고객사는 신규 보고서 배정과 고객사 로그인이 제한됩니다. 기존 감사 기록은 남습니다.',
+            side: 'top',
+            align: 'start'
+          }
+        },
+        STEP_HELP
+      ]
+    },
+
     'admin-reports': {
       title: '보고서 및 QR 관리 사용법',
       steps: [
+        STEP_SEARCH,
+        STEP_NAV,
         {
           element: '#btn-open-report-modal',
           popover: {
@@ -181,8 +220,17 @@
           element: '#report-table-container',
           popover: {
             title: '📊 보고서 목록 및 상태',
-            description: '발행된 보고서 목록입니다. 소비자를 위한 원본 PDF 공개 여부(스위치)를 관리자 권한으로 설정할 수 있습니다.',
+            description: '발행된 보고서 목록입니다. 헤더 검색 시 일치 종류 뱃지와 하이라이트가 붙고, 행을 열면 PDF·QR을 관리합니다.',
             side: 'top',
+            align: 'start'
+          }
+        },
+        {
+          element: '.search-match-kind',
+          popover: {
+            title: '검색 일치 종류',
+            description: '보고서·제품·고객사·시험 중 어디에 맞았는지 뱃지로 표시되고, 본문은 하이라이트됩니다.',
+            side: 'bottom',
             align: 'start'
           }
         },
@@ -216,9 +264,56 @@
       ]
     },
 
+    'admin-report-form': {
+      title: '보고서 등록·수정 사용법',
+      steps: [
+        STEP_SEARCH,
+        STEP_NAV,
+        {
+          element: '#report-create-form',
+          popover: {
+            title: '신규 보고서 등록',
+            description: '고객사, 보고서 번호, 제품명, 시험명, 시험일, 결과 요약을 입력합니다. 등록과 함께 고정 QR 주소가 발급됩니다.',
+            side: 'bottom',
+            align: 'start'
+          }
+        },
+        {
+          element: '#report-edit-form',
+          popover: {
+            title: '보고서 수정',
+            description: '제품명·시험 정보·상태·공개 PDF 여부를 저장합니다. 공개 PDF를 켜면 소비자가 QR에서 원본을 볼 수 있습니다.',
+            side: 'bottom',
+            align: 'start'
+          }
+        },
+        {
+          element: '#file-qr-section',
+          popover: {
+            title: 'PDF 업로드와 QR 발급',
+            description: '원본 PDF를 올리고 QR PNG/SVG를 받습니다. 등록 시 만든 고정 공개 URL은 유지되며 아래에서 발급·다운로드 이력을 봅니다.',
+            side: 'top',
+            align: 'start'
+          }
+        },
+        {
+          element: '#qr-download-group',
+          popover: {
+            title: 'QR 다운로드',
+            description: '인쇄용 PNG·SVG와 소비자 공개 페이지 미리보기를 여기서 받습니다.',
+            side: 'top',
+            align: 'start'
+          }
+        },
+        STEP_HELP
+      ]
+    },
+
     'admin-audit': {
       title: '감사 로그 사용법',
       steps: [
+        STEP_SEARCH,
+        STEP_NAV,
         {
           element: '#audit-filter-bar',
           popover: {
@@ -258,9 +353,47 @@
       ]
     },
 
+    'client-dashboard': {
+      title: '고객사 대시보드 사용법',
+      steps: [
+        STEP_SEARCH,
+        STEP_NAV,
+        {
+          element: '#client-welcome-banner',
+          popover: {
+            title: '고객사 워크스페이스',
+            description: '자기 조직에 배정된 보고서만 보입니다. 다른 고객사 데이터는 격리됩니다.',
+            side: 'bottom',
+            align: 'start'
+          }
+        },
+        {
+          element: '#client-stats-grid',
+          popover: {
+            title: '내 보고서 지표',
+            description: '배정된 보고서 수, QR 발급 건수, 다운로드 가능한 PDF 수를 확인합니다.',
+            side: 'bottom',
+            align: 'start'
+          }
+        },
+        {
+          element: '#client-recent-reports',
+          popover: {
+            title: '최근 업데이트 보고서',
+            description: '최근 배정·갱신된 보고서를 열고 PDF·QR을 받을 수 있습니다.',
+            side: 'top',
+            align: 'start'
+          }
+        },
+        STEP_HELP
+      ]
+    },
+
     'client-reports': {
       title: '고객사 전용 포털 사용법',
       steps: [
+        STEP_SEARCH,
+        STEP_NAV,
         {
           element: '#client-welcome-banner',
           popover: {
@@ -283,8 +416,17 @@
           element: '#client-reports-table',
           popover: {
             title: '📄 시험성적서 및 QR 목록',
-            description: '등록된 시험 결과 요약과 고정 QR 코드를 확인하고, 허용된 공인 원본 PDF를 열람할 수 있습니다.',
+            description: '등록된 시험 결과 요약과 고정 QR 코드를 확인하고, 허용된 공인 원본 PDF를 열람할 수 있습니다. 헤더 검색 시 일치 종류 뱃지와 하이라이트가 표시됩니다.',
             side: 'top',
+            align: 'start'
+          }
+        },
+        {
+          element: '.search-match-kind',
+          popover: {
+            title: '검색 일치 종류',
+            description: '보고서·제품·시험 중 어디에 맞았는지 뱃지로 표시됩니다.',
+            side: 'bottom',
             align: 'start'
           }
         },
@@ -306,6 +448,33 @@
             align: 'center'
           }
         }
+      ]
+    },
+
+    'client-report-detail': {
+      title: '내 보고서 상세 사용법',
+      steps: [
+        STEP_SEARCH,
+        STEP_NAV,
+        {
+          element: '#client-report-summary',
+          popover: {
+            title: '임상시험 상세',
+            description: '제품명, 시험명, 시험일, 결과 요약을 확인합니다. 자기 조직 보고서만 열립니다.',
+            side: 'bottom',
+            align: 'start'
+          }
+        },
+        {
+          element: '#client-download-actions',
+          popover: {
+            title: 'PDF·QR 다운로드',
+            description: '원본 PDF와 인쇄용 QR PNG/SVG를 받습니다. 다운로드는 감사 로그에 남습니다.',
+            side: 'bottom',
+            align: 'end'
+          }
+        },
+        STEP_HELP
       ]
     },
 
@@ -358,6 +527,22 @@
           }
         }
       ]
+    },
+
+    'public-unavailable': {
+      title: 'QR 확인 불가 안내',
+      steps: [
+        {
+          element: '#unavailable-card',
+          popover: {
+            title: '이 QR은 확인할 수 없습니다',
+            description: '비활성화되었거나 유효하지 않은 토큰입니다. 제품 문의는 발급 기관에 하세요.',
+            side: 'bottom',
+            align: 'center'
+          }
+        },
+        STEP_HELP
+      ]
     }
   };
 
@@ -394,37 +579,23 @@
    * Show a lightweight toast notification
    */
   function showToast(message, type = 'info') {
-    let container = document.getElementById('qr-toast-container');
-    if (!container) {
-      container = document.createElement('div');
-      container.id = 'qr-toast-container';
-      container.className = 'fixed bottom-5 right-5 z-[99999] flex flex-col gap-2 pointer-events-none';
-      document.body.appendChild(container);
+    const icon = type === 'success' ? 'success' : type === 'warning' ? 'warning' : type === 'error' ? 'error' : 'info';
+    if (window.QRNotify) {
+      window.QRNotify.toast(message, icon);
+      return;
     }
-
-    const toast = document.createElement('div');
-    const bgColors = {
-      info: 'bg-slate-900 text-white border border-slate-700',
-      success: 'bg-emerald-900 text-emerald-100 border border-emerald-700',
-      warning: 'bg-amber-900 text-amber-100 border border-amber-700'
-    };
-    
-    toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-3 transform transition-all duration-300 translate-y-3 opacity-0 ${bgColors[type] || bgColors.info}`;
-    toast.innerHTML = `
-      <span class="text-base">💡</span>
-      <span class="flex-1">${message}</span>
-      <button class="text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded ml-2" onclick="this.parentElement.remove()">✕</button>
-    `;
-
-    container.appendChild(toast);
-    requestAnimationFrame(() => {
-      toast.classList.remove('translate-y-3', 'opacity-0');
-    });
-
-    setTimeout(() => {
-      toast.classList.add('opacity-0', 'translate-y-2');
-      setTimeout(() => toast.remove(), 300);
-    }, 4500);
+    if (window.Swal) {
+      window.Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon,
+        title: message,
+        showConfirmButton: false,
+        timer: 3600,
+        timerProgressBar: true,
+        customClass: { popup: 'qr-toast' }
+      });
+    }
   }
 
   /**
@@ -527,11 +698,14 @@
     const driverFn = window.driver?.js?.driver || window.driver?.driver || window.driver;
 
     // Filter out steps whose element doesn't exist on current DOM
-    const validSteps = config.steps.filter(step => {
-      if (!step.element) return true;
-      const el = document.querySelector(step.element);
+    const validSteps = config.steps.filter(tourStep => {
+      if (!tourStep.element) return true;
+      const el = document.querySelector(tourStep.element);
       return Boolean(el);
-    });
+    }).map(tourStep => ({
+      element: tourStep.element,
+      popover: tourStep.popover ? Object.assign({}, tourStep.popover) : tourStep.popover
+    }));
 
     if (validSteps.length === 0) {
       console.warn(`[Tour] No matching elements found on DOM for page "${pageKey}".`);

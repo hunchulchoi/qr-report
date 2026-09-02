@@ -262,3 +262,18 @@ body {
   border: 2px solid #ffffff;
   animation: pulseDot 2s infinite;
 }
+
+.swal2-container { z-index: 100000; }
+.qr-toast.swal2-popup,
+.qr-swal.swal2-popup {
+  font-family: inherit;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.qr-toast.swal2-popup { font-size: 14px; font-weight: 650; padding: 12px 14px; }
+.qr-swal.swal2-popup { padding: 1.4rem 1.35rem 1.2rem; }
+.qr-swal-title { color: var(--ink) !important; font-size: 1.15rem !important; font-weight: 720 !important; }
+.qr-swal-text { color: var(--muted) !important; font-size: 14px !important; }
+.qr-swal-actions { gap: 8px !important; margin-top: 1.1rem !important; }

@@ -85,15 +85,18 @@ public class ReportFileService {
     }
 
     private void validate(MultipartFile file) {
-        if (file == null || file.isEmpty() || file.getSize() > MAX_FILE_SIZE) {
-            throw new ReportFileValidationException("A PDF no larger than 30 MiB is required");
+        if (file == null || file.isEmpty()) {
+            throw new ReportFileValidationException("PDF 파일을 선택해 주세요.");
+        }
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new ReportFileValidationException("PDF는 30MB 이하만 올릴 수 있습니다.");
         }
         if (!"application/pdf".equalsIgnoreCase(file.getContentType())) {
-            throw new ReportFileValidationException("Only PDF files are accepted");
+            throw new ReportFileValidationException("PDF 파일만 올릴 수 있습니다.");
         }
         try (InputStream input = file.getInputStream()) {
             if (!Arrays.equals(input.readNBytes(PDF_SIGNATURE.length), PDF_SIGNATURE)) {
-                throw new ReportFileValidationException("Uploaded file is not a PDF");
+                throw new ReportFileValidationException("올린 파일이 PDF가 아닙니다.");
             }
         } catch (IOException exception) {
             throw new ReportFileStorageException("Could not read uploaded PDF", exception);

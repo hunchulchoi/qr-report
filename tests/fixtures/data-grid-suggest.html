@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>그리드 검색 자동완성</title>
+  <link rel="stylesheet" href="/src/main/resources/static/css/app.css">
+</head>
+<body>
+  <form class="header-search" id="global-search" data-suggest-url="/mock-suggest" method="get" action="/admin/reports">
+    <input id="global-search-q" type="search" name="q" autocomplete="off">
+    <div id="global-search-suggest" class="header-search-suggest" hidden role="listbox"></div>
+  </form>
+  <table class="responsive-table">
+    <caption>보고서 검색 결과</caption>
+    <thead>
+      <tr>
+        <th scope="col">보고서 번호</th>
+        <th scope="col">제품명</th>
+        <th scope="col">시험명</th>
+        <th scope="col">관리</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td data-label="보고서 번호">R-100</td>
+        <td data-label="제품명">보습 크림</td>
+        <td data-label="시험명">피부 자극</td>
+        <td data-label="관리"><a href="#">열기</a></td>
+      </tr>
+      <tr>
+        <td data-label="보고서 번호">R-200</td>
+        <td data-label="제품명">선크림</td>
+        <td data-label="시험명">자외선 차단</td>
+        <td data-label="관리"><a href="#">열기</a></td>
+      </tr>
+    </tbody>
+  </table>
+  <script src="/src/main/resources/static/js/data-grid.js"></script>
+</body>
+</html>

@@ -87,12 +87,12 @@ class QrFlowIntegrationTest {
     }
 
     @Test
-    void issueIsIdempotentAndUsesAnOpaque256BitPublicToken() {
+    void issueIsIdempotentAndUsesAnOpaqueShortPublicToken() {
         var first = qrService.issue(reportA, admin);
         var second = qrService.issue(reportA, clientFor(organizationA));
 
         assertThat(first.publicToken()).isEqualTo(second.publicToken())
-                .matches("[A-Za-z0-9_-]{43}");
+                .matches("[A-Za-z0-9]{10}");
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM qr_codes WHERE report_id = ?", Integer.class, reportA))
                 .isEqualTo(1);
         assertThat(jdbcTemplate.queryForObject("SELECT action FROM audit_logs WHERE target_id = ?", String.class, reportA))
@@ -110,14 +110,19 @@ class QrFlowIntegrationTest {
                 .contains("<svg")
                 .contains("viewBox=");
 
+        var svg = mockMvc.perform(get("/reports/{reportId}/qr.svg", reportA).with(user(clientFor(organizationA))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/svg+xml"))
+                .andExpect(header().string("Content-Disposition", "attachment; filename=\"report-qr.svg\""))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(svg).contains("Safe product").contains("REPORT-100").contains("/q/");
+
         mockMvc.perform(get("/reports/{reportId}/qr.png", reportA).with(user(clientFor(organizationA))))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("image/png"))
                 .andExpect(header().string("Content-Disposition", "attachment; filename=\"report-qr.png\""));
-        mockMvc.perform(get("/reports/{reportId}/qr.svg", reportA).with(user(clientFor(organizationA))))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith("image/svg+xml"))
-                .andExpect(header().string("Content-Disposition", "attachment; filename=\"report-qr.svg\""));
 
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM qr_downloads", Integer.class)).isEqualTo(2);
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'QR_DOWNLOADED'", Integer.class))

@@ -158,6 +158,17 @@ class SecurityIntegrationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("unknown@example.com"))));
     }
 
+    @Test
+    void loginPageDoesNotLoadDriverTour() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("tour-guide"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("driver.js"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("initPageTour"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("guide-help-btn"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("데모 페이지"))));
+    }
+
     private void insertUser(String email, String password, String role, String status) {
         UUID organizationId = null;
         if ("CLIENT".equals(role)) {

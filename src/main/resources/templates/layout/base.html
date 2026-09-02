@@ -11,20 +11,21 @@
     <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
     <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+    <script th:src="@{/js/sweetalert2.all.min.js}" defer></script>
+    <script th:src="@{/js/notify.js}" defer></script>
     <script th:src="@{/js/driver.js}" defer></script>
     <script th:src="@{/js/data-grid.js}" defer></script>
     <script th:src="@{/js/search-suggest.js}" defer></script>
     <script th:src="@{/js/tour-guide.js}" defer></script>
 </head>
-<body th:data-page-key="${isAdmin} ? (${currentNav == 'dashboard'} ? 'admin-dashboard' : (${currentNav == 'organizations'} ? 'admin-organizations' : (${currentNav == 'reports'} ? 'admin-reports' : 'admin-audit'))) : (${isClient} ? 'client-reports' : 'public-report')">
+<body th:data-page-key="${isAdmin} ? (${currentNav == 'dashboard'} ? 'admin-dashboard' : (${currentNav == 'organizations'} ? 'admin-organizations' : (${currentNav == 'reports'} ? 'admin-reports' : 'admin-audit'))) : (${isClient} ? (${currentNav == 'dashboard'} ? 'client-dashboard' : 'client-reports') : 'public-report')">
 <a class="skip-link" href="#main-content">본문으로 바로가기</a>
-<aside class="demo-banner" aria-label="데모 페이지 안내"><strong>데모 페이지</strong> · 클라이언트의 서비스 이해를 돕기 위한 화면입니다.</aside>
 <header class="site-header" role="banner">
     <div class="shell header-row">
         <a class="brand" th:href="${isAdmin} ? @{/admin} : @{/client}" aria-label="임상보고서 QR 플랫폼 홈">
             <span class="brand-mark" aria-hidden="true"><iconify-icon icon="solar:document-medicine-bold-duotone"></iconify-icon></span><span>임상보고서 QR 플랫폼</span>
         </a>
-        <form class="header-search" th:if="${isAdmin or isClient}" role="search" method="get"
+        <form class="header-search" id="global-search" th:if="${isAdmin or isClient}" role="search" method="get"
               th:action="${searchAction}" th:attr="data-suggest-url=${suggestUrl}">
             <label class="sr-only" for="global-search-q">보고서 검색</label>
             <input id="global-search-q" type="search" name="q" th:value="${globalQuery}"
@@ -45,10 +46,16 @@
             <span class="account-email" th:text="${currentUserEmail}">user@example.com</span>
             <span class="badge badge-admin" th:if="${isAdmin}">관리자</span>
             <span class="badge badge-neutral" th:if="${isClient}">고객사</span>
-            <form th:action="@{/logout}" method="post"><button class="btn btn-outline" type="submit"><iconify-icon icon="solar:logout-2-linear" aria-hidden="true"></iconify-icon>로그아웃</button></form>
+            <form th:action="@{/logout}" method="post"
+                  data-confirm="로그아웃할까요?"
+                  data-confirm-text="현재 세션이 종료됩니다."
+                  data-confirm-ok="로그아웃"
+                  data-confirm-cancel="취소">
+                <button class="btn btn-outline" type="submit"><iconify-icon icon="solar:logout-2-linear" aria-hidden="true"></iconify-icon>로그아웃</button>
+            </form>
         </div>
     </div>
-    <nav class="primary-nav shell" aria-label="메인 메뉴">
+    <nav id="global-nav" class="primary-nav shell" aria-label="메인 메뉴">
         <th:block th:if="${isAdmin}">
             <a th:href="@{/admin}" th:classappend="${currentNav == 'dashboard'} ? ' is-active'"><iconify-icon icon="solar:widget-5-linear" aria-hidden="true"></iconify-icon>대시보드</a>
             <a th:href="@{/admin/organizations}" th:classappend="${currentNav == 'organizations'} ? ' is-active'"><iconify-icon icon="solar:buildings-2-linear" aria-hidden="true"></iconify-icon>고객사 관리</a>
@@ -62,13 +69,14 @@
     </nav>
 </header>
 <main id="main-content" class="shell page" role="main" tabindex="-1">
-    <div th:if="${error}" class="alert alert-danger" role="alert" aria-live="assertive" th:text="${error}">요청을 처리하지 못했습니다.</div>
+    <div th:if="${error}" class="sr-only" data-toast="error" th:text="${error}">요청을 처리하지 못했습니다.</div>
     <div th:replace="${content}"></div>
 </main>
 <footer class="site-footer" role="contentinfo"><div class="shell">© 2026 임상보고서 QR 플랫폼 · 화장품 임상시험 데이터 검증 시스템</div></footer>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        var pageKey = document.body.getAttribute('data-page-key');
+        var marked = document.querySelector('[data-tour-page]');
+        var pageKey = (marked && marked.getAttribute('data-tour-page')) || document.body.getAttribute('data-page-key');
         if (pageKey && window.QRTourGuide) {
             window.QRTourGuide.initPageTour(pageKey);
         }

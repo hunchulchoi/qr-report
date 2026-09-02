@@ -25,7 +25,12 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: traefik_default
-      traefik.http.routers.qr-report.entrypoints: web,websecure
+      traefik.http.middlewares.qr-report-https.redirectscheme.scheme: https
+      traefik.http.middlewares.qr-report-https.redirectscheme.permanent: "true"
+      traefik.http.routers.qr-report-http.entrypoints: web
+      traefik.http.routers.qr-report-http.rule: Host(`${APP_DOMAIN:?APP_DOMAIN must be set}`)
+      traefik.http.routers.qr-report-http.middlewares: qr-report-https
+      traefik.http.routers.qr-report.entrypoints: websecure
       traefik.http.routers.qr-report.rule: Host(`${APP_DOMAIN:?APP_DOMAIN must be set}`)
       traefik.http.routers.qr-report.service: qr-report
       traefik.http.routers.qr-report.tls: "true"

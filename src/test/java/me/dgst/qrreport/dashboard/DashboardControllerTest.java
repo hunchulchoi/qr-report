@@ -63,6 +63,7 @@ class DashboardControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("활성 고객사")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("활성 보고서")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("최근 QR 발급")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("감사 로그")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("<html lang=\"ko\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("<header")))

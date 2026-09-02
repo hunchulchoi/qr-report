@@ -5,9 +5,9 @@
     <title>내 보고서</title>
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
-<body><section aria-labelledby="page-title">
-<div class="page-heading"><div><h1 id="page-title">내 보고서</h1><p>발급된 임상시험 보고서를 검색하고 확인합니다.</p></div></div>
-<form class="filter-panel" aria-label="내 보고서 검색" th:action="@{/client/reports}" method="get" hx-get="/client/reports" hx-target="#report-results" hx-swap="outerHTML">
+<body><section aria-labelledby="page-title" data-tour-page="client-reports">
+<div class="page-heading" id="client-welcome-banner"><div><h1 id="page-title">내 보고서</h1><p>발급된 임상시험 보고서를 검색하고 확인합니다.</p></div></div>
+<form class="filter-panel" id="client-search-bar" aria-label="내 보고서 검색" th:action="@{/client/reports}" method="get" hx-get="/client/reports" hx-target="#report-results" hx-swap="outerHTML">
     <label>보고서 번호 <input name="reportNumber" th:value="${search.reportNumber}"></label>
     <label>제품명 <input name="productName" th:value="${search.productName}"></label>
     <label>시험명 <input name="testName" th:value="${search.testName}"></label>
@@ -15,17 +15,23 @@
     <button class="btn btn-primary" type="submit"><iconify-icon icon="solar:magnifer-linear" aria-hidden="true"></iconify-icon>검색</button>
 </form>
 
+<div id="client-reports-table">
 <table id="report-results" th:fragment="results" class="responsive-table">
     <caption class="sr-only">내 보고서 검색 결과</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">제품명</th><th scope="col">시험명</th><th scope="col">시험일</th><th scope="col">보기</th></tr></thead>
     <tbody>
     <tr th:each="report : ${reports.content}">
-        <td data-label="보고서 번호" th:text="${report.reportNumber}">R-001</td>
-        <td data-label="제품명" th:text="${report.productName}">제품</td>
-        <td data-label="시험명" th:text="${report.testName}">시험</td>
+        <td data-label="보고서 번호">
+            <span class="search-match-kinds" th:if="${!#lists.isEmpty(report.matchedKinds)}"><span class="search-match-kind" th:each="kind : ${report.matchedKinds}" th:text="${kind}">제품</span></span>
+            <span th:if="${report.reportNumberHtml != null}" th:utext="${report.reportNumberHtml}">R-001</span>
+            <span th:unless="${report.reportNumberHtml != null}" th:text="${report.reportNumber}">R-001</span>
+        </td>
+        <td data-label="제품명"><span th:if="${report.productNameHtml != null}" th:utext="${report.productNameHtml}">제품</span><span th:unless="${report.productNameHtml != null}" th:text="${report.productName}">제품</span></td>
+        <td data-label="시험명"><span th:if="${report.testNameHtml != null}" th:utext="${report.testNameHtml}">시험</span><span th:unless="${report.testNameHtml != null}" th:text="${report.testName}">시험</span></td>
         <td data-label="시험일" th:text="${report.testDate}">2026-08-28</td>
         <td data-label="보기"><a class="btn btn-outline" th:href="@{/client/reports/{id}(id=${report.id})}"><iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>보기</a></td>
     </tr>
     </tbody>
 </table>
+</div>
 </section></body>
 </html>

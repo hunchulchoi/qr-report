@@ -33,5 +33,5 @@ class SearchSuggestController {
     }
 }
 
-record SuggestionResponse(List<String> suggestions) {
+record SuggestionResponse(List<SearchSuggestion> suggestions) {
 }

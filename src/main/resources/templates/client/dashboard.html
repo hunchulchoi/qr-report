@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, '고객사 대시보드', 'dashboard')}">
 <body>
-<section aria-labelledby="page-title">
-    <div class="page-heading"><div><h1 id="page-title">대시보드</h1><p><span th:text="${organizationName ?: '고객사'}">고객사</span> 워크스페이스의 배정 보고서를 확인합니다.</p></div><a class="btn btn-primary" th:href="@{/client/reports}"><iconify-icon icon="solar:documents-linear" aria-hidden="true"></iconify-icon>내 보고서 보기</a></div>
-    <div class="metric-grid metric-grid-three" aria-label="내 보고서 지표">
+<section aria-labelledby="page-title" data-tour-page="client-dashboard">
+    <div class="page-heading" id="client-welcome-banner"><div><h1 id="page-title">대시보드</h1><p><span th:text="${organizationName ?: '고객사'}">고객사</span> 워크스페이스의 배정 보고서를 확인합니다.</p></div><a class="btn btn-primary" th:href="@{/client/reports}"><iconify-icon icon="solar:documents-linear" aria-hidden="true"></iconify-icon>내 보고서 보기</a></div>
+    <div class="metric-grid metric-grid-three" id="client-stats-grid" aria-label="내 보고서 지표">
         <article class="metric-card"><p>배정된 보고서</p><strong th:text="${assignedReportCount}">0</strong><span>건</span></article>
         <article class="metric-card"><p>QR 발급 완료</p><strong th:text="${issuedQrCount}">0</strong><span>건</span></article>
         <article class="metric-card"><p>다운로드 가능 PDF</p><strong th:text="${downloadablePdfCount}">0</strong><span>건</span></article>
     </div>
-    <section class="card" aria-labelledby="recent-reports-title"><div class="card-heading"><h2 id="recent-reports-title">최근 업데이트 보고서</h2><a th:href="@{/client/reports}">전체 보기</a></div><div class="table-scroll"><table class="responsive-table" data-grid-compact="true"><caption class="sr-only">내 최근 보고서 목록</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">제품명</th><th scope="col">시험명</th><th scope="col">다운로드</th></tr></thead><tbody>
+    <section class="card" id="client-recent-reports" aria-labelledby="recent-reports-title"><div class="card-heading"><h2 id="recent-reports-title">최근 업데이트 보고서</h2><a th:href="@{/client/reports}">전체 보기</a></div><div class="table-scroll"><table class="responsive-table" data-grid-compact="true"><caption class="sr-only">내 최근 보고서 목록</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">제품명</th><th scope="col">시험명</th><th scope="col">다운로드</th></tr></thead><tbody>
         <tr th:each="report : ${recentReports}"><td data-label="보고서 번호" class="mono" th:text="${report.reportNumber}">R-001</td><td data-label="제품명" th:text="${report.productName}">제품</td><td data-label="시험명" th:text="${report.testName}">시험</td><td data-label="다운로드" class="actions"><a class="btn btn-outline" th:href="@{/client/reports/{id}(id=${report.id})}"><iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>상세 보기</a></td></tr>
         <tr th:if="${#lists.isEmpty(recentReports)}"><td colspan="4"><div class="empty-state">배정된 보고서가 없습니다. 담당자에게 문의해 주세요.</div></td></tr>
     </tbody></table></div></section>
