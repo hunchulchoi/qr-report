@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>고객사 보고서 포털 - (주)아모레퍼시픽</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QR Code Library -->
+  <script src="js/qrcode.min.js"></script>
+  <!-- Driver.js CSS & Custom Styles -->
+  <link rel="stylesheet" href="css/driver.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans">
+
+  <!-- Client Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <a href="client-reports.html" class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white text-base">
+            Q
+          </div>
+          <div>
+            <span class="font-bold text-base tracking-tight text-slate-900">QR REPORT</span>
+            <span class="text-[10px] ml-1.5 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold uppercase border border-blue-100">Client Portal</span>
+          </div>
+        </a>
+
+        <div class="hidden sm:flex items-center gap-2 pl-4 border-l border-slate-200 text-xs text-slate-500">
+          <span class="font-semibold text-slate-800">소속: (주)아모레퍼시픽</span>
+          <span class="text-slate-300">|</span>
+          <span>사업자: 106-86-43373</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Tour Guide Help Button -->
+        <button id="guide-help-btn" class="btn-guide-pulse flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold border border-blue-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>📖 사용법 보기</span>
+        </button>
+
+        <div class="h-4 w-px bg-slate-200 mx-1"></div>
+        <span class="text-xs font-medium text-slate-600 hidden md:inline">lab@amorepacific.com</span>
+        <a href="index.html" class="text-xs text-slate-400 hover:text-red-600 transition ml-2">로그아웃</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    
+    <!-- Client Welcome Banner -->
+    <div id="client-welcome-banner" class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 text-white shadow-lg shadow-blue-500/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-semibold text-blue-200 uppercase tracking-wider">공인 임상시험 성적서 관리</span>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1">안녕하세요, (주)아모레퍼시픽 연구원님</h1>
+        <p class="text-xs sm:text-sm text-blue-100 mt-1 max-w-2xl">귀사에 배정된 피앤케이피부임상연구센타 공인 시험성적서와 제품 패키지 인쇄용 고정 QR 코드를 안전하게 관리하고 다운로드하세요.</p>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20 text-center flex-shrink-0">
+        <span class="text-[11px] text-blue-200 block">보유 시험성적서</span>
+        <span class="text-xl font-black text-white" id="client-report-count">14건</span>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div id="client-search-bar" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="w-full sm:w-96 relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" id="client-search-input" oninput="renderClientReports()" placeholder="제품명, 시험명 또는 보고서 번호 검색..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+      </div>
+
+      <div class="text-xs text-slate-400">
+        * 타사 자료는 접근이 철저히 차단되어 있습니다.
+      </div>
+    </div>
+
+    <!-- Client Reports Table -->
+    <div id="client-reports-table" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50 text-slate-400 font-semibold border-b border-slate-100 uppercase tracking-wider">
+            <tr>
+              <th class="px-5 py-3.5">보고서 번호</th>
+              <th class="px-5 py-3.5">대상 제품명</th>
+              <th class="px-5 py-3.5">임상시험명</th>
+              <th class="px-5 py-3.5">시험 기관 & 기간</th>
+              <th class="px-5 py-3.5 text-center">공인 원본 PDF</th>
+              <th class="px-5 py-3.5 text-right">패키지 QR 발급</th>
+            </tr>
+          </thead>
+          <tbody id="client-tbody" class="divide-y divide-slate-100">
+            <!-- Rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal: Client QR Download -->
+  <div id="client-qr-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 space-y-4 text-center animate-in fade-in zoom-in-95 duration-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-bold text-slate-900 text-sm">제품 인쇄용 고정 QR 코드</h3>
+        <button onclick="closeClientQrModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+
+      <div class="py-2 flex flex-col items-center justify-center">
+        <div id="client-qrcode-target" class="p-3 bg-white border border-slate-200 rounded-2xl shadow-sm inline-block"></div>
+        <p class="text-xs font-bold text-slate-800 mt-2" id="client-modal-report-no"></p>
+        <p class="text-[11px] text-slate-500" id="client-modal-product-name"></p>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <button onclick="downloadClientQr('png')" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">
+          단상자 인쇄용 PNG (1024px) 다운로드
+        </button>
+        <button onclick="downloadClientQr('svg')" class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">
+          인쇄소 납품용 벡터 SVG 다운로드
+        </button>
+        <a id="client-modal-public-link" href="public-report.html" target="_blank" class="block text-[11px] text-blue-600 hover:underline pt-1">
+          소비자 모바일 확인 페이지 열기 ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/driver.js"></script>
+  <script src="js/data-store.js"></script>
+  <script src="js/tour-guide.js"></script>
+  <script>
+    let activeClientReport = null;
+
+    function renderClientReports() {
+      const query = document.getElementById('client-search-input').value.toLowerCase();
+      // Scoped only to org-01
+      const reports = QRDataStore.getReports().filter(r => r.orgId === 'org-01');
+
+      const filtered = reports.filter(r => {
+        return r.reportNumber.toLowerCase().includes(query) || r.productName.toLowerCase().includes(query) || r.testName.toLowerCase().includes(query);
+      });
+
+      document.getElementById('client-report-count').textContent = `${reports.length}건`;
+
+      const tbody = document.getElementById('client-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">검색 조건에 맞는 시험성적서가 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-5 py-3.5 font-bold text-slate-900">${r.reportNumber}</td>
+          <td class="px-5 py-3.5 font-semibold text-slate-800">${r.productName}</td>
+          <td class="px-5 py-3.5 text-slate-600 max-w-xs truncate">${r.testName}</td>
+          <td class="px-5 py-3.5 text-[11px] text-slate-500">
+            <div>${r.institution || '피앤케이피부임상연구센타'}</div>
+            <div class="text-slate-400">${r.testPeriod || '2026.07.01 ~ 2026.07.28'}</div>
+          </td>
+          <td class="px-5 py-3.5 text-center">
+            <button onclick="downloadPdf('${r.reportNumber}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-[11px] transition">
+              <span>📄 성적서 PDF</span>
+            </button>
+          </td>
+          <td class="px-5 py-3.5 text-right">
+            <button onclick='showClientQrModal(${JSON.stringify(r)})' class="btn-client-qr-download px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-[11px] shadow-sm transition">
+              📦 QR 다운로드
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showClientQrModal(report) {
+      activeClientReport = report;
+      document.getElementById('client-modal-report-no').textContent = report.reportNumber;
+      document.getElementById('client-modal-product-name').textContent = report.productName;
+      
+      const target = document.getElementById('client-qrcode-target');
+      target.innerHTML = '';
+      
+      const publicUrl = window.location.origin + '/public-report.html?token=' + report.token;
+      
+      if (window.QRCode) {
+        new QRCode(target, {
+          text: publicUrl,
+          width: 140,
+          height: 140,
+          colorDark : "#0f172a",
+          colorLight : "#ffffff",
+          correctLevel : QRCode.CorrectLevel.M
+        });
+      }
+
+      document.getElementById('client-modal-public-link').href = 'public-report.html?token=' + report.token;
+      document.getElementById('client-qr-modal').classList.remove('hidden');
+    }
+
+    function closeClientQrModal() {
+      document.getElementById('client-qr-modal').classList.add('hidden');
+    }
+
+    function downloadClientQr(format) {
+      QRTourGuide.showToast(`${activeClientReport?.productName} QR ${format.toUpperCase()} 다운로드가 시작되었습니다.`, 'success');
+      QRDataStore.appendAuditLog({
+        actor: 'lab@amorepacific.com (고객사)',
+        action: 'QR_DOWNLOAD',
+        actionLabel: `고객사 QR 다운로드 (${format.toUpperCase()})`,
+        target: activeClientReport?.reportNumber,
+        ip: '211.233.78.90'
+      });
+    }
+
+    function downloadPdf(reportNo) {
+      QRTourGuide.showToast(`${reportNo} 공인 시험성적서 PDF 보안 링크를 발급했습니다.`, 'success');
+      QRDataStore.appendAuditLog({
+        actor: 'lab@amorepacific.com (고객사)',
+        action: 'PDF_DOWNLOAD',
+        actionLabel: '원본 성적서 PDF 다운로드',
+        target: reportNo,
+        ip: '211.233.78.90'
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderClientReports();
+    });
+
+    // Initialize Driver.js Tour for Client Reports page
+    QRTourGuide.initPageTour('client-reports', 500);
+  </script>
+</body>
+</html>

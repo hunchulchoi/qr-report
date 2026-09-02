@@ -2,10 +2,13 @@
   "name": "qr-report-browser-regressions",
   "private": true,
   "scripts": {
+    "dev": "npx serve -l 3333 .",
     "test": "bash scripts/run-e2e.sh",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:tour": "playwright test tests/tour.spec.ts --config playwright.tour.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.57.0"
+    "@playwright/test": "1.57.0",
+    "serve": "^14.2.4"
   }
 }

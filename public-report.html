@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>공인 임상시험 성적서 검증 - QR REPORT</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Driver.js CSS & Custom Styles -->
+  <link rel="stylesheet" href="css/driver.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col font-sans selection:bg-blue-600 selection:text-white">
+
+  <!-- Public Top Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-black text-white text-sm">
+          Q
+        </div>
+        <div>
+          <span class="font-bold text-sm tracking-tight text-slate-900">QR CLINICAL VERIFIED</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Tour Guide Help Button -->
+        <button id="guide-help-btn" class="btn-guide-pulse flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold border border-blue-200 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>📖 사용법 보기</span>
+        </button>
+
+        <a href="index.html" class="text-[11px] text-slate-400 hover:text-slate-600 ml-1">포털 홈</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile-First Certificate Container -->
+  <main class="flex-1 max-w-xl w-full mx-auto p-4 sm:p-6 space-y-4">
+    
+    <!-- Verified Badge & Certificate Header -->
+    <div id="public-badge-header" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm text-center relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-28 h-28 bg-emerald-50 rounded-full flex items-end justify-start p-4 text-emerald-600 opacity-60">
+        <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+      </div>
+
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">
+        <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        <span>공인 임상시험 검증 완료</span>
+      </div>
+
+      <h1 class="text-xl font-black text-slate-900 tracking-tight" id="public-view-product">타임 리스폰스 인텐시브 앰플</h1>
+      <p class="text-xs font-semibold text-slate-400 mt-1 font-mono" id="public-view-no">보고서 번호: PNK-2026-C0892</p>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-around text-[11px] text-slate-500">
+        <div>
+          <span class="block text-slate-400">발급 기관</span>
+          <strong class="text-slate-700">피앤케이피부임상센타</strong>
+        </div>
+        <div class="h-6 w-px bg-slate-200"></div>
+        <div>
+          <span class="block text-slate-400">의뢰사</span>
+          <strong class="text-slate-700">(주)아모레퍼시픽</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product & Test Info -->
+    <div id="public-product-info" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">시험 개요</h2>
+      
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between py-1 border-b border-slate-100">
+          <span class="text-slate-500">인체적용 시험명</span>
+          <span class="font-semibold text-slate-800 text-right max-w-[240px]">피부 탄력 및 안면 리프팅 개선도 인체적용시험</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-slate-100">
+          <span class="text-slate-500">시험 대상자</span>
+          <span class="font-semibold text-slate-800">만 35~59세 여성 32명</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-slate-100">
+          <span class="text-slate-500">시험 기간</span>
+          <span class="font-semibold text-slate-800">2026.07.01 ~ 2026.07.28 (4주)</span>
+        </div>
+        <div class="flex justify-between py-1">
+          <span class="text-slate-500">시험 안전성</span>
+          <span class="font-bold text-emerald-600">피부 무자극 판정 (이상반응 0건)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Card (Clinical Result Highlights) -->
+    <div id="public-summary-card" class="bg-gradient-to-br from-blue-900 to-indigo-900 text-white rounded-3xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-blue-300 uppercase tracking-wider">핵심 임상 결과 요약</span>
+        <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/30 text-blue-200 border border-blue-400/30">p < 0.05 유의성 확보</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10 text-center">
+          <span class="text-xs text-blue-200 block mb-1">안면 볼 리프팅 개선</span>
+          <strong class="text-3xl font-black text-white">+12.8%</strong>
+          <span class="text-[10px] text-emerald-400 block mt-1 font-semibold">4주 사용 후 개선</span>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10 text-center">
+          <span class="text-xs text-blue-200 block mb-1">피부 진피 치밀도</span>
+          <strong class="text-3xl font-black text-white">+24.3%</strong>
+          <span class="text-[10px] text-emerald-400 block mt-1 font-semibold">탄력 강화 입증</span>
+        </div>
+      </div>
+
+      <div class="bg-white/5 rounded-xl p-3.5 text-xs text-blue-100 leading-relaxed border border-white/10">
+        "타임 리스폰스 인텐시브 앰플 사용 4주 경과 후 피부 탄력도 및 볼 부위 처짐 각도가 통계적으로 유의미하게 개선되었으며, 시험 기간 동안 피부 이상 반응이 관찰되지 않았습니다."
+      </div>
+    </div>
+
+    <!-- Official PDF Section -->
+    <div id="public-pdf-section" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center space-y-3">
+      <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-bold text-slate-900 text-sm">공식 원본 시험성적서 열람</h3>
+        <p class="text-xs text-slate-500 mt-0.5">의뢰사 및 연구기관 승인 정식 시험 성적서 원본</p>
+      </div>
+
+      <button onclick="downloadPublicPdf()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition flex items-center justify-center gap-2">
+        <span>📄 공인 성적서 원본 열람 (PDF)</span>
+      </button>
+    </div>
+
+    <!-- Security & Authenticity Footer -->
+    <div class="text-center text-[11px] text-slate-400 pt-2 pb-6 space-y-1">
+      <p>본 페이지는 제품 패키지의 정품 고정 QR 코드를 통해 생성된 공인 페이지입니다.</p>
+      <p>© 2026 QR Clinical Verification Service. All rights reserved.</p>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/driver.js"></script>
+  <script src="js/data-store.js"></script>
+  <script src="js/tour-guide.js"></script>
+  <script>
+    function downloadPublicPdf() {
+      QRTourGuide.showToast('공식 원본 시험성적서(PDF) 보안 열람을 진행합니다.', 'success');
+    }
+
+    // Initialize Driver.js Tour for Public Report page
+    QRTourGuide.initPageTour('public-report', 500);
+  </script>
+</body>
+</html>

@@ -6,13 +6,16 @@
     <meta name="robots" content="noindex,nofollow">
     <title th:text="${pageTitle} + ' | 임상보고서 QR 플랫폼'">임상보고서 QR 플랫폼</title>
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/driver.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
     <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+    <script th:src="@{/js/driver.js}" defer></script>
     <script th:src="@{/js/data-grid.js}" defer></script>
+    <script th:src="@{/js/tour-guide.js}" defer></script>
 </head>
-<body>
+<body th:data-page-key="${isAdmin} ? (${currentNav == 'dashboard'} ? 'admin-dashboard' : (${currentNav == 'organizations'} ? 'admin-organizations' : (${currentNav == 'reports'} ? 'admin-reports' : 'admin-audit'))) : (${isClient} ? 'client-reports' : 'public-report')">
 <a class="skip-link" href="#main-content">본문으로 바로가기</a>
 <aside class="demo-banner" aria-label="데모 페이지 안내"><strong>데모 페이지</strong> · 클라이언트의 서비스 이해를 돕기 위한 화면입니다.</aside>
 <header class="site-header" role="banner">
@@ -21,6 +24,11 @@
             <span class="brand-mark" aria-hidden="true"><iconify-icon icon="solar:document-medicine-bold-duotone"></iconify-icon></span><span>임상보고서 QR 플랫폼</span>
         </a>
         <div class="account" th:if="${isAdmin or isClient}">
+            <!-- Tour Guide Help Button -->
+            <button id="guide-help-btn" class="btn btn-outline btn-guide-pulse" type="button" aria-label="화면 사용법 보기">
+                <iconify-icon icon="solar:book-bookmark-minimalistic-linear" aria-hidden="true"></iconify-icon>
+                <span>사용법 보기</span>
+            </button>
             <span class="tenant-badge tenant-identity" th:if="${isClient and organizationName != null}">
                 <img class="tenant-logo" th:if="${organizationLogoUrl != null}" th:src="${organizationLogoUrl}" alt="">
                 <span th:text="${organizationName}">고객사</span>
@@ -49,5 +57,13 @@
     <div th:replace="${content}"></div>
 </main>
 <footer class="site-footer" role="contentinfo"><div class="shell">© 2026 임상보고서 QR 플랫폼 · 화장품 임상시험 데이터 검증 시스템</div></footer>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var pageKey = document.body.getAttribute('data-page-key');
+        if (pageKey && window.QRTourGuide) {
+            window.QRTourGuide.initPageTour(pageKey);
+        }
+    });
+</script>
 </body>
 </html>
