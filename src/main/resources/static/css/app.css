@@ -16,6 +16,8 @@ a:hover { color:var(--primary-dark); }
 .shell { width:min(1180px,100%); margin-inline:auto; padding-inline:clamp(18px,3vw,32px); }
 .skip-link { position:fixed; top:8px; left:8px; z-index:20; transform:translateY(-180%); padding:10px 14px; background:var(--ink); color:#fff; border-radius:7px; }
 .skip-link:focus { transform:translateY(0); }
+.demo-banner { padding:7px 16px; border-bottom:1px solid #d9e1e7; background:#eef3f6; color:#4c5f6f; text-align:center; font-size:12px; font-weight:600; letter-spacing:.005em; }
+.demo-banner strong { color:var(--primary); }
 
 .site-header { position:sticky; top:0; z-index:5; background:rgb(255 255 255/.96); border-bottom:1px solid var(--line); }
 .header-row { min-height:68px; display:flex; gap:20px; align-items:center; justify-content:space-between; }
