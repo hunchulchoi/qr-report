@@ -87,8 +87,10 @@ h2 { font-size:17px; font-weight:700; letter-spacing:-.018em; line-height:1.45; 
 .data-grid-empty td { padding:32px 16px!important; color:var(--muted); text-align:center; }
 .responsive-table { width:100%; border-collapse:collapse; text-align:left; }
 .responsive-table caption { padding:12px 20px; text-align:left; color:var(--muted); font-size:13px; }
-.responsive-table th { padding:11px 16px; background:#f7f8f9; border-bottom:1px solid var(--line); color:#4d5964; font-size:12px; font-weight:680; letter-spacing:.01em; }
-.responsive-table td { padding:13px 16px; border-bottom:1px solid #e8ecef; vertical-align:top; overflow-wrap:anywhere; }
+.responsive-table th { padding:8px 12px; background:#f7f8f9; border-bottom:1px solid var(--line); color:#4d5964; font-size:12px; font-weight:680; letter-spacing:.01em; }
+.responsive-table td { padding:7px 12px; border-bottom:1px solid #e8ecef; vertical-align:middle; overflow-wrap:anywhere; font-size:13.5px; line-height:1.45; }
+.data-grid .responsive-table .btn { min-height:34px; padding:5px 9px; border-radius:7px; font-size:12.5px; }
+.data-grid .responsive-table .badge { min-height:22px; padding-block:2px; }
 .data-grid .responsive-table tbody tr.is-striped { background:#f6f9ff; }
 .data-grid .responsive-table tbody tr.is-striped:hover { background:#eef5ff; }
 .responsive-table tbody tr:hover { background:#fafbfb; }
@@ -154,6 +156,7 @@ h2 { font-size:17px; font-weight:700; letter-spacing:-.018em; line-height:1.45; 
   .responsive-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
   .responsive-table tr { margin:10px; width:calc(100% - 20px); border:1px solid var(--line); border-radius:8px; }
   .responsive-table td { display:flex; gap:16px; justify-content:space-between; align-items:flex-start; border-bottom:1px dashed var(--line-strong); }
+  .data-grid .responsive-table .btn { min-height:42px; }
   .responsive-table td::before { content:attr(data-label); flex:0 0 38%; color:var(--muted); font-size:13px; font-weight:650; }
   .responsive-table td:last-child { border-bottom:0; } .responsive-table td[colspan] { display:block; } .responsive-table td[colspan]::before { content:none; }
   .activity-list li { grid-template-columns:1fr; gap:5px; }
