@@ -337,8 +337,8 @@
                     <thead><tr><th scope="col">일시</th><th scope="col">고객사</th><th scope="col">사용자</th><th scope="col">IP 주소</th></tr></thead>
                     <tbody><tr th:each="view : ${viewHistory}">
                         <td data-label="일시" class="mono" th:text="${#temporals.format(view.viewedAt, 'yyyy-MM-dd HH:mm:ss')}">2026-09-03 14:10:00</td>
-                        <td data-label="고객사" th:text="${view.organizationName ?: '-'}">고객사</td>
-                        <td data-label="사용자"><span th:text="${view.viewerDisplayName ?: '삭제된 사용자'}">사용자</span><br><span class="mono" th:text="${view.viewerEmail ?: '-'}">user@example.com</span></td>
+                        <td data-label="고객사" th:text="${view.organizationName ?: '외부 공개 열람'}">고객사</td>
+                        <td data-label="사용자"><span th:text="${view.viewerDisplayName ?: '비로그인 사용자'}">사용자</span><br><span class="mono" th:text="${view.viewerEmail ?: '-'}">user@example.com</span></td>
                         <td data-label="IP 주소" class="mono" th:text="${view.ipAddress ?: '-'}">203.0.113.1</td>
                     </tr></tbody>
                 </table>

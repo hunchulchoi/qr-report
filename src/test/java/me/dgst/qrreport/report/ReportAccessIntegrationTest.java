@@ -230,6 +230,6 @@ class ReportAccessIntegrationTest {
         jdbcTemplate.update("""
                 INSERT INTO qr_codes (id, report_id, public_token, status, issued_by)
                 VALUES (?, ?, ?, 'ACTIVE', ?)
-                """, UUID.randomUUID(), reportId, "token-" + UUID.randomUUID(), issuerId);
+                """, UUID.randomUUID(), reportId, UUID.randomUUID().toString().replace("-", "").substring(0, 10), issuerId);
     }
 }

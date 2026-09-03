@@ -1,6 +1,5 @@
 package me.dgst.qrreport.qr;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -29,7 +28,6 @@ import org.springframework.stereotype.Component;
 public class QrImageRenderer {
 
     private static final Color BRAND = new Color(0x2563EB);
-    private static final Color BRAND_DARK = new Color(0x1D4ED8);
     private static final Color INK = new Color(0x172033);
     private static final Color MUTED = new Color(0x64748B);
     private static final Color SURFACE = new Color(0xF5F7FB);
@@ -86,8 +84,6 @@ public class QrImageRenderer {
         }
 
         drawQr(g, matrix, layout.qrX, layout.qrY, layout.qrSize);
-        drawCenterBadge(g, layout.qrX, layout.qrY, layout.qrSize);
-
         g.setColor(INK);
         g.setFont(bodyFont.deriveFont(Math.max(11f, pixels / 36f)));
         int urlY = layout.qrY + layout.qrSize + Math.max(28, pixels / 18);
@@ -118,15 +114,12 @@ public class QrImageRenderer {
         StringBuilder modulesPath = new StringBuilder();
         for (int y = 0; y < modules; y++) {
             for (int x = 0; x < modules; x++) {
-                if (matrix.get(x, y) && !isFinder(x, y, modules)) {
+                if (matrix.get(x, y)) {
                     modulesPath.append("M").append(ox + x * cell).append(' ').append(oy + y * cell)
                             .append("h").append(cell).append("v").append(cell).append("h-").append(cell).append("z");
                 }
             }
         }
-        int badge = Math.max(cell * 5, layout.qrSize / 7);
-        int bx = layout.qrX + (layout.qrSize - badge) / 2;
-        int by = layout.qrY + (layout.qrSize - badge) / 2;
         String safeTitle = escape(firstNonBlank(title, "임상시험 보고서"));
         String safeSubtitle = subtitle == null ? "" : escape(subtitle);
         String safeUrl = escape(url);
@@ -155,15 +148,7 @@ public class QrImageRenderer {
                 + (safeSubtitle.isEmpty() ? "" : "<text x=\"" + (layout.width / 2) + "\" y=\"" + content.subtitleBaseline
                 + "\" text-anchor=\"middle\" font-size=\"" + content.subtitleFontSize
                 + "\" font-family=\"Pretendard, sans-serif\" fill=\"#64748b\">" + safeSubtitle + "</text>")
-                + finderSvg(matrix, ox, oy, cell, modules)
-                + "<path fill=\"#1d4ed8\" d=\"" + modulesPath + "\"/>"
-                + "<rect x=\"" + bx + "\" y=\"" + by + "\" width=\"" + badge + "\" height=\"" + badge
-                + "\" rx=\"" + (badge / 4) + "\" fill=\"#ffffff\"/>"
-                + "<rect x=\"" + (bx + 4) + "\" y=\"" + (by + 4) + "\" width=\"" + (badge - 8) + "\" height=\"" + (badge - 8)
-                + "\" rx=\"" + (badge / 5) + "\" fill=\"#2563eb\"/>"
-                + "<text x=\"" + (bx + badge / 2d) + "\" y=\"" + (by + badge * 0.68)
-                + "\" text-anchor=\"middle\" font-size=\"" + (badge * 0.48)
-                + "\" font-family=\"Pretendard, sans-serif\" font-weight=\"700\" fill=\"#ffffff\">Q</text>"
+                + "<path fill=\"#000000\" d=\"" + modulesPath + "\"/>"
                 + "<text x=\"" + (layout.width / 2) + "\" y=\"" + (layout.qrY + layout.qrSize + Math.max(32, pixels / 16))
                 + "\" text-anchor=\"middle\" font-size=\"" + Math.max(11, pixels / 36)
                 + "\" font-family=\"Pretendard, sans-serif\" fill=\"#172033\">" + safeUrl + "</text>"
@@ -180,10 +165,8 @@ public class QrImageRenderer {
         int ox = qrX + (qrSize - drawn) / 2;
         int oy = qrY + (qrSize - drawn) / 2;
         g.setColor(Color.WHITE);
-        g.fillRoundRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16, 24, 24);
-        g.setColor(new Color(0xDBEAFE));
-        g.setStroke(new BasicStroke(2f));
-        g.drawRoundRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16, 24, 24);
+        g.fillRect(qrX, qrY, qrSize, qrSize);
+        g.setColor(Color.BLACK);
         for (int y = 0; y < modules; y++) {
             for (int x = 0; x < modules; x++) {
                 if (!matrix.get(x, y)) {
@@ -191,30 +174,9 @@ public class QrImageRenderer {
                 }
                 int px = ox + x * cell;
                 int py = oy + y * cell;
-                if (isFinder(x, y, modules)) {
-                    g.setColor(BRAND_DARK);
-                    g.fillRect(px, py, cell, cell);
-                } else {
-                    g.setColor(BRAND_DARK);
-                    int arc = Math.max(2, cell / 2);
-                    g.fillRoundRect(px, py, cell, cell, arc, arc);
-                }
+                g.fillRect(px, py, cell, cell);
             }
         }
-    }
-
-    private void drawCenterBadge(Graphics2D g, int qrX, int qrY, int qrSize) {
-        int badge = Math.max(28, qrSize / 7);
-        int bx = qrX + (qrSize - badge) / 2;
-        int by = qrY + (qrSize - badge) / 2;
-        g.setColor(Color.WHITE);
-        g.fillRoundRect(bx, by, badge, badge, badge / 3, badge / 3);
-        g.setColor(BRAND);
-        g.fillRoundRect(bx + 4, by + 4, badge - 8, badge - 8, badge / 4, badge / 4);
-        g.setColor(Color.WHITE);
-        g.setFont(titleFont.deriveFont((float) (badge * 0.48)));
-        FontMetrics metrics = g.getFontMetrics();
-        g.drawString("Q", bx + (badge - metrics.charWidth('Q')) / 2, by + (badge + metrics.getAscent() - metrics.getDescent()) / 2 - 1);
     }
 
     private void drawBrandMark(Graphics2D g, int x, int y, int size) {
@@ -293,11 +255,11 @@ public class QrImageRenderer {
             throw new IllegalArgumentException("QR URL and pixel size are required");
         }
         int width = Math.max(pixels, 320);
-        int pad = Math.max(width / 14, 28);
-        int headerH = Math.max(width / 6, 88);
-        int titleBlock = Math.max(width / 5, 100);
+        int pad = Math.max(width / 12, 24);
+        int headerH = Math.max(width / 8, 64);
+        int titleBlock = Math.max(width / 8, 100);
         int qrSize = width - pad * 2;
-        int footerH = Math.max(width / 5, 108);
+        int footerH = Math.max(width / 8, 72);
         int qrY = headerH + titleBlock;
         int height = qrY + qrSize + footerH;
         return new Layout(width, height, pad, headerH, pad, qrY, qrSize, footerH);
@@ -342,8 +304,8 @@ public class QrImageRenderer {
         }
         try {
             return new QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, 0, 0, Map.of(
-                    EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.H,
-                    EncodeHintType.MARGIN, 2,
+                    EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M,
+                    EncodeHintType.MARGIN, 4,
                     EncodeHintType.CHARACTER_SET, "UTF-8"));
         } catch (WriterException exception) {
             throw new IllegalArgumentException("Could not encode QR URL", exception);

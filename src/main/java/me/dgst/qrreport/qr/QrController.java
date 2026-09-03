@@ -19,7 +19,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class QrController {
 
-    private static final int DEFAULT_PIXELS = 1024;
+    private static final int DEFAULT_PIXELS = 640;
     private final QrService qrService;
     private final QrImageRenderer qrImageRenderer;
 

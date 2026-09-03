@@ -62,10 +62,9 @@ class SecurityIntegrationTest {
     }
 
     @Test
-    void qrRouteRequiresAuthenticationBeforeCheckingTheToken() throws Exception {
+    void qrRouteIsPublicAndChecksTheTokenWithoutAuthentication() throws Exception {
         mockMvc.perform(get("/q/sample"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(status().isNotFound());
     }
 
     @Test

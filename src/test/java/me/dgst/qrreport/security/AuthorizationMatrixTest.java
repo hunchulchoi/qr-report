@@ -92,9 +92,9 @@ class AuthorizationMatrixTest {
         clientB = insertUser(organizationB, "client-b@example.com", "CLIENT", "ACTIVE", "correct-password");
         insertActivePdf(reportA, "reports/a.pdf");
         insertActivePdf(reportB, "reports/b.pdf");
-        insertQr(reportA, "active-token-a", "ACTIVE", admin.userId());
-        insertQr(reportB, "active-token-b", "ACTIVE", admin.userId());
-        insertQr(reportWithoutQr, "inactive-token", "INACTIVE", admin.userId());
+        insertQr(reportA, "ActvTokA01", "ACTIVE", admin.userId());
+        insertQr(reportB, "ActvTokB02", "ACTIVE", admin.userId());
+        insertQr(reportWithoutQr, "InactTok03", "INACTIVE", admin.userId());
     }
 
     @Test
@@ -108,14 +108,14 @@ class AuthorizationMatrixTest {
                 .andExpect(status().is3xxRedirection());
         mockMvc.perform(get("/reports/{reportId}/qr.png", reportA))
                 .andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/q/active-token-a"))
-                .andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/q/active-token-a/file"))
-                .andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/q/inactive-token"))
-                .andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/q/inactive-token/file"))
-                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/q/ActvTokA01"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/q/ActvTokA01/file"))
+                .andExpect(status().isFound());
+        mockMvc.perform(get("/q/InactTok03"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/q/InactTok03/file"))
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(get("/admin/reports").with(user(admin)))
                 .andExpect(status().isOk());
@@ -129,8 +129,8 @@ class AuthorizationMatrixTest {
                 .andExpect(status().isFound());
         mockMvc.perform(get("/reports/{reportId}/qr.svg", reportB).with(user(admin)))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/q/active-token-a").with(user(admin)))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/q/ActvTokA01").with(user(admin)))
+                .andExpect(status().isOk());
 
         mockMvc.perform(get("/admin/reports").with(user(clientA)))
                 .andExpect(status().isForbidden());
@@ -150,13 +150,13 @@ class AuthorizationMatrixTest {
                 .andExpect(status().isOk());
         mockMvc.perform(get("/reports/{reportId}/qr.svg", reportB).with(user(clientA)))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/q/active-token-a").with(user(clientA)))
+        mockMvc.perform(get("/q/ActvTokA01").with(user(clientA)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("A-100")));
-        mockMvc.perform(get("/q/active-token-a/file").with(user(clientA)))
+        mockMvc.perform(get("/q/ActvTokA01/file").with(user(clientA)))
                 .andExpect(status().isFound());
-        mockMvc.perform(get("/q/active-token-b").with(user(clientA)))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/q/ActvTokB02").with(user(clientA)))
+                .andExpect(status().isOk());
         mockMvc.perform(get("/admin/reports").with(user(clientB)))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/client/reports").with(user(clientB)))
@@ -216,25 +216,19 @@ class AuthorizationMatrixTest {
 
         mockMvc.perform(get("/client/reports").session(clientSession))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/q/active-token-a").session(clientSession))
-                .andExpect(status().isForbidden());
-        mockMvc.perform(get("/q/active-token-a/file").session(clientSession))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/q/ActvTokA01").session(clientSession))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/q/ActvTokA01/file").session(clientSession))
+                .andExpect(status().isFound());
     }
 
     @Test
-    void clientLoginAfterScanningQrReturnsToTheScannedReport() throws Exception {
-        MvcResult scan = mockMvc.perform(get("/q/active-token-a"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login"))
+    void scanningQrDoesNotCreateALoginSession() throws Exception {
+        MvcResult scan = mockMvc.perform(get("/q/ActvTokA01"))
+                .andExpect(status().isOk())
                 .andReturn();
-        MockHttpSession session = (MockHttpSession) scan.getRequest().getSession(false);
 
-        mockMvc.perform(post("/login").with(csrf()).session(session)
-                        .param("email", clientA.email())
-                        .param("password", "correct-password"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("http://localhost/q/active-token-a"));
+        assertThat(scan.getRequest().getSession(false)).isNull();
     }
 
     @Test

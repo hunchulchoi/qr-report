@@ -139,16 +139,33 @@ class QrFlowIntegrationTest {
     }
 
     @Test
-    void qrReportRequiresLoginAndOnlyAllowsAClientFromTheReportsOrganization() throws Exception {
+    void qrReportIsPublicWithoutLogin() throws Exception {
         var qr = qrService.issue(reportA, admin);
 
         mockMvc.perform(get("/q/{token}", qr.publicToken()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("REPORT-100")));
         mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(admin)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
         mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(clientFor(organizationB))))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void anonymousQrViewIsLoggedWithIpAndWithoutAUser() throws Exception {
+        var qr = qrService.issue(reportA, admin);
+
+        mockMvc.perform(get("/q/{token}", qr.publicToken())
+                        .header("X-Forwarded-For", "198.51.100.25"))
+                .andExpect(status().isOk());
+
+        var audit = jdbcTemplate.queryForMap("""
+                SELECT actor_id, target_id, ip_address
+                FROM audit_logs WHERE action = 'REPORT_VIEWED'
+                """);
+        assertThat(audit.get("actor_id")).isNull();
+        assertThat(audit.get("target_id")).isEqualTo(reportA);
+        assertThat(audit.get("ip_address")).isEqualTo("198.51.100.25");
     }
 
     @Test
@@ -204,11 +221,11 @@ class QrFlowIntegrationTest {
         var qr = qrService.issue(publicReport, admin);
 
         AppUserPrincipal viewer = clientFor(organizationA);
-        mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(viewer)))
+        mockMvc.perform(get("/q/{token}", qr.publicToken()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/q/" + qr.publicToken() + "/file")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("private-object.pdf"))));
-        mockMvc.perform(get("/q/{token}/file", qr.publicToken()).with(user(viewer)))
+        mockMvc.perform(get("/q/{token}/file", qr.publicToken()))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location", "https://storage.example.test/signed-pdf"));
     }

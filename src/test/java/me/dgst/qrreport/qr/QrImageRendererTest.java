@@ -51,6 +51,16 @@ class QrImageRendererTest {
     }
 
     @Test
+    void shortPublicUrlRendersAsACompactHighContrastQrCard() throws Exception {
+        String shortUrl = "https://qr-report.devfor.link/q/Ab3dE6gH9k";
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(renderer.png(shortUrl, 512, TITLE, SUBTITLE)));
+
+        assertThat(image.getHeight()).isLessThanOrEqualTo(700);
+        assertThat(qrUsesOnlyBlackAndWhite(image)).isTrue();
+        assertThat(decode(image)).isEqualTo(shortUrl);
+    }
+
+    @Test
     void largePngKeepsHeaderTitleAndSubtitleInSeparateTextBands() throws Exception {
         BufferedImage image = ImageIO.read(new ByteArrayInputStream(renderer.png(URL, 1024, TITLE, SUBTITLE)));
 
@@ -76,7 +86,7 @@ class QrImageRendererTest {
         int bands = 0;
         boolean insideBand = false;
         int blankRows = 3;
-        for (int y = 16; y < image.getWidth() / 6; y++) {
+        for (int y = 16; y < Math.max(image.getWidth() / 8, 64) + 20; y++) {
             int textPixels = 0;
             for (int x = 76; x < image.getWidth() - 24; x++) {
                 if ((image.getRGB(x, y) & 0x00FFFFFF) != brand) {
@@ -101,7 +111,7 @@ class QrImageRendererTest {
 
     private static boolean headerContainsReportTitleInk(BufferedImage image) {
         int ink = 0x172033;
-        int headerBottom = Math.max(image.getWidth() / 6, 88) + 20;
+        int headerBottom = Math.max(image.getWidth() / 8, 64) + 20;
         for (int y = 12; y < headerBottom; y++) {
             for (int x = 76; x < image.getWidth() - 24; x++) {
                 if ((image.getRGB(x, y) & 0x00FFFFFF) == ink) {
@@ -110,6 +120,21 @@ class QrImageRendererTest {
             }
         }
         return false;
+    }
+
+    private static boolean qrUsesOnlyBlackAndWhite(BufferedImage image) {
+        int startY = Math.max(image.getWidth() / 8, 64) + Math.max(image.getWidth() / 8, 100);
+        int pad = Math.max(image.getWidth() / 12, 24);
+        int qrSize = image.getWidth() - pad * 2;
+        for (int y = startY; y < startY + qrSize; y++) {
+            for (int x = pad; x < image.getWidth() - pad; x++) {
+                int rgb = image.getRGB(x, y) & 0x00FFFFFF;
+                if (rgb != 0x000000 && rgb != 0xFFFFFF) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static String decode(BufferedImage image) throws Exception {

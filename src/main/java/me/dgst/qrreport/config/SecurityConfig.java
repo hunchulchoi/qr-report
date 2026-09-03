@@ -62,8 +62,7 @@ public class SecurityConfig {
                 .addFilterAfter(clientOrganizationActiveFilter, SecurityContextHolderFilter.class)
                 .requestCache(cache -> cache.requestCache(requestCache))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/login", "/logout", "/organization-logos/**", "/css/**", "/js/**", "/favicon.svg", "/favicon.ico", "/actuator/health").permitAll()
-                        .requestMatchers("/q/**").hasRole("CLIENT")
+                        .requestMatchers("/", "/login", "/logout", "/q/**", "/organization-logos/**", "/css/**", "/js/**", "/favicon.svg", "/favicon.ico", "/actuator/health").permitAll()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/client", "/client/**").hasRole("CLIENT")
                         .anyRequest().authenticated())
@@ -87,10 +86,12 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                         .sessionFixation(sessionFixation -> sessionFixation.changeSessionId()))
-                .headers(headers -> headers.httpStrictTransportSecurity(hsts -> hsts
-                        .includeSubDomains(true)
-                        .maxAgeInSeconds(31536000)
-                        .requestMatcher(AnyRequestMatcher.INSTANCE)))
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.sameOrigin())
+                        .httpStrictTransportSecurity(hsts -> hsts
+                                .includeSubDomains(true)
+                                .maxAgeInSeconds(31536000)
+                                .requestMatcher(AnyRequestMatcher.INSTANCE)))
                 .httpBasic(AbstractHttpConfigurer::disable);
         return http.build();
     }
