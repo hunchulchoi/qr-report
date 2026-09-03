@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.InputStream;
@@ -138,10 +139,52 @@ class QrFlowIntegrationTest {
     }
 
     @Test
-    void publicPageShowsOnlyApprovedFieldsAndHidesThePdfWhenDisabled() throws Exception {
+    void qrReportRequiresLoginAndOnlyAllowsAClientFromTheReportsOrganization() throws Exception {
         var qr = qrService.issue(reportA, admin);
 
         mockMvc.perform(get("/q/{token}", qr.publicToken()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login"));
+        mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(admin)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(clientFor(organizationB))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void successfulQrReportViewRecordsTheClientAndAppearsInAdminManagement() throws Exception {
+        var qr = qrService.issue(reportA, admin);
+        AppUserPrincipal viewer = clientFor(organizationA);
+
+        mockMvc.perform(get("/q/{token}", qr.publicToken())
+                        .with(user(viewer))
+                        .header("X-Forwarded-For", "198.51.100.24"))
+                .andExpect(status().isOk());
+
+        var audit = jdbcTemplate.queryForMap("""
+                SELECT action, actor_id, target_id, ip_address
+                FROM audit_logs WHERE action = 'REPORT_VIEWED'
+                """);
+        assertThat(audit.get("actor_id")).isEqualTo(viewer.userId());
+        assertThat(audit.get("target_id")).isEqualTo(reportA);
+        assertThat(audit.get("ip_address")).isEqualTo("198.51.100.24");
+
+        mockMvc.perform(get("/admin/reports").with(user(admin)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("열람 횟수")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("data-label=\"열람 횟수\">1")));
+        mockMvc.perform(get("/admin/reports/{reportId}", reportA).with(user(admin)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("열람 이력")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(viewer.email())))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("198.51.100.24")));
+    }
+
+    @Test
+    void publicPageShowsOnlyApprovedFieldsAndHidesThePdfWhenDisabled() throws Exception {
+        var qr = qrService.issue(reportA, admin);
+
+        mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(clientFor(organizationA))))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Safety test")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("REPORT-100")))
@@ -160,11 +203,12 @@ class QrFlowIntegrationTest {
         insertActivePdf(publicReport, "reports/private-object.pdf");
         var qr = qrService.issue(publicReport, admin);
 
-        mockMvc.perform(get("/q/{token}", qr.publicToken()))
+        AppUserPrincipal viewer = clientFor(organizationA);
+        mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(viewer)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/q/" + qr.publicToken() + "/file")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("private-object.pdf"))));
-        mockMvc.perform(get("/q/{token}/file", qr.publicToken()))
+        mockMvc.perform(get("/q/{token}/file", qr.publicToken()).with(user(viewer)))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location", "https://storage.example.test/signed-pdf"));
     }
@@ -173,7 +217,7 @@ class QrFlowIntegrationTest {
     void publicPdfRouteIsUnavailableWhenTheReportDoesNotEnablePublicPdf() throws Exception {
         var qr = qrService.issue(reportA, admin);
 
-        mockMvc.perform(get("/q/{token}/file", qr.publicToken()))
+        mockMvc.perform(get("/q/{token}/file", qr.publicToken()).with(user(clientFor(organizationA))))
                 .andExpect(status().isNotFound());
     }
 
@@ -183,7 +227,7 @@ class QrFlowIntegrationTest {
         insertActivePdf(publicReport, "reports/public-object.pdf");
         var qr = qrService.issue(publicReport, admin);
 
-        mockMvc.perform(get("/q/{token}/file", qr.publicToken()))
+        mockMvc.perform(get("/q/{token}/file", qr.publicToken()).with(user(clientFor(organizationA))))
                 .andExpect(status().isFound());
 
         assertThat(objectStorage.presignRequests).containsExactly(
@@ -195,7 +239,7 @@ class QrFlowIntegrationTest {
         var qr = qrService.issue(reportA, admin);
         jdbcTemplate.update("UPDATE qr_codes SET status = 'INACTIVE' WHERE public_token = ?", qr.publicToken());
 
-        mockMvc.perform(get("/q/{token}", qr.publicToken()))
+        mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(clientFor(organizationA))))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("이 QR 코드는 현재 확인할 수 없습니다")));
     }
@@ -226,12 +270,13 @@ class QrFlowIntegrationTest {
 
     private AppUserPrincipal insertUser(UUID organizationId, String role) {
         UUID id = UUID.randomUUID();
+        String email = role.toLowerCase() + id + "@example.com";
         jdbcTemplate.update("""
                         INSERT INTO users (id, organization_id, email, password_hash, display_name, role, status)
                         VALUES (?, ?, ?, 'hash', 'Test user', ?, 'ACTIVE')
                         """,
-                id, organizationId, role.toLowerCase() + id + "@example.com", role);
-        return new AppUserPrincipal(id, organizationId, role.toLowerCase() + "@example.com", UserRole.valueOf(role));
+                id, organizationId, email, role);
+        return new AppUserPrincipal(id, organizationId, email, UserRole.valueOf(role));
     }
 
     private AppUserPrincipal clientFor(UUID organizationId) {

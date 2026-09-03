@@ -30,18 +30,21 @@ public class AdminReportController {
     private final OrganizationService organizationService;
     private final QrService qrService;
     private final JdbcTemplate jdbcTemplate;
+    private final ReportViewLogService reportViewLogService;
 
     public AdminReportController(
             ReportService reportService,
             ReportQueryService reportQueryService,
             OrganizationService organizationService,
             QrService qrService,
-            JdbcTemplate jdbcTemplate) {
+            JdbcTemplate jdbcTemplate,
+            ReportViewLogService reportViewLogService) {
         this.reportService = reportService;
         this.reportQueryService = reportQueryService;
         this.organizationService = organizationService;
         this.qrService = qrService;
         this.jdbcTemplate = jdbcTemplate;
+        this.reportViewLogService = reportViewLogService;
     }
 
     @GetMapping
@@ -109,6 +112,7 @@ public class AdminReportController {
         model.addAttribute("hasActiveFile", hasActiveFile(reportId));
         model.addAttribute("publicQrUrl", qrService.findActivePublicUrl(reportId, principal).orElse(null));
         model.addAttribute("qrHistory", qrService.history(reportId, principal).orElse(null));
+        addViewLogModel(reportId, model);
         return "admin/reports/form";
     }
 
@@ -138,6 +142,7 @@ public class AdminReportController {
             model.addAttribute("hasActiveFile", hasActiveFile(reportId));
             model.addAttribute("publicQrUrl", qrService.findActivePublicUrl(reportId, principal).orElse(null));
             model.addAttribute("qrHistory", qrService.history(reportId, principal).orElse(null));
+            addViewLogModel(reportId, model);
             return "admin/reports/form";
         } catch (ReportValidationException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -147,6 +152,7 @@ public class AdminReportController {
             model.addAttribute("hasActiveFile", hasActiveFile(reportId));
             model.addAttribute("publicQrUrl", qrService.findActivePublicUrl(reportId, principal).orElse(null));
             model.addAttribute("qrHistory", qrService.history(reportId, principal).orElse(null));
+            addViewLogModel(reportId, model);
             return "admin/reports/form";
         }
     }
@@ -165,7 +171,10 @@ public class AdminReportController {
             Integer size,
             Model model) {
         ReportSearch search = new ReportSearch(q, reportNumber, productName, testName, page, size);
-        model.addAttribute("reports", reportQueryService.searchForAdmin(search));
+        var reports = reportQueryService.searchForAdmin(search);
+        model.addAttribute("reports", reports);
+        model.addAttribute("viewCounts", reportViewLogService.countsFor(
+                reports.getContent().stream().map(ReportView::id).toList()));
         model.addAttribute("search", search);
     }
 
@@ -200,5 +209,11 @@ public class AdminReportController {
                 "SELECT exists (SELECT 1 FROM report_files WHERE report_id = ? AND status = 'ACTIVE')",
                 Boolean.class,
                 reportId));
+    }
+
+    private void addViewLogModel(UUID reportId, Model model) {
+        var history = reportViewLogService.history(reportId);
+        model.addAttribute("viewHistory", history);
+        model.addAttribute("viewCount", reportViewLogService.count(reportId));
     }
 }

@@ -18,6 +18,7 @@ import me.dgst.qrreport.storage.ObjectStorage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
@@ -120,30 +121,33 @@ public class QrService {
                 .map(QrView::publicUrl);
     }
 
-    @Transactional(readOnly = true)
-    public PublicReportView findPublic(String publicToken) {
+    public PublicReportView findForClient(String publicToken, AppUserPrincipal actor) {
         QrCode qrCode = qrCodeRepository.findByPublicTokenAndStatus(publicToken, QrCode.Status.ACTIVE)
                 .orElseThrow(() -> new PublicQrUnavailableException(publicToken));
         Report report = qrCode.getReport();
         if (report.getStatus() != Report.Status.ACTIVE || report.getDeletedAt() != null) {
             throw new PublicQrUnavailableException(publicToken);
         }
+        requireReportClient(report, actor);
         boolean hasPublicPdf = report.isPublicPdfEnabled() && activeObjectKey(report.getId()).isPresent();
-        return new PublicReportView(
+        PublicReportView view = new PublicReportView(
                 report.getTestName(), report.getReportNumber(), report.getProductName(), report.getTestDate(), report.getResultSummary(),
                 report.getOrganization().getName(),
                 report.getOrganization().hasLogo() ? "/organization-logos/" + report.getOrganization().getId() : null,
                 hasPublicPdf ? publicPdfPath(qrCode.getPublicToken()) : null);
+        auditService.recordAs(actor.userId(), AuditAction.REPORT_VIEWED, "REPORT", report.getId(), Map.of("source", "QR"));
+        return view;
     }
 
     @Transactional(readOnly = true)
-    public URI publicPdf(String publicToken) {
+    public URI publicPdf(String publicToken, AppUserPrincipal actor) {
         QrCode qrCode = qrCodeRepository.findByPublicTokenAndStatus(publicToken, QrCode.Status.ACTIVE)
                 .orElseThrow(() -> new PublicQrUnavailableException(publicToken));
         Report report = qrCode.getReport();
         if (report.getStatus() != Report.Status.ACTIVE || report.getDeletedAt() != null || !report.isPublicPdfEnabled()) {
             throw new PublicQrUnavailableException(publicToken);
         }
+        requireReportClient(report, actor);
         String objectKey = activeObjectKey(report.getId()).orElseThrow(() -> new PublicQrUnavailableException(publicToken));
         return objectStorage.presignGet(objectKey, PUBLIC_PDF_TTL);
     }
@@ -180,6 +184,13 @@ public class QrService {
             return report;
         }
         throw new QrNotFoundException(reportId);
+    }
+
+    private void requireReportClient(Report report, AppUserPrincipal actor) {
+        if (actor == null || actor.role() != UserRole.CLIENT
+                || !report.getOrganization().getId().equals(actor.organizationId())) {
+            throw new AccessDeniedException("Report QR belongs to another organization");
+        }
     }
 
     private QrView view(QrCode qrCode) {

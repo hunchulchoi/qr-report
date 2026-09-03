@@ -17,7 +17,7 @@
 
 <div id="report-table-container">
 <table id="report-results" th:fragment="results" class="responsive-table">
-    <caption class="sr-only">보고서 검색 결과</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">고객사</th><th scope="col">제품명</th><th scope="col">시험명</th><th scope="col">상태</th><th scope="col">관리</th></tr></thead>
+    <caption class="sr-only">보고서 검색 결과</caption><thead><tr><th scope="col">보고서 번호</th><th scope="col">고객사</th><th scope="col">제품명</th><th scope="col">시험명</th><th scope="col">열람 횟수</th><th scope="col">상태</th><th scope="col">관리</th></tr></thead>
     <tbody>
     <tr th:each="report : ${reports.content}">
         <td data-label="보고서 번호">
@@ -28,6 +28,7 @@
         <td data-label="고객사"><span class="organization-cell"><img class="organization-logo" th:if="${report.organizationHasLogo}" th:src="@{/organization-logos/{id}(id=${report.organizationId})}" alt=""><span class="organization-initial" th:unless="${report.organizationHasLogo}" aria-hidden="true" th:text="${#strings.substring(report.organizationName, 0, 1)}">고</span><span th:if="${report.organizationNameHtml != null}" th:utext="${report.organizationNameHtml}">고객사</span><span th:unless="${report.organizationNameHtml != null}" th:text="${report.organizationName}">고객사</span></span></td>
         <td data-label="제품명"><span th:if="${report.productNameHtml != null}" th:utext="${report.productNameHtml}">제품</span><span th:unless="${report.productNameHtml != null}" th:text="${report.productName}">제품</span></td>
         <td data-label="시험명"><span th:if="${report.testNameHtml != null}" th:utext="${report.testNameHtml}">시험</span><span th:unless="${report.testNameHtml != null}" th:text="${report.testName}">시험</span></td>
+        <td data-label="열람 횟수" th:text="${viewCounts.getOrDefault(report.id, 0L)}">0</td>
         <td data-label="상태" th:text="${report.status}">ACTIVE</td>
         <td data-label="관리"><a class="btn btn-outline" th:href="@{/admin/reports/{id}(id=${report.id})}"><iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>열기</a></td>
     </tr>

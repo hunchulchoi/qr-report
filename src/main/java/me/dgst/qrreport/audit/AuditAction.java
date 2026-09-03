@@ -3,6 +3,7 @@ package me.dgst.qrreport.audit;
 public enum AuditAction {
     REPORT_CREATED,
     REPORT_UPDATED,
+    REPORT_VIEWED,
     FILE_UPLOADED,
     FILE_DOWNLOADED,
     QR_ISSUED,

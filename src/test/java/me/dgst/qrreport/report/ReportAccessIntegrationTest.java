@@ -176,7 +176,7 @@ class ReportAccessIntegrationTest {
         mockMvc.perform(get("/admin/reports/{id}", createdId).with(user(administrator)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QR 발급 이력")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("공개 QR 확인")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("QR PNG 다운로드")));
 
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM reports WHERE report_number = ?", Integer.class, "A-101"))
                 .isEqualTo(1);

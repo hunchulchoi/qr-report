@@ -27,7 +27,8 @@ public class ClientOrganizationActiveFilter extends OncePerRequestFilter {
         String requestPath = request.getRequestURI();
         String contextPath = request.getContextPath();
         return !requestPath.startsWith(contextPath + "/client")
-                && !requestPath.startsWith(contextPath + "/reports/");
+                && !requestPath.startsWith(contextPath + "/reports/")
+                && !requestPath.startsWith(contextPath + "/q/");
     }
 
     @Override

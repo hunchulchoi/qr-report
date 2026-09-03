@@ -19,6 +19,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 import org.springframework.web.filter.ForwardedHeaderFilter;
@@ -42,16 +44,26 @@ public class SecurityConfig {
     }
 
     @Bean
+    org.springframework.security.web.savedrequest.RequestCache requestCache() {
+        var requestCache = new HttpSessionRequestCache();
+        requestCache.setMatchingRequestParameterName(null);
+        return requestCache;
+    }
+
+    @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             DaoAuthenticationProvider appUserAuthenticationProvider,
-            ClientOrganizationActiveFilter clientOrganizationActiveFilter)
+            ClientOrganizationActiveFilter clientOrganizationActiveFilter,
+            org.springframework.security.web.savedrequest.RequestCache requestCache)
             throws Exception {
         http
                 .authenticationProvider(appUserAuthenticationProvider)
                 .addFilterAfter(clientOrganizationActiveFilter, SecurityContextHolderFilter.class)
+                .requestCache(cache -> cache.requestCache(requestCache))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/login", "/logout", "/q/**", "/organization-logos/**", "/css/**", "/js/**", "/favicon.svg", "/favicon.ico", "/actuator/health").permitAll()
+                        .requestMatchers("/login", "/logout", "/organization-logos/**", "/css/**", "/js/**", "/favicon.svg", "/favicon.ico", "/actuator/health").permitAll()
+                        .requestMatchers("/q/**").hasRole("CLIENT")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/client", "/client/**").hasRole("CLIENT")
                         .anyRequest().authenticated())
@@ -61,7 +73,10 @@ public class SecurityConfig {
                         .successHandler((request, response, authentication) -> {
                             var principal = (AppUserPrincipal) authentication.getPrincipal();
                             var destination = principal.role() == UserRole.ADMIN ? "/admin" : "/client";
-                            response.sendRedirect(request.getContextPath() + destination);
+                            var successHandler = new SavedRequestAwareAuthenticationSuccessHandler();
+                            successHandler.setRequestCache(requestCache);
+                            successHandler.setDefaultTargetUrl(request.getContextPath() + destination);
+                            successHandler.onAuthenticationSuccess(request, response, authentication);
                         })
                         .failureUrl("/login?error")
                         .permitAll())
