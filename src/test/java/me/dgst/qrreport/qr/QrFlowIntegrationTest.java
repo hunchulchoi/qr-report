@@ -179,7 +179,10 @@ class QrFlowIntegrationTest {
 
         mockMvc.perform(get("/q/{token}", qr.publicToken())
                         .with(user(viewer))
-                        .header("X-Forwarded-For", "198.51.100.24"))
+                        .with(request -> {
+                            request.setRemoteAddr("198.51.100.24");
+                            return request;
+                        }))
                 .andExpect(status().isOk());
 
         var audit = jdbcTemplate.queryForMap("""
