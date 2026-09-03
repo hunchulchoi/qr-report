@@ -175,6 +175,10 @@ class ReportAccessIntegrationTest {
                 "SELECT id FROM reports WHERE report_number = ?", UUID.class, "A-101");
         mockMvc.perform(get("/admin/reports/{id}", createdId).with(user(administrator)))
                 .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"tab-btn-report-management\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"tab-btn-qr-management\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"qr-preview-dialog\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-haspopup=\"dialog\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QR 발급 이력")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QR PNG 다운로드")));
 

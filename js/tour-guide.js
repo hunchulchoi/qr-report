@@ -547,12 +547,27 @@
   };
 
   /**
-   * Check whether the tour should be automatically shown for this page
+   * Check whether the page is a dashboard page
+   */
+  function isDashboardPage(pageKey) {
+    return pageKey === 'admin-dashboard' || pageKey === 'client-dashboard';
+  }
+
+  /**
+   * Check whether the tour should be automatically shown for this page.
+   * As requested: Auto-show only on first visit to the dashboard.
+   * On other pages, the tour only appears when the user clicks [사용법 보기].
    */
   function shouldShowTour(pageKey) {
     if (!pageKey || !tourConfigs[pageKey]) return false;
+    // Only dashboard pages auto-start the tour
+    if (!isDashboardPage(pageKey)) {
+      return false;
+    }
+    // Show only on the first visit (neither "don't show again" nor "completed" set)
     const dontShow = localStorage.getItem(STORAGE_PREFIX + pageKey);
-    return dontShow !== 'true';
+    const completed = localStorage.getItem(STORAGE_COMPLETED_PREFIX + pageKey);
+    return dontShow !== 'true' && completed !== 'true';
   }
 
   /**
@@ -634,6 +649,7 @@
 
       const skipBtn = customControls.querySelector('.qr-tour-skip-btn');
       skipBtn?.addEventListener('click', () => {
+        markTourCompleted(pageKey);
         if (isDontShowCheckedRef.value) {
           setDontShowAgain(pageKey, true);
           showToast('다시 보지 않기가 설정되었습니다. [📖 사용법 보기] 버튼으로 언제든 다시 볼 수 있습니다.', 'info');

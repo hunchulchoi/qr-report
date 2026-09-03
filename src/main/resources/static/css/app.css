@@ -191,7 +191,14 @@ h2 { font-size:17px; font-weight:700; letter-spacing:-.018em; line-height:1.45; 
 .pdf-upload-status { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 
 /* QR Tabbed Interface */
-.qr-tabs-container { margin-top:28px; }
+.report-management-shell { margin-top:14px; }
+.management-tabs { display:flex; align-items:center; gap:8px; padding:7px; margin-bottom:18px; border:1px solid var(--line); border-radius:14px; background:#f8fafc; box-shadow:0 1px 3px rgba(15,23,42,.04); }
+.management-tab-btn { flex:1; min-height:48px; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--muted); font:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:all .15s ease; }
+.management-tab-btn iconify-icon { font-size:20px; }
+.management-tab-btn:hover { color:var(--ink); background:#fff; }
+.management-tab-btn.active { color:var(--primary); background:#fff; border-color:#bfdbfe; box-shadow:0 2px 8px rgba(37,99,235,.1); }
+.management-tab-btn.active .tab-badge { color:#fff; background:var(--primary); }
+.qr-tabs-container { margin-top:0; }
 .qr-tabs-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:16px; }
 .tab-list { display:flex; gap:6px; align-items:center; }
 .tab-btn { display:inline-flex; align-items:center; gap:7px; padding:8px 14px; font-size:13px; font-weight:600; color:var(--muted); background:transparent; border:1px solid transparent; border-radius:8px; cursor:pointer; transition:all .15s ease; font-family:inherit; }
@@ -210,12 +217,22 @@ h2 { font-size:17px; font-weight:700; letter-spacing:-.018em; line-height:1.45; 
 .qr-panel-preview { display:flex; align-items:center; justify-content:center; }
 .qr-preview-frame { padding:10px; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.06); display:inline-block; }
 .qr-preview-frame img { display:block; width:120px; height:120px; object-fit:contain; }
+.qr-preview-button { display:block; padding:0; border:0; background:transparent; cursor:zoom-in; border-radius:8px; }
+.qr-preview-button:focus-visible { outline:3px solid rgba(37,99,235,.3); outline-offset:3px; }
+.qr-preview-dialog { width:min(92vw, 760px); max-height:92vh; padding:18px; border:0; border-radius:18px; box-shadow:0 24px 70px rgba(15,23,42,.3); }
+.qr-preview-dialog::backdrop { background:rgba(15,23,42,.72); backdrop-filter:blur(3px); }
+.qr-preview-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:12px; }
+.qr-preview-dialog-header h3 { margin:0; font-size:17px; }
+.qr-preview-dialog > img { display:block; width:min(100%, 640px); max-height:calc(92vh - 86px); margin:auto; object-fit:contain; }
+.qr-preview-close { display:grid; place-items:center; width:38px; height:38px; padding:0; border:0; border-radius:10px; background:#f1f5f9; color:var(--ink); font-size:23px; cursor:pointer; }
 .qr-action-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 
 @media (max-width:768px) {
   .form-grid { grid-template-columns:1fr; }
   .col-12, .col-8, .col-6, .col-5, .col-4, .col-3 { grid-column:span 1; }
   .report-assets-grid { grid-template-columns:1fr; }
+  .management-tabs { align-items:stretch; }
+  .management-tab-btn { padding:9px 10px; font-size:13px; }
   .qr-tabs-header { flex-direction:column; align-items:stretch; }
   .tab-list { overflow-x:auto; padding-bottom:4px; }
   .qr-panel-layout { flex-direction:column-reverse; align-items:stretch; }

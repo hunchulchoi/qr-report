@@ -88,6 +88,20 @@
 
 <form id="report-file-form" th:if="${report != null}" method="post" enctype="multipart/form-data" th:action="@{/admin/reports/{id}/file(id=${report.id})}"></form>
 
+<section th:if="${report != null}" class="report-management-shell tab-scope" aria-label="보고서 관리 영역">
+    <div class="management-tabs" role="tablist" aria-label="보고서 상단 관리 탭">
+        <button type="button" class="management-tab-btn active" role="tab" id="tab-btn-report-management" aria-selected="true" aria-controls="tab-pane-report-management" data-tab-target="tab-pane-report-management">
+            <iconify-icon icon="solar:document-text-linear" aria-hidden="true"></iconify-icon>
+            <span>보고서 관리</span>
+        </button>
+        <button type="button" class="management-tab-btn" role="tab" id="tab-btn-qr-management" aria-selected="false" aria-controls="tab-pane-qr-management" data-tab-target="tab-pane-qr-management">
+            <iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>
+            <span>QR·열람 관리</span>
+            <span class="tab-badge" th:if="${viewCount > 0}" th:text="${viewCount}">0</span>
+        </button>
+    </div>
+
+<div class="tab-pane active" id="tab-pane-report-management" role="tabpanel" aria-labelledby="tab-btn-report-management">
 <form class="form-card" id="report-edit-form" th:if="${report != null}" method="post" th:action="@{/admin/reports/{id}(id=${report.id})}">
     <div class="form-meta-banner">
         <div class="form-meta-group">
@@ -219,9 +233,11 @@
     </div>
     <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:diskette-linear" aria-hidden="true"></iconify-icon>저장</button></div>
 </form>
+</div>
 
 <!-- QR 및 열람 관리 탭 섹션 -->
-<section th:if="${report != null}" id="file-qr-section" class="qr-tabs-container" aria-labelledby="qr-section-title">
+<div class="tab-pane" id="tab-pane-qr-management" role="tabpanel" aria-labelledby="tab-btn-qr-management">
+<section id="file-qr-section" class="qr-tabs-container tab-scope" aria-labelledby="qr-section-title">
     <div class="qr-tabs-header">
         <h2 class="section-heading" id="qr-section-title" style="margin:0;">QR 및 열람 관리</h2>
         <div class="tab-list" role="tablist" aria-label="QR 관리 탭">
@@ -253,7 +269,7 @@
                         </div>
                         <div>
                             <h3 class="asset-card-title">제품 인쇄용 영구 고정 QR</h3>
-                            <p class="asset-card-desc">제품 단상자/용기에 인쇄할 수 있는 고객사 로그인 전용 QR 코드입니다.</p>
+                            <p class="asset-card-desc">제품 단상자/용기에 인쇄하고 누구나 바로 확인할 수 있는 공개 QR 코드입니다.</p>
                         </div>
                     </div>
 
@@ -282,8 +298,17 @@
 
                 <div class="qr-panel-preview" th:if="${publicQrUrl != null}">
                     <div class="qr-preview-frame">
-                        <img th:src="@{/reports/{id}/qr.png(id=${report.id})}" alt="발급된 고정 QR 코드 미리보기">
+                        <button type="button" class="qr-preview-button" id="qr-preview-open" aria-haspopup="dialog" aria-controls="qr-preview-dialog" aria-label="QR 코드 크게 보기">
+                            <img th:src="@{/reports/{id}/qr.png(id=${report.id})}" alt="발급된 고정 QR 코드 미리보기">
+                        </button>
                     </div>
+                    <dialog class="qr-preview-dialog" id="qr-preview-dialog" aria-labelledby="qr-preview-dialog-title">
+                        <div class="qr-preview-dialog-header">
+                            <h3 id="qr-preview-dialog-title">QR 코드 크게 보기</h3>
+                            <button type="button" class="qr-preview-close" aria-label="닫기"><iconify-icon icon="solar:close-circle-linear" aria-hidden="true"></iconify-icon></button>
+                        </div>
+                        <img th:src="@{/reports/{id}/qr.png(id=${report.id})}" alt="확대된 고정 QR 코드">
+                    </dialog>
                 </div>
             </div>
         </div>
@@ -346,18 +371,21 @@
         </section>
     </div>
 </section>
+</div>
+</section>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    var tabButtons = document.querySelectorAll('.tab-btn[data-tab-target]');
+    var tabButtons = document.querySelectorAll('[data-tab-target]');
     tabButtons.forEach(function(btn) {
         btn.addEventListener('click', function() {
+            var scope = btn.closest('.tab-scope');
             var targetId = btn.getAttribute('data-tab-target');
-            tabButtons.forEach(function(b) {
+            scope.querySelectorAll(':scope > .management-tabs [data-tab-target], :scope > .qr-tabs-header [data-tab-target]').forEach(function(b) {
                 b.classList.remove('active');
                 b.setAttribute('aria-selected', 'false');
             });
-            document.querySelectorAll('.tab-pane').forEach(function(pane) {
+            scope.querySelectorAll(':scope > .tab-pane').forEach(function(pane) {
                 pane.classList.remove('active');
             });
             btn.classList.add('active');
@@ -368,6 +396,16 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+
+    var previewDialog = document.getElementById('qr-preview-dialog');
+    var previewOpen = document.getElementById('qr-preview-open');
+    if (previewDialog && previewOpen) {
+        previewOpen.addEventListener('click', function() { previewDialog.showModal(); });
+        previewDialog.querySelector('.qr-preview-close').addEventListener('click', function() { previewDialog.close(); });
+        previewDialog.addEventListener('click', function(event) {
+            if (event.target === previewDialog) previewDialog.close();
+        });
+    }
 });
 </script>
 </section>

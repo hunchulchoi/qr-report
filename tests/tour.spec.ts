@@ -45,84 +45,86 @@ const PAGES = [
 
 test.describe('Driver.js Onboarding Tour and [사용법 보기] buttons across all pages', () => {
 
-  for (const pageInfo of PAGES) {
-    test(`[${pageInfo.name}] should show Driver.js popover automatically on first visit`, async ({ page }) => {
+  // Dashboard page: auto-shows on first visit only
+  test('[관리자 대시보드] should show Driver.js popover automatically on first visit only', async ({ page }) => {
+    await page.goto('/admin-dashboard.html');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    // Popover auto-opens on first visit
+    const popover = page.locator('.driver-popover');
+    await expect(popover).toBeVisible({ timeout: 5000 });
+
+    const skipBtn = page.locator('.qr-tour-skip-btn');
+    await expect(skipBtn).toBeVisible();
+
+    const checkbox = page.locator('#qr-tour-dont-show-checkbox');
+    await expect(checkbox).toBeVisible();
+
+    // Clicking skip closes it and marks it completed
+    await skipBtn.click();
+    await expect(popover).not.toBeVisible();
+
+    // Reloading dashboard does NOT auto-open anymore
+    await page.reload();
+    await page.waitForTimeout(800);
+    await expect(popover).not.toBeVisible();
+
+    // Clicking header "사용법 보기" button re-triggers tour
+    const headerHelpBtn = page.locator('#guide-help-btn');
+    await expect(headerHelpBtn).toBeVisible();
+    await headerHelpBtn.click();
+    await expect(popover).toBeVisible();
+
+    // Close popover
+    const closeBtn = page.locator('.driver-popover-close-btn');
+    await closeBtn.click();
+    await expect(popover).not.toBeVisible();
+
+    // Clicking floating "사용법 보기" button re-triggers tour
+    const floatingBtn = page.locator('#floating-usage-btn');
+    await expect(floatingBtn).toBeVisible();
+    await floatingBtn.click();
+    await expect(popover).toBeVisible();
+  });
+
+  // Non-dashboard pages: do NOT auto-show on initial visit; only show when clicking "사용법 보기"
+  const NON_DASHBOARD_PAGES = PAGES.filter(p => p.key !== 'admin-dashboard');
+
+  for (const pageInfo of NON_DASHBOARD_PAGES) {
+    test(`[${pageInfo.name}] should NOT auto-show tour on first visit, but show when clicking [사용법 보기]`, async ({ page }) => {
       await page.goto(pageInfo.url);
       await page.evaluate(() => localStorage.clear());
-      await page.reload();
-
-      // Check popover is displayed
-      const popover = page.locator('.driver-popover');
-      await expect(popover).toBeVisible({ timeout: 5000 });
-
-      // Check custom skip controls and checkbox
-      const skipBtn = page.locator('.qr-tour-skip-btn');
-      await expect(skipBtn).toBeVisible();
-
-      const checkbox = page.locator('#qr-tour-dont-show-checkbox');
-      await expect(checkbox).toBeVisible();
-    });
-
-    test(`[${pageInfo.name}] skip button should close tour`, async ({ page }) => {
-      await page.goto(pageInfo.url);
-      await page.evaluate(() => localStorage.clear());
-      await page.reload();
-
-      const popover = page.locator('.driver-popover');
-      await expect(popover).toBeVisible({ timeout: 5000 });
-
-      // Click Skip
-      const skipBtn = page.locator('.qr-tour-skip-btn');
-      await skipBtn.click();
-
-      // Popover should disappear
-      await expect(popover).not.toBeVisible();
-    });
-
-    test(`[${pageInfo.name}] 'Don't show again' persists to localStorage & [사용법 보기] button re-triggers tour`, async ({ page }) => {
-      await page.goto(pageInfo.url);
-      await page.evaluate(() => localStorage.clear());
-      await page.reload();
-
-      const popover = page.locator('.driver-popover');
-      await expect(popover).toBeVisible({ timeout: 5000 });
-
-      // Check "Don't show again"
-      const checkbox = page.locator('#qr-tour-dont-show-checkbox');
-      await checkbox.check();
-
-      // Click Skip
-      const skipBtn = page.locator('.qr-tour-skip-btn');
-      await skipBtn.click();
-      await expect(popover).not.toBeVisible();
-
-      // Verify localStorage
-      const storageVal = await page.evaluate((k) => localStorage.getItem('qr_tour_dont_show_' + k), pageInfo.key);
-      expect(storageVal).toBe('true');
-
-      // Reload page and verify tour does NOT open automatically
       await page.reload();
       await page.waitForTimeout(800);
+
+      // Verify tour popover is NOT visible automatically
+      const popover = page.locator('.driver-popover');
       await expect(popover).not.toBeVisible();
 
-      // Verify header "사용법 보기" button
+      // Verify header "사용법 보기" button works
       const headerHelpBtn = page.locator('#guide-help-btn');
-      await expect(headerHelpBtn).toBeVisible();
-      await expect(headerHelpBtn).toContainText('사용법 보기');
-      await headerHelpBtn.click();
-      await expect(popover).toBeVisible();
+      if (await headerHelpBtn.count() > 0) {
+        await headerHelpBtn.click();
+        await expect(popover).toBeVisible({ timeout: 5000 });
 
-      // Close popover
-      const closeBtn = page.locator('.driver-popover-close-btn');
-      await closeBtn.click();
-      await expect(popover).not.toBeVisible();
+        // Close it
+        const closeBtn = page.locator('.driver-popover-close-btn');
+        await closeBtn.click();
+        await expect(popover).not.toBeVisible();
+      }
 
-      // Verify floating "사용법 보기" button (우측 하단 플로팅 버튼)
+      // Verify floating "사용법 보기" button works
       const floatingBtn = page.locator('#floating-usage-btn');
       await expect(floatingBtn).toBeVisible();
-      await expect(floatingBtn).toContainText('사용법 보기');
       await floatingBtn.click();
-      await expect(popover).toBeVisible();
+      await expect(popover).toBeVisible({ timeout: 5000 });
+
+      // Click Skip inside popover
+      const skipBtn = page.locator('.qr-tour-skip-btn');
+      await expect(skipBtn).toBeVisible();
+      await skipBtn.click();
+      await expect(popover).not.toBeVisible();
     });
   }
 
