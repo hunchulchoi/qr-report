@@ -20,4 +20,16 @@ class SearchHighlighterTest {
     void returnsEscapedTextWhenQueryIsBlank() {
         assertThat(SearchHighlighter.highlight("피부 <제품>", "  ")).isEqualTo("피부 &lt;제품&gt;");
     }
+
+    @Test
+    void matchesWhenEveryQueryTokenAppearsEvenIfWordsAreSkipped() {
+        assertThat(SearchHighlighter.matches("라온 히알루론 수분크림", "라온 수분")).isTrue();
+        assertThat(SearchHighlighter.matches("라온 히알루론 수분크림", "라온 선")).isFalse();
+    }
+
+    @Test
+    void highlightsEachQueryTokenWhenWordsAreSkipped() {
+        assertThat(SearchHighlighter.highlight("라온 히알루론 수분크림", "라온 수분"))
+                .isEqualTo("<mark>라온</mark> 히알루론 <mark>수분</mark>크림");
+    }
 }

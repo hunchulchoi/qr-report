@@ -74,11 +74,19 @@
         emptyCell.textContent = "검색 결과가 없습니다.";
         emptyRow.append(emptyCell);
 
+        function queryTokens(query) {
+            return query.trim().toLocaleLowerCase("ko").split(/\s+/).filter(Boolean);
+        }
+
+        function textMatches(text, query) {
+            const haystack = text.toLocaleLowerCase("ko");
+            const tokens = queryTokens(query);
+            return tokens.length === 0 || tokens.every(token => haystack.includes(token));
+        }
+
         function update() {
-            const query = input.value.trim().toLocaleLowerCase("ko");
-            const visible = dataRows.filter(row =>
-                !query || row.textContent.toLocaleLowerCase("ko").includes(query)
-            );
+            const query = input.value.trim();
+            const visible = dataRows.filter(row => textMatches(row.textContent, query));
 
             if (sortIndex >= 0) {
                 visible.sort((a, b) => {
@@ -107,17 +115,43 @@
         }
 
         function highlightText(text, query) {
-            const needle = query.trim();
-            if (!needle) {
+            const tokens = query.trim().split(/\s+/).filter(Boolean);
+            if (!tokens.length) {
                 return escapeHtml(text);
             }
-            const index = text.toLocaleLowerCase("ko").indexOf(needle.toLocaleLowerCase("ko"));
-            if (index < 0) {
+            const lower = text.toLocaleLowerCase("ko");
+            const ranges = [];
+            tokens.forEach(token => {
+                const needle = token.toLocaleLowerCase("ko");
+                let from = 0;
+                while (from <= lower.length - needle.length) {
+                    const index = lower.indexOf(needle, from);
+                    if (index < 0) break;
+                    ranges.push([index, index + needle.length]);
+                    from = index + needle.length;
+                }
+            });
+            ranges.sort((left, right) => left[0] - right[0]);
+            const merged = [];
+            ranges.forEach(range => {
+                const last = merged[merged.length - 1];
+                if (last && range[0] <= last[1]) {
+                    last[1] = Math.max(last[1], range[1]);
+                } else {
+                    merged.push(range);
+                }
+            });
+            if (!merged.length) {
                 return escapeHtml(text);
             }
-            return escapeHtml(text.slice(0, index))
-                + "<mark>" + escapeHtml(text.slice(index, index + needle.length)) + "</mark>"
-                + escapeHtml(text.slice(index + needle.length));
+            let html = "";
+            let cursor = 0;
+            merged.forEach(([start, end]) => {
+                html += escapeHtml(text.slice(cursor, start));
+                html += "<mark>" + escapeHtml(text.slice(start, end)) + "</mark>";
+                cursor = end;
+            });
+            return html + escapeHtml(text.slice(cursor));
         }
 
         function headerLabel(header) {
@@ -132,16 +166,44 @@
             return "목록";
         }
 
+        function cellByLabel(row, needle) {
+            const match = [...row.cells].find(cell => (cell.getAttribute("data-label") || "").includes(needle));
+            if (match) {
+                return match.textContent.trim();
+            }
+            const index = headers.findIndex(header => headerLabel(header).includes(needle));
+            return index < 0 ? "" : (row.cells[index]?.textContent.trim() || "");
+        }
+
+        function reportSuggestion(row, query) {
+            const reportNumber = cellByLabel(row, "보고서");
+            const display = [reportNumber, cellByLabel(row, "제품"), cellByLabel(row, "시험")]
+                .filter(Boolean)
+                .join(" · ");
+            return {
+                text: reportNumber,
+                kindLabel: "보고서",
+                highlightedHtml: highlightText(display, query)
+            };
+        }
+
         function localSuggestions(query) {
-            const needle = query.trim().toLocaleLowerCase("ko");
             const seen = new Set();
             const items = [];
             dataRows.forEach(row => {
+                let productMatched = false;
                 headers.forEach((header, index) => {
                     const label = headerLabel(header);
                     if (!label || actionHeaders.has(label)) return;
                     const text = row.cells[index]?.textContent.trim() || "";
-                    if (!text || seen.has(text) || !text.toLocaleLowerCase("ko").includes(needle)) return;
+                    if (!text) return;
+                    if (label.includes("제품") && textMatches(text, query)) productMatched = true;
+                    if (seen.has(text) || !textMatches(text, query)) return;
+                    if (label.includes("보고서")) {
+                        seen.add(text);
+                        items.push(reportSuggestion(row, query));
+                        return;
+                    }
                     seen.add(text);
                     items.push({
                         text,
@@ -149,6 +211,11 @@
                         highlightedHtml: highlightText(text, query)
                     });
                 });
+                const reportNumber = cellByLabel(row, "보고서");
+                if (productMatched && reportNumber && !seen.has(reportNumber)) {
+                    seen.add(reportNumber);
+                    items.push(reportSuggestion(row, query));
+                }
             });
             return items;
         }

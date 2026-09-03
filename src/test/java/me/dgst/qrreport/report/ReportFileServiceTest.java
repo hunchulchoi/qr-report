@@ -141,7 +141,7 @@ class ReportFileServiceTest {
                 new MaxUploadSizeExceededException(ReportFileService.MAX_FILE_SIZE));
 
         assertThat(response.getStatus()).isEqualTo(413);
-        assertThat(response.getContentType()).startsWith("text/html");
+        assertThat(response.getContentType()).isEqualTo("text/html;charset=UTF-8");
         assertThat(response.getContentAsString()).isEqualTo("올린 파일이 너무 큽니다. PDF는 30MB 이하만 올릴 수 있습니다.");
     }
 

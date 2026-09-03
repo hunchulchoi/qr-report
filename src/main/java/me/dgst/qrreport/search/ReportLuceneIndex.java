@@ -9,6 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenStream;
@@ -137,9 +139,14 @@ public final class ReportLuceneIndex implements Closeable {
             LinkedHashMap<String, SearchSuggestion> suggestions = new LinkedHashMap<>();
             for (ScoreDoc scoreDoc : docs.scoreDocs) {
                 IndexedReport report = toReport(searcher.storedFields().document(scoreDoc.doc));
+                boolean productMatched = phraseMatches(report.productName(), prefix);
                 addSuggestion(suggestions, SearchMatchKind.PRODUCT, report.productName(), prefix);
                 addSuggestion(suggestions, SearchMatchKind.TEST, report.testName(), prefix);
-                addSuggestion(suggestions, SearchMatchKind.REPORT, report.reportNumber(), prefix);
+                if (productMatched || phraseMatches(report.reportNumber(), prefix)) {
+                    suggestions.putIfAbsent(
+                            SearchMatchKind.REPORT.name() + '\n' + report.reportNumber(),
+                            reportSuggestion(report, prefix));
+                }
                 addSuggestion(suggestions, SearchMatchKind.ORGANIZATION, report.organizationName(), prefix);
                 if (suggestions.size() >= limit) {
                     break;
@@ -239,6 +246,16 @@ public final class ReportLuceneIndex implements Closeable {
                 document.get("status"),
                 Boolean.parseBoolean(document.get("deleted")),
                 Instant.ofEpochMilli(document.getField("createdAt").numericValue().longValue()));
+    }
+
+    private static SearchSuggestion reportSuggestion(IndexedReport report, String query) {
+        String display = Stream.of(report.reportNumber(), report.productName(), report.testName())
+                .filter(part -> part != null && !part.isBlank())
+                .collect(Collectors.joining(" · "));
+        return new SearchSuggestion(
+                SearchMatchKind.REPORT,
+                report.reportNumber(),
+                SearchHighlighter.highlight(display, query));
     }
 
     private void addSuggestion(

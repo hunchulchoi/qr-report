@@ -10,13 +10,27 @@ test.describe('data-grid search autocomplete', () => {
 
     const listbox = grid.getByRole('listbox');
     await expect(listbox).toBeVisible();
-    await expect(listbox.getByRole('option', { name: /보습 크림/ })).toBeVisible();
+    await expect(listbox.getByRole('option', { name: '제품 보습 크림' })).toBeVisible();
+    await expect(listbox.getByRole('option', { name: '보고서 R-100 · 보습 크림 · 피부 자극' })).toBeVisible();
     await expect(listbox.getByRole('option', { name: /선크림/ })).toHaveCount(0);
 
-    await listbox.getByRole('option', { name: /보습 크림/ }).click();
+    await listbox.getByRole('option', { name: '제품 보습 크림' }).click();
     await expect(search).toHaveValue('보습 크림');
     await expect(grid.getByText('R-100')).toBeVisible();
     await expect(grid.getByText('R-200')).not.toBeVisible();
+  });
+
+  test('matches skipped words inside a product name', async ({ page }) => {
+    await page.goto('/tests/fixtures/data-grid-suggest.html');
+
+    const grid = page.getByRole('region', { name: '보고서 검색 결과' });
+    await grid.getByLabel('목록 검색').fill('라온 수분');
+
+    await expect(grid.getByRole('cell', { name: '라온 히알루론 수분크림' })).toBeVisible();
+    await expect(grid.getByRole('cell', { name: 'R-300' })).toBeVisible();
+    await expect(grid.getByRole('cell', { name: '보습 크림' })).toHaveCount(0);
+    await expect(grid.getByRole('listbox').getByRole('option', { name: '제품 라온 히알루론 수분크림' })).toBeVisible();
+    await expect(grid.getByRole('listbox').getByRole('option', { name: '보고서 R-300 · 라온 히알루론 수분크림 · 보습력 평가' })).toBeVisible();
   });
 
   test('merges Lucene suggestions from the header suggest URL', async ({ page }) => {
@@ -43,6 +57,7 @@ test.describe('data-grid search autocomplete', () => {
 
     const listbox = grid.getByRole('listbox');
     await expect(listbox.getByRole('option', { name: '제품 보습 에센스' })).toBeVisible();
-    await expect(listbox.getByRole('option', { name: /보습 크림/ })).toBeVisible();
+    await expect(listbox.getByRole('option', { name: '제품 보습 크림' })).toBeVisible();
+    await expect(listbox.getByRole('option', { name: '보고서 R-100 · 보습 크림 · 피부 자극' })).toBeVisible();
   });
 });

@@ -5,10 +5,12 @@ import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.auth.ClientOrganizationActiveFilter;
 import me.dgst.qrreport.auth.UserRole;
 
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.Ordered;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -18,6 +20,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 import org.springframework.web.filter.ForwardedHeaderFilter;
 
 @Configuration(proxyBeanMethods = false)
@@ -71,14 +74,17 @@ public class SecurityConfig {
                         .sessionFixation(sessionFixation -> sessionFixation.changeSessionId()))
                 .headers(headers -> headers.httpStrictTransportSecurity(hsts -> hsts
                         .includeSubDomains(true)
-                        .maxAgeInSeconds(31536000)))
+                        .maxAgeInSeconds(31536000)
+                        .requestMatcher(AnyRequestMatcher.INSTANCE)))
                 .httpBasic(AbstractHttpConfigurer::disable);
         return http.build();
     }
 
     @Bean
-    ForwardedHeaderFilter forwardedHeaderFilter() {
-        return new ForwardedHeaderFilter();
+    FilterRegistrationBean<ForwardedHeaderFilter> forwardedHeaderFilter() {
+        FilterRegistrationBean<ForwardedHeaderFilter> registration = new FilterRegistrationBean<>(new ForwardedHeaderFilter());
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+        return registration;
     }
 
     @Bean

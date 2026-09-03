@@ -40,14 +40,31 @@ public final class SearchHighlighter {
         if (phrase == null || phrase.isBlank() || query == null || query.isBlank()) {
             return false;
         }
-        String needle = query.trim().toLowerCase(Locale.ROOT);
-        return phrase.toLowerCase(Locale.ROOT).contains(needle);
+        String haystack = phrase.toLowerCase(Locale.ROOT);
+        for (String token : tokens(query)) {
+            if (!haystack.contains(token)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<String> tokens(String query) {
+        List<String> tokens = new ArrayList<>();
+        for (String part : query.trim().toLowerCase(Locale.ROOT).split("\\s+")) {
+            if (!part.isEmpty()) {
+                tokens.add(part);
+            }
+        }
+        return tokens;
     }
 
     private static List<int[]> matchRanges(String text, String query) {
         String lower = text.toLowerCase(Locale.ROOT);
         List<int[]> found = new ArrayList<>();
-        addOccurrences(found, lower, query.toLowerCase(Locale.ROOT));
+        for (String token : tokens(query)) {
+            addOccurrences(found, lower, token);
+        }
         found.sort(Comparator.comparingInt(range -> range[0]));
         return merge(found);
     }

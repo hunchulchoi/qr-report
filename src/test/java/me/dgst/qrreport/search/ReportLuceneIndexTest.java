@@ -26,6 +26,31 @@ class ReportLuceneIndexTest {
     }
 
     @Test
+    void searchAndSuggestMatchSkippedWordsInProductName() {
+        UUID organizationId = UUID.randomUUID();
+        try (ReportLuceneIndex index = ReportLuceneIndex.inMemory()) {
+            index.upsert(document(organizationId, "R-RAON-1", "라온 히알루론 수분크림", "보습력 평가"));
+            index.commit();
+
+            assertThat(index.search("라온 수분", null).stream().map(IndexedReport::productName))
+                    .containsExactly("라온 히알루론 수분크림");
+            assertThat(index.suggest("라온 수분", null))
+                    .extracting(SearchSuggestion::text)
+                    .contains("라온 히알루론 수분크림", "R-RAON-1");
+            assertThat(index.suggest("라온 수분", null))
+                    .filteredOn(suggestion -> suggestion.kind() == SearchMatchKind.REPORT)
+                    .first()
+                    .satisfies(suggestion -> {
+                        assertThat(suggestion.text()).isEqualTo("R-RAON-1");
+                        assertThat(suggestion.highlightedHtml())
+                                .contains("R-RAON-1")
+                                .contains("라온")
+                                .contains("보습력 평가");
+                    });
+        }
+    }
+
+    @Test
     void suggestCompletesKoreanPrefixFromProductName() throws Exception {
         UUID organizationId = UUID.randomUUID();
         try (ReportLuceneIndex index = ReportLuceneIndex.inMemory()) {
