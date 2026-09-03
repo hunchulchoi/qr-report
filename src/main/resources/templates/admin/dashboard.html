@@ -22,14 +22,15 @@
         </section>
         <section class="card" id="recent-audit-section" aria-labelledby="recent-qr-title">
             <div class="card-heading"><h2 id="recent-qr-title">최근 QR 발급</h2><a th:href="@{/admin/reports}">전체 보고서</a></div>
-            <ol class="activity-list">
-                <li th:each="event : ${recentQrIssues}">
-                    <time class="mono" th:datetime="${event.issuedAt}" th:text="${#temporals.format(event.issuedAt, 'MM-dd HH:mm')}">08-28 14:10</time>
-                    <a class="mono" th:href="@{/admin/reports/{id}(id=${event.reportId})}" th:text="${event.reportNumber}">R-001</a>
-                    <span th:text="${event.issuerEmail ?: '삭제된 계정'}">admin@example.com</span>
-                </li>
-                <li th:if="${#lists.isEmpty(recentQrIssues)}" class="empty-state">발급된 QR이 없습니다.</li>
-            </ol>
+            <div class="table-scroll"><table class="responsive-table" data-grid-compact="true"><caption class="sr-only">최근 QR 발급 목록</caption><thead><tr><th scope="col">발급 일시</th><th scope="col">보고서 번호</th><th scope="col">제품명</th><th scope="col">발급자</th></tr></thead><tbody>
+                <tr th:each="event : ${recentQrIssues}">
+                    <td data-label="발급 일시"><time class="mono" th:datetime="${event.issuedAt}" th:text="${#temporals.format(event.issuedAt, 'MM-dd HH:mm')}">08-28 14:10</time></td>
+                    <td data-label="보고서 번호"><a class="mono" th:href="@{/admin/reports/{id}(id=${event.reportId})}" th:text="${event.reportNumber}">R-001</a></td>
+                    <td data-label="제품명" th:text="${event.productName}">제품</td>
+                    <td data-label="발급자" th:text="${event.issuerEmail ?: '삭제된 계정'}">admin@example.com</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recentQrIssues)}"><td colspan="4"><div class="empty-state">발급된 QR이 없습니다.</div></td></tr>
+            </tbody></table></div>
         </section>
     </div>
 </section>
