@@ -1,6 +1,6 @@
 server:
   shutdown: graceful
-  forward-headers-strategy: framework
+  forward-headers-strategy: native
   servlet:
     session:
       timeout: ${SESSION_TIMEOUT:30m}

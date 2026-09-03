@@ -56,22 +56,9 @@ public class AuditService {
     private String requestIpAddress() {
         RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
         if (attributes instanceof ServletRequestAttributes servletAttributes) {
-            var request = servletAttributes.getRequest();
-            String forwarded = clientIp(request.getHeader("Forwarded"));
-            if (forwarded == null) {
-                forwarded = clientIp(request.getHeader("X-Forwarded-For"));
-            }
-            return forwarded == null ? request.getRemoteAddr() : forwarded;
+            return servletAttributes.getRequest().getRemoteAddr();
         }
         return null;
-    }
-
-    private String clientIp(String header) {
-        if (header == null || header.isBlank()) return null;
-        String value = header.startsWith("for=") ? header.substring(4).split("[;,]", 2)[0] : header.split(",", 2)[0];
-        value = value.trim().replace("\"", "");
-        if (value.startsWith("[")) value = value.substring(1, value.indexOf(']'));
-        return value.matches("[0-9a-fA-F:.]+") ? value : null;
     }
 
     private String sanitize(Map<String, ?> summary) {
