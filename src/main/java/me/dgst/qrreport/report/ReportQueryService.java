@@ -137,6 +137,12 @@ record ReportView(
         String testName,
         LocalDate testDate,
         String resultSummary,
+        String testInstitution,
+        String testPeriod,
+        String subjectCount,
+        String safetyResult,
+        String efficacyData,
+        List<EfficacyMetric> efficacyMetrics,
         Report.Status status,
         boolean publicPdfEnabled,
         String reportNumberHtml,
@@ -146,6 +152,7 @@ record ReportView(
         List<String> matchedKinds) {
 
     ReportView {
+        efficacyMetrics = efficacyMetrics == null ? List.of() : List.copyOf(efficacyMetrics);
         matchedKinds = matchedKinds == null ? List.of() : List.copyOf(matchedKinds);
     }
 
@@ -165,6 +172,12 @@ record ReportView(
                 report.getTestName(),
                 report.getTestDate(),
                 report.getResultSummary(),
+                report.getTestInstitution(),
+                report.getTestPeriod(),
+                report.getSubjectCount(),
+                report.getSafetyResult(),
+                report.getEfficacyData(),
+                EfficacyMetric.parse(report.getEfficacyData()),
                 report.getStatus(),
                 report.isPublicPdfEnabled(),
                 highlight ? SearchHighlighter.highlight(report.getReportNumber(), query) : null,

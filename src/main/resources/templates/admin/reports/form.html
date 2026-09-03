@@ -45,9 +45,32 @@
             </select>
         </label>
 
+        <label class="col-6">
+            시험 기관
+            <input name="testInstitution" th:value="${submittedTestInstitution}" placeholder="예: (주)대한피부과학연구원">
+        </label>
+        <label class="col-6">
+            시험 기간
+            <input name="testPeriod" th:value="${submittedTestPeriod}" placeholder="예: 4주 (2026.07.01 ~ 2026.07.28)">
+        </label>
+
+        <label class="col-6">
+            시험 대상 / 피험자
+            <input name="subjectCount" th:value="${submittedSubjectCount}" placeholder="예: 22명 (만 20~55세 성인 여성)">
+        </label>
+        <label class="col-6">
+            피부 안전성 / 자극도
+            <input name="safetyResult" th:value="${submittedSafetyResult}" placeholder="예: 무자극 (피부 자극 지수 0.00)">
+        </label>
+
         <label class="col-12">
             결과 요약
             <textarea class="form-textarea-compact" name="resultSummary" th:text="${submittedResultSummary}" placeholder="임상시험 핵심 결과 요약을 입력하세요"></textarea>
+        </label>
+
+        <label class="col-12">
+            임상시험 측정 결과 / 효능 데이터 (JSON 또는 줄바꿈)
+            <textarea class="form-textarea-compact" name="efficacyData" th:text="${submittedEfficacyData}" placeholder='예: [{"metric":"피부 보습 개선율","value":"+48.2%","period":"4주 후","significance":"p < 0.001"}] 또는 줄바꿈: 보습 개선: +48.2%'></textarea>
         </label>
 
         <div class="col-12">
@@ -110,9 +133,32 @@
             <input name="testName" th:value="${report.testName}" required placeholder="시험명을 입력하세요">
         </label>
 
+        <label class="col-6">
+            시험 기관
+            <input name="testInstitution" th:value="${report.testInstitution}" placeholder="예: (주)대한피부과학연구원">
+        </label>
+        <label class="col-6">
+            시험 기간
+            <input name="testPeriod" th:value="${report.testPeriod}" placeholder="예: 4주 (2026.07.01 ~ 2026.07.28)">
+        </label>
+
+        <label class="col-6">
+            시험 대상 / 피험자
+            <input name="subjectCount" th:value="${report.subjectCount}" placeholder="예: 22명 (만 20~55세 성인 여성)">
+        </label>
+        <label class="col-6">
+            피부 안전성 / 자극도
+            <input name="safetyResult" th:value="${report.safetyResult}" placeholder="예: 무자극 (피부 자극 지수 0.00)">
+        </label>
+
         <label class="col-12">
             결과 요약
             <textarea class="form-textarea-compact" name="resultSummary" th:text="${report.resultSummary}" placeholder="임상시험 핵심 결과 요약을 입력하세요"></textarea>
+        </label>
+
+        <label class="col-12">
+            임상시험 측정 결과 / 효능 데이터 (JSON 또는 줄바꿈)
+            <textarea class="form-textarea-compact" name="efficacyData" th:text="${report.efficacyData}" placeholder='예: [{"metric":"피부 보습 개선율","value":"+48.2%","period":"4주 후","significance":"p < 0.001"}] 또는 줄바꿈: 보습 개선: +48.2%'></textarea>
         </label>
 
         <!-- 결과요약 바로 밑: 시험성적서 원본 PDF 업로드 패널 -->
@@ -130,8 +176,11 @@
                     </div>
                     <div class="pdf-upload-status" th:if="${hasActiveFile}">
                         <span class="badge badge-active"><iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon>&nbsp;PDF 등록됨</span>
-                        <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/file(id=${report.id})}">
-                            <iconify-icon icon="solar:download-linear" aria-hidden="true"></iconify-icon>원본 PDF 다운로드
+                        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('admin-inline-pdf-viewer').classList.toggle('pdf-viewer-collapsed')">
+                            <iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>미리보기 토글
+                        </button>
+                        <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/file(id=${report.id})}" target="_blank" rel="noopener">
+                            <iconify-icon icon="solar:download-linear" aria-hidden="true"></iconify-icon>다운로드
                         </a>
                     </div>
                 </div>
@@ -146,6 +195,15 @@
                     </button>
                 </div>
                 <p class="form-help" th:unless="${hasActiveFile}" style="margin:2px 0 0;">등록된 원본 PDF 파일이 없습니다.</p>
+
+                <!-- PDF 인라인 미리보기 프레임 (등록된 경우) -->
+                <div class="pdf-viewer-wrapper pdf-viewer-collapsed" id="admin-inline-pdf-viewer" th:if="${hasActiveFile}" style="margin-top:14px;">
+                    <div class="pdf-viewer-header">
+                        <span class="pdf-viewer-header-title">PDF 본문 미리보기</span>
+                        <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/file(id=${report.id})}" target="_blank" rel="noopener">새 창으로 전체보기</a>
+                    </div>
+                    <iframe class="pdf-viewer-frame" style="height:460px;" th:src="@{/reports/{id}/file(id=${report.id})}" title="PDF 미리보기"></iframe>
+                </div>
             </div>
         </div>
 

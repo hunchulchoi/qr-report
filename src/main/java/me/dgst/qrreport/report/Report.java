@@ -52,6 +52,21 @@ public class Report {
     @Column(name = "result_summary")
     private String resultSummary;
 
+    @Column(name = "test_institution")
+    private String testInstitution;
+
+    @Column(name = "test_period")
+    private String testPeriod;
+
+    @Column(name = "subject_count")
+    private String subjectCount;
+
+    @Column(name = "safety_result")
+    private String safetyResult;
+
+    @Column(name = "efficacy_data", columnDefinition = "TEXT")
+    private String efficacyData;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status = Status.DRAFT;
@@ -74,6 +89,7 @@ public class Report {
     Report(Organization organization, CreateReportCommand command) {
         this.organization = organization;
         apply(command.reportNumber(), command.productName(), command.testName(), command.testDate(), command.resultSummary(),
+                command.testInstitution(), command.testPeriod(), command.subjectCount(), command.safetyResult(), command.efficacyData(),
                 command.status(), command.publicPdfEnabled());
     }
 
@@ -105,6 +121,26 @@ public class Report {
         return resultSummary;
     }
 
+    public String getTestInstitution() {
+        return testInstitution;
+    }
+
+    public String getTestPeriod() {
+        return testPeriod;
+    }
+
+    public String getSubjectCount() {
+        return subjectCount;
+    }
+
+    public String getSafetyResult() {
+        return safetyResult;
+    }
+
+    public String getEfficacyData() {
+        return efficacyData;
+    }
+
     public Status getStatus() {
         return status;
     }
@@ -123,6 +159,7 @@ public class Report {
 
     void update(UpdateReportCommand command) {
         apply(command.reportNumber(), command.productName(), command.testName(), command.testDate(), command.resultSummary(),
+                command.testInstitution(), command.testPeriod(), command.subjectCount(), command.safetyResult(), command.efficacyData(),
                 command.status(), command.publicPdfEnabled());
     }
 
@@ -132,6 +169,11 @@ public class Report {
             String testName,
             LocalDate testDate,
             String resultSummary,
+            String testInstitution,
+            String testPeriod,
+            String subjectCount,
+            String safetyResult,
+            String efficacyData,
             Status status,
             boolean publicPdfEnabled) {
         this.reportNumber = reportNumber;
@@ -139,6 +181,11 @@ public class Report {
         this.testName = testName;
         this.testDate = testDate;
         this.resultSummary = resultSummary;
+        this.testInstitution = testInstitution;
+        this.testPeriod = testPeriod;
+        this.subjectCount = subjectCount;
+        this.safetyResult = safetyResult;
+        this.efficacyData = efficacyData;
         this.status = status;
         this.publicPdfEnabled = publicPdfEnabled;
     }

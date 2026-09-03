@@ -50,11 +50,61 @@ class QrImageRendererTest {
         assertThat(decode(image)).isEqualTo(URL);
     }
 
+    @Test
+    void largePngKeepsHeaderTitleAndSubtitleInSeparateTextBands() throws Exception {
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(renderer.png(URL, 1024, TITLE, SUBTITLE)));
+
+        assertThat(headerTextBands(image)).isEqualTo(2);
+        assertThat(headerContainsReportTitleInk(image)).isFalse();
+        assertThat(decode(image)).isEqualTo(URL);
+    }
+
     private static boolean containsBrandBlue(BufferedImage image) {
         int brand = 0xFF2563EB;
         for (int y = 0; y < image.getHeight(); y += 4) {
             for (int x = 0; x < image.getWidth(); x += 4) {
                 if ((image.getRGB(x, y) & 0x00FFFFFF) == (brand & 0x00FFFFFF)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static int headerTextBands(BufferedImage image) {
+        int brand = 0x2563EB;
+        int bands = 0;
+        boolean insideBand = false;
+        int blankRows = 3;
+        for (int y = 16; y < image.getWidth() / 6; y++) {
+            int textPixels = 0;
+            for (int x = 76; x < image.getWidth() - 24; x++) {
+                if ((image.getRGB(x, y) & 0x00FFFFFF) != brand) {
+                    textPixels++;
+                }
+            }
+            if (textPixels > 5) {
+                if (!insideBand && blankRows >= 3) {
+                    bands++;
+                }
+                insideBand = true;
+                blankRows = 0;
+            } else if (insideBand) {
+                blankRows++;
+                if (blankRows >= 3) {
+                    insideBand = false;
+                }
+            }
+        }
+        return bands;
+    }
+
+    private static boolean headerContainsReportTitleInk(BufferedImage image) {
+        int ink = 0x172033;
+        int headerBottom = Math.max(image.getWidth() / 6, 88) + 20;
+        for (int y = 12; y < headerBottom; y++) {
+            for (int x = 76; x < image.getWidth() - 24; x++) {
+                if ((image.getRGB(x, y) & 0x00FFFFFF) == ink) {
                     return true;
                 }
             }

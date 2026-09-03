@@ -66,21 +66,23 @@ public class QrImageRenderer {
         g.setColor(BRAND);
         g.fill(new RoundRectangle2D.Float(12, 12, layout.width - 24, layout.headerH + 8, 36, 36));
         g.fillRect(12, layout.headerH - 8, layout.width - 24, 28);
-        drawBrandMark(g, 32, 28, 36);
-        g.setFont(titleFont.deriveFont(Math.max(16f, pixels / 22f)));
+        HeaderLayout header = headerLayout(layout, pixels);
+        drawBrandMark(g, header.iconX, header.iconY, header.iconSize);
+        g.setFont(titleFont.deriveFont((float) header.titleFontSize));
         g.setColor(Color.WHITE);
-        g.drawString("임상보고서 QR 플랫폼", 80, 52);
-        g.setFont(bodyFont.deriveFont(Math.max(12f, pixels / 32f)));
-        g.drawString("공인 시험성적서 검증", 80, 74);
+        g.drawString("임상보고서 QR 플랫폼", header.textX, header.titleBaseline);
+        g.setFont(bodyFont.deriveFont((float) header.subtitleFontSize));
+        g.setColor(new Color(0xDBEAFE));
+        g.drawString("공인 시험성적서 검증", header.textX, header.subtitleBaseline);
 
-        int textY = layout.headerH + Math.max(28, pixels / 18);
+        ContentLayout content = contentLayout(layout, pixels);
         g.setColor(INK);
-        g.setFont(titleFont.deriveFont(Math.max(18f, pixels / 16f)));
-        drawCentered(g, firstNonBlank(title, "임상시험 보고서"), layout.width, textY);
+        g.setFont(titleFont.deriveFont((float) content.titleFontSize));
+        drawCentered(g, firstNonBlank(title, "임상시험 보고서"), layout.width, content.titleBaseline);
         g.setColor(MUTED);
-        g.setFont(bodyFont.deriveFont(Math.max(13f, pixels / 24f)));
+        g.setFont(bodyFont.deriveFont((float) content.subtitleFontSize));
         if (subtitle != null && !subtitle.isBlank()) {
-            drawCentered(g, subtitle, layout.width, textY + Math.max(22, pixels / 18));
+            drawCentered(g, subtitle, layout.width, content.subtitleBaseline);
         }
 
         drawQr(g, matrix, layout.qrX, layout.qrY, layout.qrSize);
@@ -128,6 +130,8 @@ public class QrImageRenderer {
         String safeTitle = escape(firstNonBlank(title, "임상시험 보고서"));
         String safeSubtitle = subtitle == null ? "" : escape(subtitle);
         String safeUrl = escape(url);
+        HeaderLayout header = headerLayout(layout, pixels);
+        ContentLayout content = contentLayout(layout, pixels);
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
                 + "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " + layout.width + " " + layout.height
                 + "\" width=\"" + layout.width + "\" height=\"" + layout.height + "\">"
@@ -136,17 +140,20 @@ public class QrImageRenderer {
                 + "\" rx=\"36\" fill=\"#ffffff\"/>"
                 + "<path d=\"M12 48c0-19.882 16.118-36 36-36h" + (layout.width - 96)
                 + "c19.882 0 36 16.118 36 36v" + layout.headerH + "H12z\" fill=\"#2563eb\"/>"
-                + "<circle cx=\"50\" cy=\"50\" r=\"18\" fill=\"#ffffff\"/>"
-                + "<text x=\"50\" y=\"56\" text-anchor=\"middle\" font-size=\"18\" font-family=\"Pretendard, sans-serif\" font-weight=\"700\" fill=\"#2563eb\">Q</text>"
-                + "<text x=\"80\" y=\"48\" font-size=\"" + Math.max(16, pixels / 22)
+                + "<circle cx=\"" + (header.iconX + header.iconSize / 2d) + "\" cy=\"" + (header.iconY + header.iconSize / 2d)
+                + "\" r=\"" + (header.iconSize / 2d) + "\" fill=\"#ffffff\"/>"
+                + "<text x=\"" + (header.iconX + header.iconSize / 2d) + "\" y=\"" + (header.iconY + header.iconSize * 0.68)
+                + "\" text-anchor=\"middle\" font-size=\"" + (header.iconSize * 0.55)
+                + "\" font-family=\"Pretendard, sans-serif\" font-weight=\"700\" fill=\"#2563eb\">Q</text>"
+                + "<text x=\"" + header.textX + "\" y=\"" + header.titleBaseline + "\" font-size=\"" + header.titleFontSize
                 + "\" font-family=\"Pretendard, sans-serif\" font-weight=\"700\" fill=\"#ffffff\">임상보고서 QR 플랫폼</text>"
-                + "<text x=\"80\" y=\"70\" font-size=\"" + Math.max(12, pixels / 32)
+                + "<text x=\"" + header.textX + "\" y=\"" + header.subtitleBaseline + "\" font-size=\"" + header.subtitleFontSize
                 + "\" font-family=\"Pretendard, sans-serif\" fill=\"#dbeafe\">공인 시험성적서 검증</text>"
-                + "<text x=\"" + (layout.width / 2) + "\" y=\"" + (layout.headerH + 28)
-                + "\" text-anchor=\"middle\" font-size=\"" + Math.max(18, pixels / 16)
+                + "<text x=\"" + (layout.width / 2) + "\" y=\"" + content.titleBaseline
+                + "\" text-anchor=\"middle\" font-size=\"" + content.titleFontSize
                 + "\" font-family=\"Pretendard, sans-serif\" font-weight=\"700\" fill=\"#172033\">" + safeTitle + "</text>"
-                + (safeSubtitle.isEmpty() ? "" : "<text x=\"" + (layout.width / 2) + "\" y=\"" + (layout.headerH + 28 + Math.max(22, pixels / 18))
-                + "\" text-anchor=\"middle\" font-size=\"" + Math.max(13, pixels / 24)
+                + (safeSubtitle.isEmpty() ? "" : "<text x=\"" + (layout.width / 2) + "\" y=\"" + content.subtitleBaseline
+                + "\" text-anchor=\"middle\" font-size=\"" + content.subtitleFontSize
                 + "\" font-family=\"Pretendard, sans-serif\" fill=\"#64748b\">" + safeSubtitle + "</text>")
                 + finderSvg(matrix, ox, oy, cell, modules)
                 + "<path fill=\"#1d4ed8\" d=\"" + modulesPath + "\"/>"
@@ -288,12 +295,45 @@ public class QrImageRenderer {
         int width = Math.max(pixels, 320);
         int pad = Math.max(width / 14, 28);
         int headerH = Math.max(width / 6, 88);
-        int titleBlock = Math.max(width / 8, 56);
+        int titleBlock = Math.max(width / 5, 100);
         int qrSize = width - pad * 2;
         int footerH = Math.max(width / 5, 108);
         int qrY = headerH + titleBlock;
         int height = qrY + qrSize + footerH;
         return new Layout(width, height, pad, headerH, pad, qrY, qrSize, footerH);
+    }
+
+    private static HeaderLayout headerLayout(Layout layout, int pixels) {
+        int headerTop = 12;
+        int headerHeight = layout.headerH + 8;
+        int iconSize = Math.min(48, Math.max(36, pixels / 22));
+        int iconX = 32;
+        int iconY = headerTop + (headerHeight - iconSize) / 2;
+        int titleFontSize = Math.min(32, Math.max(16, pixels / 28));
+        int subtitleFontSize = Math.min(18, Math.max(12, pixels / 48));
+        int gap = Math.max(8, titleFontSize / 3);
+        int textBlockHeight = titleFontSize + gap + subtitleFontSize;
+        int textTop = headerTop + (headerHeight - textBlockHeight) / 2;
+        return new HeaderLayout(
+                iconX,
+                iconY,
+                iconSize,
+                iconX + iconSize + 16,
+                textTop + titleFontSize,
+                textTop + titleFontSize + gap + subtitleFontSize,
+                titleFontSize,
+                subtitleFontSize);
+    }
+
+    private static ContentLayout contentLayout(Layout layout, int pixels) {
+        int titleFontSize = Math.max(18, pixels / 16);
+        int subtitleFontSize = Math.max(13, pixels / 24);
+        int headerBottom = layout.headerH + 20;
+        int topGap = Math.max(16, pixels / 48);
+        int lineGap = Math.max(10, pixels / 64);
+        int titleBaseline = headerBottom + topGap + titleFontSize;
+        int subtitleBaseline = titleBaseline + lineGap + subtitleFontSize;
+        return new ContentLayout(titleBaseline, subtitleBaseline, titleFontSize, subtitleFontSize);
     }
 
     private BitMatrix matrix(String url) {
@@ -333,5 +373,23 @@ public class QrImageRenderer {
     }
 
     private record Layout(int width, int height, int pad, int headerH, int qrX, int qrY, int qrSize, int footerH) {
+    }
+
+    private record HeaderLayout(
+            int iconX,
+            int iconY,
+            int iconSize,
+            int textX,
+            int titleBaseline,
+            int subtitleBaseline,
+            int titleFontSize,
+            int subtitleFontSize) {
+    }
+
+    private record ContentLayout(
+            int titleBaseline,
+            int subtitleBaseline,
+            int titleFontSize,
+            int subtitleFontSize) {
     }
 }

@@ -220,6 +220,29 @@ h2 { font-size:17px; font-weight:700; letter-spacing:-.018em; line-height:1.45; 
   .tab-list { overflow-x:auto; padding-bottom:4px; }
   .qr-panel-layout { flex-direction:column-reverse; align-items:stretch; }
 }
+/* Clinical Trial Data & Metrics Display */
+.clinical-section { margin-top:20px; }
+.metric-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:18px; }
+.metric-card { background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:4px; }
+.metric-card-primary { background:linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border-color:#bfdbfe; }
+.metric-label { font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; }
+.metric-value { font-size:17px; font-weight:800; color:var(--ink); line-height:1.2; word-break:break-word; }
+.metric-value.highlight { color:#0284c7; font-size:20px; }
+.metric-sub { font-size:11px; color:var(--muted); }
+
+.clinical-data-table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; }
+.clinical-data-table th, .clinical-data-table td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); }
+.clinical-data-table th { background:#f8fafc; font-weight:700; color:var(--ink); font-size:12.5px; }
+.clinical-badge-val { font-weight:800; color:#0369a1; background:#e0f2fe; padding:2px 8px; border-radius:6px; font-size:13px; display:inline-block; }
+
+/* Inline PDF Viewer Component */
+.pdf-viewer-wrapper { margin-top:16px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 4px 12px rgba(0,0,0,.04); }
+.pdf-viewer-header { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; background:#f8fafc; border-bottom:1px solid var(--line); flex-wrap:wrap; gap:10px; }
+.pdf-viewer-header-title { font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:6px; color:var(--ink); }
+.pdf-viewer-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.pdf-viewer-frame { width:100%; height:580px; border:0; display:block; background:#525659; }
+.pdf-viewer-collapsed .pdf-viewer-frame { display:none; }
+
 .section-heading { margin:32px 0 12px; }
 .icon-link { display:inline-flex; gap:6px; align-items:center; }
 .icon-link iconify-icon,.primary-nav iconify-icon { font-size:18px; }

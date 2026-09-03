@@ -12,6 +12,7 @@ import me.dgst.qrreport.audit.AuditAction;
 import me.dgst.qrreport.audit.AuditService;
 import me.dgst.qrreport.auth.AppUserPrincipal;
 import me.dgst.qrreport.auth.UserRole;
+import me.dgst.qrreport.report.EfficacyMetric;
 import me.dgst.qrreport.report.Report;
 import me.dgst.qrreport.report.ReportRepository;
 import me.dgst.qrreport.storage.ObjectStorage;
@@ -132,6 +133,8 @@ public class QrService {
         boolean hasPublicPdf = report.isPublicPdfEnabled() && activeObjectKey(report.getId()).isPresent();
         PublicReportView view = new PublicReportView(
                 report.getTestName(), report.getReportNumber(), report.getProductName(), report.getTestDate(), report.getResultSummary(),
+                report.getTestInstitution(), report.getTestPeriod(), report.getSubjectCount(), report.getSafetyResult(), report.getEfficacyData(),
+                EfficacyMetric.parse(report.getEfficacyData()),
                 report.getOrganization().getName(),
                 report.getOrganization().hasLogo() ? "/organization-logos/" + report.getOrganization().getId() : null,
                 hasPublicPdf ? publicPdfPath(qrCode.getPublicToken()) : null);
@@ -230,9 +233,27 @@ record PublicReportView(
         String productName,
         java.time.LocalDate testDate,
         String resultSummary,
+        String testInstitution,
+        String testPeriod,
+        String subjectCount,
+        String safetyResult,
+        String efficacyData,
+        java.util.List<me.dgst.qrreport.report.EfficacyMetric> efficacyMetrics,
         String organizationName,
         String organizationLogoUrl,
         String pdfUrl) {
+
+    PublicReportView(
+            String testName,
+            String reportNumber,
+            String productName,
+            java.time.LocalDate testDate,
+            String resultSummary,
+            String organizationName,
+            String organizationLogoUrl,
+            String pdfUrl) {
+        this(testName, reportNumber, productName, testDate, resultSummary, null, null, null, null, null, java.util.List.of(), organizationName, organizationLogoUrl, pdfUrl);
+    }
 }
 
 final class QrNotFoundException extends IllegalArgumentException {

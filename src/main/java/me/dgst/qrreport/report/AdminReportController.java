@@ -76,6 +76,11 @@ public class AdminReportController {
             @RequestParam String testName,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate testDate,
             @RequestParam(required = false) String resultSummary,
+            @RequestParam(required = false) String testInstitution,
+            @RequestParam(required = false) String testPeriod,
+            @RequestParam(required = false) String subjectCount,
+            @RequestParam(required = false) String safetyResult,
+            @RequestParam(required = false) String efficacyData,
             @RequestParam(defaultValue = "ACTIVE") Report.Status status,
             @RequestParam(defaultValue = "false") boolean publicPdfEnabled,
             @AuthenticationPrincipal AppUserPrincipal principal,
@@ -83,19 +88,23 @@ public class AdminReportController {
             HttpServletResponse response) {
         try {
             UUID reportId = reportService.create(new CreateReportCommand(
-                    organizationId, reportNumber, productName, testName, testDate, resultSummary, status, publicPdfEnabled));
+                    organizationId, reportNumber, productName, testName, testDate, resultSummary,
+                    testInstitution, testPeriod, subjectCount, safetyResult, efficacyData,
+                    status, publicPdfEnabled));
             if (principal != null) {
                 qrService.issue(reportId, principal);
             }
             return "redirect:/admin/reports/" + reportId;
         } catch (DuplicateReportNumberException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            addCreateFormModel(model, organizationId, reportNumber, productName, testName, testDate, resultSummary, status, publicPdfEnabled);
+            addCreateFormModel(model, organizationId, reportNumber, productName, testName, testDate, resultSummary,
+                    testInstitution, testPeriod, subjectCount, safetyResult, efficacyData, status, publicPdfEnabled);
             model.addAttribute("reportNumberError", "이미 사용 중인 보고서 번호입니다.");
             return "admin/reports/form";
         } catch (ReportValidationException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            addCreateFormModel(model, organizationId, reportNumber, productName, testName, testDate, resultSummary, status, publicPdfEnabled);
+            addCreateFormModel(model, organizationId, reportNumber, productName, testName, testDate, resultSummary,
+                    testInstitution, testPeriod, subjectCount, safetyResult, efficacyData, status, publicPdfEnabled);
             model.addAttribute("error", exception.getMessage());
             return "admin/reports/form";
         }
@@ -124,6 +133,11 @@ public class AdminReportController {
             @RequestParam String testName,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate testDate,
             @RequestParam(required = false) String resultSummary,
+            @RequestParam(required = false) String testInstitution,
+            @RequestParam(required = false) String testPeriod,
+            @RequestParam(required = false) String subjectCount,
+            @RequestParam(required = false) String safetyResult,
+            @RequestParam(required = false) String efficacyData,
             @RequestParam(defaultValue = "ACTIVE") Report.Status status,
             @RequestParam(defaultValue = "false") boolean publicPdfEnabled,
             @AuthenticationPrincipal AppUserPrincipal principal,
@@ -131,7 +145,9 @@ public class AdminReportController {
             HttpServletResponse response) {
         try {
             reportService.update(reportId, new UpdateReportCommand(
-                    reportNumber, productName, testName, testDate, resultSummary, status, publicPdfEnabled));
+                    reportNumber, productName, testName, testDate, resultSummary,
+                    testInstitution, testPeriod, subjectCount, safetyResult, efficacyData,
+                    status, publicPdfEnabled));
             return "redirect:/admin/reports/" + reportId;
         } catch (DuplicateReportNumberException exception) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
@@ -186,6 +202,11 @@ public class AdminReportController {
             String testName,
             LocalDate testDate,
             String resultSummary,
+            String testInstitution,
+            String testPeriod,
+            String subjectCount,
+            String safetyResult,
+            String efficacyData,
             Report.Status status,
             boolean publicPdfEnabled) {
         model.addAttribute("organizations", organizationService.findAll());
@@ -196,6 +217,11 @@ public class AdminReportController {
         model.addAttribute("submittedTestName", testName);
         model.addAttribute("submittedTestDate", testDate);
         model.addAttribute("submittedResultSummary", resultSummary);
+        model.addAttribute("submittedTestInstitution", testInstitution);
+        model.addAttribute("submittedTestPeriod", testPeriod);
+        model.addAttribute("submittedSubjectCount", subjectCount);
+        model.addAttribute("submittedSafetyResult", safetyResult);
+        model.addAttribute("submittedEfficacyData", efficacyData);
         model.addAttribute("submittedStatus", status);
         model.addAttribute("submittedPublicPdfEnabled", publicPdfEnabled);
     }

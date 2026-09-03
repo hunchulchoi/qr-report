@@ -20,12 +20,42 @@
     <div class="public-organization" th:if="${report.organizationLogoUrl != null}">
         <img th:src="${report.organizationLogoUrl}" th:alt="${report.organizationName} + ' 로고'">
     </div>
-    <span class="badge badge-active">검증 완료</span>
-    <button id="guide-help-btn" class="btn btn-outline btn-guide-pulse" type="button" aria-label="화면 사용법 보기">
-        <iconify-icon icon="solar:book-bookmark-minimalistic-linear" aria-hidden="true"></iconify-icon>
-        <span>사용법 보기</span>
-    </button>
-    <h1 id="report-title" th:text="${report.productName}">제품명</h1>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span class="badge badge-active"><iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon>&nbsp;공인 시험 검증 완료</span>
+        <button id="guide-help-btn" class="btn btn-outline btn-guide-pulse" type="button" aria-label="화면 사용법 보기">
+            <iconify-icon icon="solar:book-bookmark-minimalistic-linear" aria-hidden="true"></iconify-icon>
+            <span>사용법 보기</span>
+        </button>
+    </div>
+
+    <h1 id="report-title" th:text="${report.productName}" style="margin-top:14px;">제품명</h1>
+    <p class="mono" style="color:var(--muted); font-size:13.5px; margin:0 0 16px;">보고서 번호: <span th:text="${report.reportNumber}">PNK-2026-001</span> · 고객사: <span th:text="${report.organizationName}">고객사</span></p>
+
+    <!-- 임상시험 핵심 지표 카드 -->
+    <div class="metric-grid" th:if="${report.subjectCount != null or report.testPeriod != null or report.safetyResult != null or !#lists.isEmpty(report.efficacyMetrics)}">
+        <div class="metric-card" th:if="${report.subjectCount != null and !#strings.isEmpty(report.subjectCount)}">
+            <span class="metric-label">시험 대상 / 피험자</span>
+            <span class="metric-value" th:text="${report.subjectCount}">22명</span>
+            <span class="metric-sub">인체적용시험</span>
+        </div>
+        <div class="metric-card" th:if="${report.testPeriod != null and !#strings.isEmpty(report.testPeriod)}">
+            <span class="metric-label">시험 기간</span>
+            <span class="metric-value" th:text="${report.testPeriod}">4주</span>
+            <span class="metric-sub" th:text="${report.testDate != null ? '기준일: ' + report.testDate : '기간'}">기준일</span>
+        </div>
+        <div class="metric-card metric-card-primary" th:if="${report.safetyResult != null and !#strings.isEmpty(report.safetyResult)}">
+            <span class="metric-label">피부 안전성</span>
+            <span class="metric-value highlight" th:text="${report.safetyResult}">무자극</span>
+            <span class="metric-sub">피부 첩포 안전성 평가</span>
+        </div>
+        <div class="metric-card" th:if="${report.testInstitution != null and !#strings.isEmpty(report.testInstitution)}">
+            <span class="metric-label">공인 시험기관</span>
+            <span class="metric-value" th:text="${report.testInstitution}">피부임상연구센터</span>
+            <span class="metric-sub">공인 평가기관</span>
+        </div>
+    </div>
+
+    <!-- 기본 정보 DL (투어 가이드 타겟 유지) -->
     <dl class="report-details" id="public-product-info">
         <dt>시험명</dt><dd th:text="${report.testName}"></dd>
         <dt>보고서 번호</dt><dd class="mono" th:text="${report.reportNumber}"></dd>
@@ -34,8 +64,53 @@
         <dt>결과 요약</dt><dd id="public-summary-card" th:text="${report.resultSummary}"></dd>
         <dt>고객사</dt><dd th:text="${report.organizationName}"></dd>
     </dl>
-    <div id="public-pdf-section" th:if="${report.pdfUrl != null}">
-        <a class="btn btn-primary" th:href="${report.pdfUrl}"><iconify-icon icon="solar:file-download-linear" aria-hidden="true"></iconify-icon>공인 시험성적서 원본 PDF 확인</a>
+
+    <!-- 효능 평가 측정 데이터 테이블 -->
+    <div class="clinical-section" th:if="${!#lists.isEmpty(report.efficacyMetrics)}">
+        <h2 style="font-size:15px; font-weight:700; margin:0 0 10px; color:var(--ink);">주요 임상시험 측정 결과</h2>
+        <div class="table-scroll">
+            <table class="clinical-data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">평가 항목</th>
+                        <th scope="col">측정 시점</th>
+                        <th scope="col">개선율 / 결과</th>
+                        <th scope="col">유의성 (p-value)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="metric : ${report.efficacyMetrics}">
+                        <td th:text="${metric.metric}">피부 보습도 개선</td>
+                        <td class="mono" th:text="${metric.period ?: '사용 후'}">4주 후</td>
+                        <td><span class="clinical-badge-val" th:text="${metric.value}">+48.2%</span></td>
+                        <td class="mono" style="color:var(--muted);" th:text="${metric.significance ?: '-'}">p &lt; 0.001</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 공인 시험성적서 원본 PDF 인라인 미리보기 & 다운로드 -->
+    <div id="public-pdf-section" th:if="${report.pdfUrl != null}" style="margin-top:24px;">
+        <div class="pdf-viewer-wrapper" id="public-pdf-viewer">
+            <div class="pdf-viewer-header">
+                <span class="pdf-viewer-header-title">
+                    <iconify-icon icon="solar:document-text-bold" aria-hidden="true"></iconify-icon>
+                    공인 시험성적서 원본 PDF
+                </span>
+                <div class="pdf-viewer-actions">
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-pdf" onclick="document.getElementById('public-pdf-viewer').classList.toggle('pdf-viewer-collapsed')">
+                        <iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>
+                        <span>미리보기 접기/펼치기</span>
+                    </button>
+                    <a class="btn btn-primary btn-sm" th:href="${report.pdfUrl}" target="_blank" rel="noopener">
+                        <iconify-icon icon="solar:file-download-linear" aria-hidden="true"></iconify-icon>
+                        <span>PDF 다운로드</span>
+                    </a>
+                </div>
+            </div>
+            <iframe class="pdf-viewer-frame" th:src="${report.pdfUrl}" title="공인 시험성적서 원본 PDF 미리보기"></iframe>
+        </div>
     </div>
     </section>
 </main>

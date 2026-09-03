@@ -114,8 +114,25 @@ record CreateReportCommand(
         String testName,
         LocalDate testDate,
         String resultSummary,
+        String testInstitution,
+        String testPeriod,
+        String subjectCount,
+        String safetyResult,
+        String efficacyData,
         Report.Status status,
         boolean publicPdfEnabled) {
+
+    CreateReportCommand(
+            UUID organizationId,
+            String reportNumber,
+            String productName,
+            String testName,
+            LocalDate testDate,
+            String resultSummary,
+            Report.Status status,
+            boolean publicPdfEnabled) {
+        this(organizationId, reportNumber, productName, testName, testDate, resultSummary, null, null, null, null, null, status, publicPdfEnabled);
+    }
 }
 
 record UpdateReportCommand(
@@ -124,8 +141,24 @@ record UpdateReportCommand(
         String testName,
         LocalDate testDate,
         String resultSummary,
+        String testInstitution,
+        String testPeriod,
+        String subjectCount,
+        String safetyResult,
+        String efficacyData,
         Report.Status status,
         boolean publicPdfEnabled) {
+
+    UpdateReportCommand(
+            String reportNumber,
+            String productName,
+            String testName,
+            LocalDate testDate,
+            String resultSummary,
+            Report.Status status,
+            boolean publicPdfEnabled) {
+        this(reportNumber, productName, testName, testDate, resultSummary, null, null, null, null, null, status, publicPdfEnabled);
+    }
 }
 
 final class ReportNotFoundException extends IllegalArgumentException {

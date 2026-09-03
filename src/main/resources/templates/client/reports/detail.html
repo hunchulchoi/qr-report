@@ -8,7 +8,94 @@
 <section aria-labelledby="page-title" data-tour-page="client-report-detail">
     <div class="page-heading"><div><a class="icon-link" th:href="@{/client/reports}"><iconify-icon icon="solar:arrow-left-linear" aria-hidden="true"></iconify-icon>내 보고서 목록</a><h1 id="page-title" th:text="${report.productName}">제품명</h1><p class="mono" th:text="${report.reportNumber}">R-001</p></div>
         <div class="action-group" id="client-download-actions"><a class="btn btn-primary btn-client-qr-download" th:if="${hasActiveFile}" th:href="@{/reports/{id}/file(id=${report.id})}"><iconify-icon icon="solar:file-download-linear" aria-hidden="true"></iconify-icon>원본 PDF 다운로드</a><a class="btn btn-outline btn-client-qr-download" th:if="${hasActiveQr}" th:href="@{/reports/{id}/qr.png(id=${report.id})}"><iconify-icon icon="solar:download-linear" aria-hidden="true"></iconify-icon>QR PNG 다운로드</a><a class="btn btn-outline btn-client-qr-download" th:if="${hasActiveQr}" th:href="@{/reports/{id}/qr.svg(id=${report.id})}"><iconify-icon icon="solar:download-linear" aria-hidden="true"></iconify-icon>QR SVG 다운로드</a></div></div>
-    <section class="card" id="client-report-summary" aria-labelledby="summary-title"><div class="card-heading"><h2 id="summary-title">임상시험 상세 정보</h2></div><table class="responsive-table"><caption class="sr-only">임상시험 보고서 상세</caption><tbody><tr><th scope="row">제품명</th><td data-label="제품명" th:text="${report.productName}">제품</td></tr><tr><th scope="row">시험명</th><td data-label="시험명" th:text="${report.testName}">시험</td></tr><tr><th scope="row">시험일</th><td data-label="시험일" th:text="${report.testDate ?: '미지정'}">2026-08-28</td></tr><tr><th scope="row">결과 요약</th><td data-label="결과 요약" th:text="${report.resultSummary ?: '등록된 요약 정보가 없습니다.'}">결과</td></tr></tbody></table></section>
+    <!-- 임상시험 핵심 지표 카드 -->
+    <div class="metric-grid" th:if="${report.subjectCount != null or report.testPeriod != null or report.safetyResult != null or !#lists.isEmpty(report.efficacyMetrics)}">
+        <div class="metric-card" th:if="${report.subjectCount != null and !#strings.isEmpty(report.subjectCount)}">
+            <span class="metric-label">시험 대상 / 피험자</span>
+            <span class="metric-value" th:text="${report.subjectCount}">22명</span>
+            <span class="metric-sub">인체적용시험</span>
+        </div>
+        <div class="metric-card" th:if="${report.testPeriod != null and !#strings.isEmpty(report.testPeriod)}">
+            <span class="metric-label">시험 기간</span>
+            <span class="metric-value" th:text="${report.testPeriod}">4주</span>
+            <span class="metric-sub" th:text="${report.testDate != null ? '기준일: ' + report.testDate : '기간'}">기준일</span>
+        </div>
+        <div class="metric-card metric-card-primary" th:if="${report.safetyResult != null and !#strings.isEmpty(report.safetyResult)}">
+            <span class="metric-label">피부 안전성</span>
+            <span class="metric-value highlight" th:text="${report.safetyResult}">무자극</span>
+            <span class="metric-sub">피부 첩포 안전성 평가</span>
+        </div>
+        <div class="metric-card" th:if="${report.testInstitution != null and !#strings.isEmpty(report.testInstitution)}">
+            <span class="metric-label">공인 시험기관</span>
+            <span class="metric-value" th:text="${report.testInstitution}">피부임상연구센터</span>
+            <span class="metric-sub">공인 평가기관</span>
+        </div>
+    </div>
+
+    <section class="card" id="client-report-summary" aria-labelledby="summary-title">
+        <div class="card-heading"><h2 id="summary-title">임상시험 상세 정보</h2></div>
+        <table class="responsive-table">
+            <caption class="sr-only">임상시험 보고서 상세</caption>
+            <tbody>
+                <tr><th scope="row">제품명</th><td data-label="제품명" th:text="${report.productName}">제품</td></tr>
+                <tr><th scope="row">시험명</th><td data-label="시험명" th:text="${report.testName}">시험</td></tr>
+                <tr><th scope="row">시험일</th><td data-label="시험일" th:text="${report.testDate ?: '미지정'}">2026-08-28</td></tr>
+                <tr th:if="${report.testInstitution != null and !#strings.isEmpty(report.testInstitution)}"><th scope="row">시험 기관</th><td data-label="시험 기관" th:text="${report.testInstitution}">시험기관</td></tr>
+                <tr th:if="${report.testPeriod != null and !#strings.isEmpty(report.testPeriod)}"><th scope="row">시험 기간</th><td data-label="시험 기간" th:text="${report.testPeriod}">시험기간</td></tr>
+                <tr th:if="${report.subjectCount != null and !#strings.isEmpty(report.subjectCount)}"><th scope="row">피험자 정보</th><td data-label="피험자 정보" th:text="${report.subjectCount}">피험자수</td></tr>
+                <tr th:if="${report.safetyResult != null and !#strings.isEmpty(report.safetyResult)}"><th scope="row">피부 안전성</th><td data-label="피부 안전성" th:text="${report.safetyResult}">안전성</td></tr>
+                <tr><th scope="row">결과 요약</th><td data-label="결과 요약" th:text="${report.resultSummary ?: '등록된 요약 정보가 없습니다.'}">결과</td></tr>
+            </tbody>
+        </table>
+
+        <!-- 효능 평가 측정 데이터 테이블 -->
+        <div class="clinical-section" th:if="${!#lists.isEmpty(report.efficacyMetrics)}">
+            <h3 style="font-size:14.5px; font-weight:700; margin:16px 0 10px; color:var(--ink);">주요 임상시험 측정 결과</h3>
+            <div class="table-scroll">
+                <table class="clinical-data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">평가 항목</th>
+                            <th scope="col">측정 시점</th>
+                            <th scope="col">개선율 / 결과</th>
+                            <th scope="col">유의성 (p-value)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="metric : ${report.efficacyMetrics}">
+                            <td th:text="${metric.metric}">피부 보습도 개선</td>
+                            <td class="mono" th:text="${metric.period ?: '사용 후'}">4주 후</td>
+                            <td><span class="clinical-badge-val" th:text="${metric.value}">+48.2%</span></td>
+                            <td class="mono" style="color:var(--muted);" th:text="${metric.significance ?: '-'}">p &lt; 0.001</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 원본 PDF 인라인 미리보기 -->
+    <section class="card" th:if="${hasActiveFile}" style="margin-top:20px;">
+        <div class="pdf-viewer-wrapper" id="client-pdf-viewer">
+            <div class="pdf-viewer-header">
+                <span class="pdf-viewer-header-title">
+                    <iconify-icon icon="solar:document-text-bold" aria-hidden="true"></iconify-icon>
+                    공인 시험성적서 원본 PDF 미리보기
+                </span>
+                <div class="pdf-viewer-actions">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('client-pdf-viewer').classList.toggle('pdf-viewer-collapsed')">
+                        <iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>
+                        <span>미리보기 접기/펼치기</span>
+                    </button>
+                    <a class="btn btn-primary btn-sm" th:href="@{/reports/{id}/file(id=${report.id})}" target="_blank" rel="noopener">
+                        <iconify-icon icon="solar:file-download-linear" aria-hidden="true"></iconify-icon>
+                        <span>새 창에서 열기</span>
+                    </a>
+                </div>
+            </div>
+            <iframe class="pdf-viewer-frame" th:src="@{/reports/{id}/file(id=${report.id})}" title="공인 시험성적서 원본 PDF 미리보기"></iframe>
+        </div>
+    </section>
 </section>
 </body>
 </html>
