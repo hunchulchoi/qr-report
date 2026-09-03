@@ -63,6 +63,8 @@
     <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:add-square-linear" aria-hidden="true"></iconify-icon>등록</button></div>
 </form>
 
+<form id="report-file-form" th:if="${report != null}" method="post" enctype="multipart/form-data" th:action="@{/admin/reports/{id}/file(id=${report.id})}"></form>
+
 <form class="form-card" id="report-edit-form" th:if="${report != null}" method="post" th:action="@{/admin/reports/{id}(id=${report.id})}">
     <div class="form-meta-banner">
         <div class="form-meta-group">
@@ -113,6 +115,40 @@
             <textarea class="form-textarea-compact" name="resultSummary" th:text="${report.resultSummary}" placeholder="임상시험 핵심 결과 요약을 입력하세요"></textarea>
         </label>
 
+        <!-- 결과요약 바로 밑: 시험성적서 원본 PDF 업로드 패널 -->
+        <div class="col-12">
+            <div class="pdf-upload-panel">
+                <div class="pdf-upload-header">
+                    <div class="pdf-upload-title-wrap">
+                        <div class="pdf-upload-icon">
+                            <iconify-icon icon="solar:document-text-linear" aria-hidden="true"></iconify-icon>
+                        </div>
+                        <div>
+                            <span class="pdf-upload-title">시험성적서 원본 PDF</span>
+                            <span class="pdf-upload-sub">(최대 30MB, S3 비공개 저장소 보관)</span>
+                        </div>
+                    </div>
+                    <div class="pdf-upload-status" th:if="${hasActiveFile}">
+                        <span class="badge badge-active"><iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon>&nbsp;PDF 등록됨</span>
+                        <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/file(id=${report.id})}">
+                            <iconify-icon icon="solar:download-linear" aria-hidden="true"></iconify-icon>원본 PDF 다운로드
+                        </a>
+                    </div>
+                </div>
+
+                <div class="file-upload-row">
+                    <label class="form-field" style="flex:1; margin:0;">
+                        <span class="sr-only">PDF 파일 선택</span>
+                        <input form="report-file-form" name="file" type="file" accept="application/pdf" required>
+                    </label>
+                    <button form="report-file-form" class="btn btn-primary btn-sm" type="submit">
+                        <iconify-icon icon="solar:upload-linear" aria-hidden="true"></iconify-icon>PDF 업로드
+                    </button>
+                </div>
+                <p class="form-help" th:unless="${hasActiveFile}" style="margin:2px 0 0;">등록된 원본 PDF 파일이 없습니다.</p>
+            </div>
+        </div>
+
         <div class="col-12">
             <label class="checkbox-panel">
                 <div class="checkbox-panel-desc">
@@ -126,113 +162,156 @@
     <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:diskette-linear" aria-hidden="true"></iconify-icon>저장</button></div>
 </form>
 
-<section th:if="${report != null}" id="file-qr-section" aria-labelledby="file-qr-title">
-    <h2 class="section-heading" id="file-qr-title">PDF 및 QR</h2>
-
-    <div class="report-assets-grid">
-        <div class="asset-card">
-            <div class="asset-card-header">
-                <div class="asset-card-icon">
-                    <iconify-icon icon="solar:document-text-linear" aria-hidden="true"></iconify-icon>
-                </div>
-                <div>
-                    <h3 class="asset-card-title">시험성적서 원본 PDF</h3>
-                    <p class="asset-card-desc">S3 비공개 저장소에 보관되며 검증된 세션으로만 다운로드됩니다.</p>
-                </div>
-            </div>
-
-            <form method="post" enctype="multipart/form-data" th:action="@{/admin/reports/{id}/file(id=${report.id})}">
-                <div class="file-upload-row">
-                    <label class="form-field" style="flex:1;">
-                        PDF 파일
-                        <input name="file" type="file" accept="application/pdf" required>
-                    </label>
-                    <button class="btn btn-primary btn-sm" type="submit"><iconify-icon icon="solar:upload-linear" aria-hidden="true"></iconify-icon>PDF 업로드</button>
-                </div>
-            </form>
-
-            <div class="asset-status-row" th:if="${hasActiveFile}">
-                <span class="badge badge-active"><iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon>&nbsp;PDF 등록됨</span>
-                <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/file(id=${report.id})}">
-                    <iconify-icon icon="solar:download-linear" aria-hidden="true"></iconify-icon>원본 PDF 다운로드
-                </a>
-            </div>
-            <p class="form-help" th:unless="${hasActiveFile}">등록된 원본 PDF 파일이 없습니다. (최대 30MB)</p>
-        </div>
-
-        <div class="asset-card">
-            <div class="asset-card-header">
-                <div class="asset-card-icon asset-icon-qr">
-                    <iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>
-                </div>
-                <div>
-                    <h3 class="asset-card-title">제품 인쇄용 고정 QR</h3>
-                    <p class="asset-card-desc">제품 단상자/용기에 인쇄할 수 있는 고객사 로그인 전용 QR 코드입니다.</p>
-                </div>
-            </div>
-
-            <div>
-                <form method="post" th:action="@{/admin/reports/{id}/qr(id=${report.id})}">
-                    <button class="btn btn-outline btn-sm" type="submit"><iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>QR 발급</button>
-                </form>
-            </div>
-
-            <div th:if="${publicQrUrl != null}" id="qr-download-group" class="btn-qr-download-group">
-                <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/qr.png(id=${report.id})}">
-                    <iconify-icon icon="solar:gallery-download-linear" aria-hidden="true"></iconify-icon>QR PNG 다운로드
-                </a>
-                <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/qr.svg(id=${report.id})}">
-                    <iconify-icon icon="solar:code-linear" aria-hidden="true"></iconify-icon>QR SVG 다운로드
-                </a>
-            </div>
-            <p class="form-help" th:unless="${publicQrUrl != null}">QR 코드를 발급하면 다운로드 링크가 생성됩니다.</p>
+<!-- QR 및 열람 관리 탭 섹션 -->
+<section th:if="${report != null}" id="file-qr-section" class="qr-tabs-container" aria-labelledby="qr-section-title">
+    <div class="qr-tabs-header">
+        <h2 class="section-heading" id="qr-section-title" style="margin:0;">QR 및 열람 관리</h2>
+        <div class="tab-list" role="tablist" aria-label="QR 관리 탭">
+            <button type="button" class="tab-btn active" role="tab" id="tab-btn-qr" aria-selected="true" aria-controls="tab-pane-qr" data-tab-target="tab-pane-qr">
+                <iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>
+                <span>고정 QR 발급</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-btn-history" aria-selected="false" aria-controls="tab-pane-history" data-tab-target="tab-pane-history">
+                <iconify-icon icon="solar:history-linear" aria-hidden="true"></iconify-icon>
+                <span>QR 발급 이력</span>
+                <span class="tab-badge" th:if="${qrHistory != null and !#lists.isEmpty(qrHistory.downloads)}" th:text="${#lists.size(qrHistory.downloads)}">0</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-btn-views" aria-selected="false" aria-controls="tab-pane-views" data-tab-target="tab-pane-views">
+                <iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>
+                <span>보고서 열람 이력</span>
+                <span class="tab-badge" th:if="${viewCount > 0}" th:text="${viewCount}">0</span>
+            </button>
         </div>
     </div>
 
-    <section th:if="${qrHistory != null}" id="qr-history-section" class="form-card" aria-labelledby="qr-history-title">
-        <div class="card-heading">
-            <h3 class="section-heading" id="qr-history-title" style="margin:0;">QR 발급 이력</h3>
-            <span class="badge" th:classappend="${qrHistory.status == 'ACTIVE' ? 'badge-active' : 'badge-neutral'}" th:text="${qrHistory.status}">ACTIVE</span>
+    <!-- 탭 1: 고정 QR 발급 및 다운로드 -->
+    <div class="tab-pane active" id="tab-pane-qr" role="tabpanel" aria-labelledby="tab-btn-qr">
+        <div class="form-card qr-card-surface">
+            <div class="qr-panel-layout">
+                <div class="qr-panel-info">
+                    <div class="asset-card-header">
+                        <div class="asset-card-icon asset-icon-qr">
+                            <iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>
+                        </div>
+                        <div>
+                            <h3 class="asset-card-title">제품 인쇄용 영구 고정 QR</h3>
+                            <p class="asset-card-desc">제품 단상자/용기에 인쇄할 수 있는 고객사 로그인 전용 QR 코드입니다.</p>
+                        </div>
+                    </div>
+
+                    <div class="qr-action-bar">
+                        <form method="post" th:action="@{/admin/reports/{id}/qr(id=${report.id})}">
+                            <button class="btn btn-outline btn-sm" type="submit">
+                                <iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>
+                                <span th:text="${publicQrUrl != null ? 'QR 재발급' : 'QR 발급'}">QR 발급</span>
+                            </button>
+                        </form>
+
+                        <div th:if="${publicQrUrl != null}" id="qr-download-group" class="btn-qr-download-group">
+                            <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/qr.png(id=${report.id})}">
+                                <iconify-icon icon="solar:gallery-download-linear" aria-hidden="true"></iconify-icon>QR PNG 다운로드
+                            </a>
+                            <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/qr.svg(id=${report.id})}">
+                                <iconify-icon icon="solar:code-linear" aria-hidden="true"></iconify-icon>QR SVG 다운로드
+                            </a>
+                            <a class="btn btn-outline btn-sm btn-preview-public-qr" th:href="@{/reports/{id}/qr.png(id=${report.id})}" target="_blank" rel="noopener">
+                                <iconify-icon icon="solar:arrow-right-up-linear" aria-hidden="true"></iconify-icon>공개 QR 확인
+                            </a>
+                        </div>
+                    </div>
+                    <p class="form-help" th:unless="${publicQrUrl != null}">QR 코드를 발급하면 인쇄용 PNG/SVG 다운로드 링크와 미리보기가 생성됩니다.</p>
+                </div>
+
+                <div class="qr-panel-preview" th:if="${publicQrUrl != null}">
+                    <div class="qr-preview-frame">
+                        <img th:src="@{/reports/{id}/qr.png(id=${report.id})}" alt="발급된 고정 QR 코드 미리보기">
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="qr-history-meta">
-            <span>최초 발급 <time class="mono" th:datetime="${qrHistory.issuedAt}" th:text="${#temporals.format(qrHistory.issuedAt, 'yyyy-MM-dd HH:mm')}">2026-08-28 14:10</time></span>
-            <span>·</span>
-            <span th:text="${qrHistory.issuedByEmail ?: '삭제된 계정'}">admin@example.com</span>
-            <span>·</span>
-            <span th:text="${qrHistory.status}">ACTIVE</span>
+    </div>
+
+    <!-- 탭 2: QR 다운로드 이력 -->
+    <div class="tab-pane" id="tab-pane-history" role="tabpanel" aria-labelledby="tab-btn-history">
+        <section th:if="${qrHistory != null}" id="qr-history-section" class="form-card" aria-labelledby="qr-history-title">
+            <div class="card-heading">
+                <h3 class="section-heading" id="qr-history-title" style="margin:0;">QR 발급 이력</h3>
+                <span class="badge" th:classappend="${qrHistory.status == 'ACTIVE' ? 'badge-active' : 'badge-neutral'}" th:text="${qrHistory.status}">ACTIVE</span>
+            </div>
+            <div class="qr-history-meta">
+                <span>최초 발급 <time class="mono" th:datetime="${qrHistory.issuedAt}" th:text="${#temporals.format(qrHistory.issuedAt, 'yyyy-MM-dd HH:mm')}">2026-08-28 14:10</time></span>
+                <span>·</span>
+                <span th:text="${qrHistory.issuedByEmail ?: '삭제된 계정'}">admin@example.com</span>
+                <span>·</span>
+                <span th:text="${qrHistory.status}">ACTIVE</span>
+            </div>
+            <p th:if="${#lists.isEmpty(qrHistory.downloads)}" class="form-help">아직 다운로드 기록이 없습니다.</p>
+            <div class="table-scroll" th:unless="${#lists.isEmpty(qrHistory.downloads)}">
+                <table class="responsive-table">
+                    <caption class="sr-only">QR 다운로드 이력</caption>
+                    <thead><tr><th scope="col">일시</th><th scope="col">형식</th><th scope="col">사용자</th></tr></thead>
+                    <tbody>
+                    <tr th:each="download : ${qrHistory.downloads}">
+                        <td data-label="일시" class="mono" th:text="${#temporals.format(download.downloadedAt, 'yyyy-MM-dd HH:mm')}">2026-08-28 14:10</td>
+                        <td data-label="형식" th:text="${download.format}">PNG</td>
+                        <td data-label="사용자" th:text="${download.downloadedByEmail ?: '삭제된 계정'}">user@example.com</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <div th:unless="${qrHistory != null}" class="form-card">
+            <p class="form-help" style="margin:0;">아직 발급된 QR 코드가 없습니다. '고정 QR 발급' 탭에서 QR 코드를 먼저 발급해 주세요.</p>
         </div>
-        <p th:if="${#lists.isEmpty(qrHistory.downloads)}" class="form-help">아직 다운로드 기록이 없습니다.</p>
-        <div class="table-scroll" th:unless="${#lists.isEmpty(qrHistory.downloads)}">
-            <table class="responsive-table">
-                <caption class="sr-only">QR 다운로드 이력</caption>
-                <thead><tr><th scope="col">일시</th><th scope="col">형식</th><th scope="col">사용자</th></tr></thead>
-                <tbody>
-                <tr th:each="download : ${qrHistory.downloads}">
-                    <td data-label="일시" class="mono" th:text="${#temporals.format(download.downloadedAt, 'yyyy-MM-dd HH:mm')}">2026-08-28 14:10</td>
-                    <td data-label="형식" th:text="${download.format}">PNG</td>
-                    <td data-label="사용자" th:text="${download.downloadedByEmail ?: '삭제된 계정'}">user@example.com</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+    </div>
+
+    <!-- 탭 3: 보고서 열람 이력 -->
+    <div class="tab-pane" id="tab-pane-views" role="tabpanel" aria-labelledby="tab-btn-views">
+        <section id="report-view-history-section" class="form-card" aria-labelledby="report-view-history-title">
+            <div class="card-heading">
+                <h3 class="section-heading" id="report-view-history-title" style="margin:0;">보고서 열람 이력</h3>
+                <span class="badge badge-neutral">총 <strong th:text="${viewCount}">0</strong>회 열람</span>
+            </div>
+            <p th:if="${#lists.isEmpty(viewHistory)}" class="form-help">아직 고객사의 보고서 열람 기록이 없습니다.</p>
+            <div class="table-scroll" th:unless="${#lists.isEmpty(viewHistory)}">
+                <table class="responsive-table">
+                    <caption class="sr-only">보고서 열람 이력</caption>
+                    <thead><tr><th scope="col">일시</th><th scope="col">고객사</th><th scope="col">사용자</th><th scope="col">IP 주소</th></tr></thead>
+                    <tbody><tr th:each="view : ${viewHistory}">
+                        <td data-label="일시" class="mono" th:text="${#temporals.format(view.viewedAt, 'yyyy-MM-dd HH:mm:ss')}">2026-09-03 14:10:00</td>
+                        <td data-label="고객사" th:text="${view.organizationName ?: '-'}">고객사</td>
+                        <td data-label="사용자"><span th:text="${view.viewerDisplayName ?: '삭제된 사용자'}">사용자</span><br><span class="mono" th:text="${view.viewerEmail ?: '-'}">user@example.com</span></td>
+                        <td data-label="IP 주소" class="mono" th:text="${view.ipAddress ?: '-'}">203.0.113.1</td>
+                    </tr></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
 </section>
 
-    <section th:if="${report != null}" id="report-view-history-section" class="form-card" aria-labelledby="report-view-history-title">
-        <h3 class="section-heading" id="report-view-history-title">열람 이력</h3>
-        <p>총 <strong th:text="${viewCount}">0</strong>회 열람</p>
-        <p th:if="${#lists.isEmpty(viewHistory)}" class="form-help">아직 열람 기록이 없습니다.</p>
-        <table th:unless="${#lists.isEmpty(viewHistory)}" class="responsive-table">
-            <caption class="sr-only">보고서 열람 이력</caption>
-            <thead><tr><th scope="col">일시</th><th scope="col">고객사</th><th scope="col">사용자</th><th scope="col">IP 주소</th></tr></thead>
-            <tbody><tr th:each="view : ${viewHistory}">
-                <td data-label="일시" class="mono" th:text="${#temporals.format(view.viewedAt, 'yyyy-MM-dd HH:mm:ss')}">2026-09-03 14:10:00</td>
-                <td data-label="고객사" th:text="${view.organizationName ?: '-'}">고객사</td>
-                <td data-label="사용자"><span th:text="${view.viewerDisplayName ?: '삭제된 사용자'}">사용자</span><br><span class="mono" th:text="${view.viewerEmail ?: '-'}">user@example.com</span></td>
-                <td data-label="IP 주소" class="mono" th:text="${view.ipAddress ?: '-'}">203.0.113.1</td>
-            </tr></tbody>
-        </table>
-    </section>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var tabButtons = document.querySelectorAll('.tab-btn[data-tab-target]');
+    tabButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var targetId = btn.getAttribute('data-tab-target');
+            tabButtons.forEach(function(b) {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-pane').forEach(function(pane) {
+                pane.classList.remove('active');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            var targetPane = document.getElementById(targetId);
+            if (targetPane) {
+                targetPane.classList.add('active');
+            }
+        });
+    });
+});
+</script>
 </section>
 </body>
 </html>
