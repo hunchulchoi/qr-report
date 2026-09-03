@@ -8,84 +8,231 @@
 <div class="page-heading"><div><a class="icon-link" th:href="@{/admin/reports}"><iconify-icon icon="solar:arrow-left-linear" aria-hidden="true"></iconify-icon>보고서 목록</a><h1 id="page-title" th:text="${report == null ? '보고서 등록' : '보고서 수정'}">보고서</h1></div></div>
 
 <form class="form-card" id="report-create-form" th:if="${report == null}" method="post" th:action="@{/admin/reports}">
-    <label>고객사
-        <select name="organizationId" required>
-            <option value="">선택</option>
-            <option th:each="organization : ${organizations}" th:value="${organization.id}" th:text="${organization.name}" th:selected="${organization.id == submittedOrganizationId}">고객사</option>
-        </select>
-    </label>
-    <label>보고서 번호
-        <input name="reportNumber" th:value="${submittedReportNumber}" required
-               th:attr="aria-invalid=${reportNumberError != null}, aria-describedby=${reportNumberError != null} ? 'report-number-error' : null">
-        <p th:if="${reportNumberError}" id="report-number-error" class="form-error" th:text="${reportNumberError}">이미 사용 중인 보고서 번호입니다.</p>
-    </label>
-    <label>제품명 <input name="productName" th:value="${submittedProductName}" required></label>
-    <label>시험명 <input name="testName" th:value="${submittedTestName}" required></label>
-    <label>시험일 <input name="testDate" type="date" th:value="${submittedTestDate}"></label>
-    <label>결과 요약 <textarea name="resultSummary" th:text="${submittedResultSummary}"></textarea></label>
-    <label>상태
-        <select name="status">
-            <option value="ACTIVE" th:selected="${submittedStatus == null or submittedStatus.name() == 'ACTIVE'}">ACTIVE</option>
-            <option value="DRAFT" th:selected="${submittedStatus != null and submittedStatus.name() == 'DRAFT'}">DRAFT</option>
-            <option value="INACTIVE" th:selected="${submittedStatus != null and submittedStatus.name() == 'INACTIVE'}">INACTIVE</option>
-        </select>
-    </label>
-    <label>공개 PDF <input name="publicPdfEnabled" type="checkbox" value="true" th:checked="${submittedPublicPdfEnabled}"></label>
+    <div class="form-grid">
+        <label class="col-6">
+            고객사
+            <select name="organizationId" required>
+                <option value="">고객사 선택</option>
+                <option th:each="organization : ${organizations}" th:value="${organization.id}" th:text="${organization.name}" th:selected="${organization.id == submittedOrganizationId}">고객사</option>
+            </select>
+        </label>
+        <label class="col-6">
+            보고서 번호
+            <input class="mono" name="reportNumber" th:value="${submittedReportNumber}" required placeholder="예: PNK-2026-C1001"
+                   th:attr="aria-invalid=${reportNumberError != null}, aria-describedby=${reportNumberError != null} ? 'report-number-error' : null">
+            <p th:if="${reportNumberError}" id="report-number-error" class="form-error" th:text="${reportNumberError}">이미 사용 중인 보고서 번호입니다.</p>
+        </label>
+
+        <label class="col-6">
+            제품명
+            <input name="productName" th:value="${submittedProductName}" required placeholder="제품명을 입력하세요">
+        </label>
+        <label class="col-6">
+            시험명
+            <input name="testName" th:value="${submittedTestName}" required placeholder="시험명을 입력하세요">
+        </label>
+
+        <label class="col-6">
+            시험일
+            <input name="testDate" type="date" th:value="${submittedTestDate}">
+        </label>
+        <label class="col-6">
+            상태
+            <select name="status">
+                <option value="ACTIVE" th:selected="${submittedStatus == null or submittedStatus.name() == 'ACTIVE'}">ACTIVE</option>
+                <option value="DRAFT" th:selected="${submittedStatus != null and submittedStatus.name() == 'DRAFT'}">DRAFT</option>
+                <option value="INACTIVE" th:selected="${submittedStatus != null and submittedStatus.name() == 'INACTIVE'}">INACTIVE</option>
+            </select>
+        </label>
+
+        <label class="col-12">
+            결과 요약
+            <textarea class="form-textarea-compact" name="resultSummary" th:text="${submittedResultSummary}" placeholder="임상시험 핵심 결과 요약을 입력하세요"></textarea>
+        </label>
+
+        <div class="col-12">
+            <label class="checkbox-panel">
+                <div class="checkbox-panel-desc">
+                    <span class="checkbox-panel-title">공개 PDF</span>
+                    <span class="checkbox-panel-sub">고정 QR 스캔 시 일반 소비자에게 원본 시험성적서 PDF 다운로드를 허용합니다.</span>
+                </div>
+                <input name="publicPdfEnabled" type="checkbox" value="true" th:checked="${submittedPublicPdfEnabled}">
+            </label>
+        </div>
+    </div>
     <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:add-square-linear" aria-hidden="true"></iconify-icon>등록</button></div>
 </form>
 
 <form class="form-card" id="report-edit-form" th:if="${report != null}" method="post" th:action="@{/admin/reports/{id}(id=${report.id})}">
-    <p>고객사: <span th:text="${report.organizationName}">고객사</span></p>
-    <label>보고서 번호
-        <input name="reportNumber" th:value="${submittedReportNumber != null ? submittedReportNumber : report.reportNumber}" required
-               th:attr="aria-invalid=${reportNumberError != null}, aria-describedby=${reportNumberError != null} ? 'report-number-error' : null">
-        <p th:if="${reportNumberError}" id="report-number-error" class="form-error" th:text="${reportNumberError}">이미 사용 중인 보고서 번호입니다.</p>
-    </label>
-    <label>제품명 <input name="productName" th:value="${report.productName}" required></label>
-    <label>시험명 <input name="testName" th:value="${report.testName}" required></label>
-    <label>시험일 <input name="testDate" type="date" th:value="${report.testDate}"></label>
-    <label>결과 요약 <textarea name="resultSummary" th:text="${report.resultSummary}"></textarea></label>
-    <label>상태
-        <select name="status">
-            <option th:each="candidate : ${T(me.dgst.qrreport.report.Report.Status).values()}" th:value="${candidate}" th:text="${candidate}" th:selected="${candidate == report.status}">ACTIVE</option>
-        </select>
-    </label>
-    <label>공개 PDF <input name="publicPdfEnabled" type="checkbox" value="true" th:checked="${report.publicPdfEnabled}"></label>
+    <div class="form-meta-banner">
+        <div class="form-meta-group">
+            <span class="organization-cell">
+                <img class="organization-logo" th:if="${report.organizationHasLogo}" th:src="@{/organization-logos/{id}(id=${report.organizationId})}" alt="">
+                <span class="organization-initial" th:unless="${report.organizationHasLogo}" aria-hidden="true" th:text="${#strings.substring(report.organizationName, 0, 1)}">고</span>
+                <div>
+                    <span class="form-meta-title">고객사</span>
+                    <span class="form-meta-text" th:text="${report.organizationName}">고객사</span>
+                </div>
+            </span>
+        </div>
+        <p class="sr-only">고객사: <span th:text="${report.organizationName}">고객사</span></p>
+        <div class="form-meta-group">
+            <span class="badge" th:classappend="${report.status.name() == 'ACTIVE' ? 'badge-active' : (report.status.name() == 'DRAFT' ? 'badge-warning' : 'badge-neutral')}" th:text="${report.status}">ACTIVE</span>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <label class="col-4">
+            보고서 번호
+            <input class="mono" name="reportNumber" th:value="${submittedReportNumber != null ? submittedReportNumber : report.reportNumber}" required
+                   th:attr="aria-invalid=${reportNumberError != null}, aria-describedby=${reportNumberError != null} ? 'report-number-error' : null">
+            <p th:if="${reportNumberError}" id="report-number-error" class="form-error" th:text="${reportNumberError}">이미 사용 중인 보고서 번호입니다.</p>
+        </label>
+        <label class="col-4">
+            시험일
+            <input name="testDate" type="date" th:value="${report.testDate}">
+        </label>
+        <label class="col-4">
+            상태
+            <select name="status">
+                <option th:each="candidate : ${T(me.dgst.qrreport.report.Report.Status).values()}" th:value="${candidate}" th:text="${candidate}" th:selected="${candidate == report.status}">ACTIVE</option>
+            </select>
+        </label>
+
+        <label class="col-6">
+            제품명
+            <input name="productName" th:value="${report.productName}" required placeholder="제품명을 입력하세요">
+        </label>
+        <label class="col-6">
+            시험명
+            <input name="testName" th:value="${report.testName}" required placeholder="시험명을 입력하세요">
+        </label>
+
+        <label class="col-12">
+            결과 요약
+            <textarea class="form-textarea-compact" name="resultSummary" th:text="${report.resultSummary}" placeholder="임상시험 핵심 결과 요약을 입력하세요"></textarea>
+        </label>
+
+        <div class="col-12">
+            <label class="checkbox-panel">
+                <div class="checkbox-panel-desc">
+                    <span class="checkbox-panel-title">공개 PDF</span>
+                    <span class="checkbox-panel-sub">고정 QR 스캔 시 일반 소비자에게 원본 시험성적서 PDF 다운로드를 허용합니다.</span>
+                </div>
+                <input name="publicPdfEnabled" type="checkbox" value="true" th:checked="${report.publicPdfEnabled}">
+            </label>
+        </div>
+    </div>
     <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:diskette-linear" aria-hidden="true"></iconify-icon>저장</button></div>
 </form>
+
 <section th:if="${report != null}" id="file-qr-section" aria-labelledby="file-qr-title">
     <h2 class="section-heading" id="file-qr-title">PDF 및 QR</h2>
-    <form class="form-card" method="post" enctype="multipart/form-data" th:action="@{/admin/reports/{id}/file(id=${report.id})}">
-        <label>PDF 파일 <input name="file" type="file" accept="application/pdf" required></label>
-        <div class="form-actions"><button class="btn btn-primary" type="submit"><iconify-icon icon="solar:upload-linear" aria-hidden="true"></iconify-icon>PDF 업로드</button></div>
-    </form>
-    <form class="form-actions" method="post" th:action="@{/admin/reports/{id}/qr(id=${report.id})}">
-        <button class="btn btn-outline" type="submit"><iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>QR 발급</button>
-    </form>
-    <p th:if="${hasActiveFile}"><a th:href="@{/reports/{id}/file(id=${report.id})}">원본 PDF 다운로드</a></p>
-    <p th:if="${publicQrUrl != null}" id="qr-download-group" class="btn-qr-download-group">
-        <a class="btn-preview-public-qr" th:href="${publicQrUrl}">공개 QR 확인</a>
-        <a th:href="@{/reports/{id}/qr.png(id=${report.id})}">QR PNG 다운로드</a>
-        <a th:href="@{/reports/{id}/qr.svg(id=${report.id})}">QR SVG 다운로드</a>
-    </p>
+
+    <div class="report-assets-grid">
+        <div class="asset-card">
+            <div class="asset-card-header">
+                <div class="asset-card-icon">
+                    <iconify-icon icon="solar:document-text-linear" aria-hidden="true"></iconify-icon>
+                </div>
+                <div>
+                    <h3 class="asset-card-title">시험성적서 원본 PDF</h3>
+                    <p class="asset-card-desc">S3 비공개 저장소에 보관되며 검증된 세션으로만 다운로드됩니다.</p>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" th:action="@{/admin/reports/{id}/file(id=${report.id})}">
+                <div class="file-upload-row">
+                    <label class="form-field" style="flex:1;">
+                        PDF 파일
+                        <input name="file" type="file" accept="application/pdf" required>
+                    </label>
+                    <button class="btn btn-primary btn-sm" type="submit"><iconify-icon icon="solar:upload-linear" aria-hidden="true"></iconify-icon>PDF 업로드</button>
+                </div>
+            </form>
+
+            <div class="asset-status-row" th:if="${hasActiveFile}">
+                <span class="badge badge-active"><iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon>&nbsp;PDF 등록됨</span>
+                <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/file(id=${report.id})}">
+                    <iconify-icon icon="solar:download-linear" aria-hidden="true"></iconify-icon>원본 PDF 다운로드
+                </a>
+            </div>
+            <p class="form-help" th:unless="${hasActiveFile}">등록된 원본 PDF 파일이 없습니다. (최대 30MB)</p>
+        </div>
+
+        <div class="asset-card">
+            <div class="asset-card-header">
+                <div class="asset-card-icon asset-icon-qr">
+                    <iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>
+                </div>
+                <div>
+                    <h3 class="asset-card-title">제품 인쇄용 고정 QR</h3>
+                    <p class="asset-card-desc">제품 단상자/용기에 인쇄할 수 있는 고객사 로그인 전용 QR 코드입니다.</p>
+                </div>
+            </div>
+
+            <div>
+                <form method="post" th:action="@{/admin/reports/{id}/qr(id=${report.id})}">
+                    <button class="btn btn-outline btn-sm" type="submit"><iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>QR 발급</button>
+                </form>
+            </div>
+
+            <div th:if="${publicQrUrl != null}" id="qr-download-group" class="btn-qr-download-group">
+                <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/qr.png(id=${report.id})}">
+                    <iconify-icon icon="solar:gallery-download-linear" aria-hidden="true"></iconify-icon>QR PNG 다운로드
+                </a>
+                <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/qr.svg(id=${report.id})}">
+                    <iconify-icon icon="solar:code-linear" aria-hidden="true"></iconify-icon>QR SVG 다운로드
+                </a>
+            </div>
+            <p class="form-help" th:unless="${publicQrUrl != null}">QR 코드를 발급하면 다운로드 링크가 생성됩니다.</p>
+        </div>
+    </div>
+
     <section th:if="${qrHistory != null}" id="qr-history-section" class="form-card" aria-labelledby="qr-history-title">
-        <h3 class="section-heading" id="qr-history-title">QR 발급 이력</h3>
-        <p>최초 발급 <time class="mono" th:datetime="${qrHistory.issuedAt}" th:text="${#temporals.format(qrHistory.issuedAt, 'yyyy-MM-dd HH:mm')}">2026-08-28 14:10</time>
-            · <span th:text="${qrHistory.issuedByEmail ?: '삭제된 계정'}">admin@example.com</span>
-            · <span th:text="${qrHistory.status}">ACTIVE</span></p>
+        <div class="card-heading">
+            <h3 class="section-heading" id="qr-history-title" style="margin:0;">QR 발급 이력</h3>
+            <span class="badge" th:classappend="${qrHistory.status == 'ACTIVE' ? 'badge-active' : 'badge-neutral'}" th:text="${qrHistory.status}">ACTIVE</span>
+        </div>
+        <div class="qr-history-meta">
+            <span>최초 발급 <time class="mono" th:datetime="${qrHistory.issuedAt}" th:text="${#temporals.format(qrHistory.issuedAt, 'yyyy-MM-dd HH:mm')}">2026-08-28 14:10</time></span>
+            <span>·</span>
+            <span th:text="${qrHistory.issuedByEmail ?: '삭제된 계정'}">admin@example.com</span>
+            <span>·</span>
+            <span th:text="${qrHistory.status}">ACTIVE</span>
+        </div>
         <p th:if="${#lists.isEmpty(qrHistory.downloads)}" class="form-help">아직 다운로드 기록이 없습니다.</p>
-        <table th:unless="${#lists.isEmpty(qrHistory.downloads)}" class="responsive-table">
-            <caption class="sr-only">QR 다운로드 이력</caption>
-            <thead><tr><th scope="col">일시</th><th scope="col">형식</th><th scope="col">사용자</th></tr></thead>
-            <tbody>
-            <tr th:each="download : ${qrHistory.downloads}">
-                <td data-label="일시" class="mono" th:text="${#temporals.format(download.downloadedAt, 'yyyy-MM-dd HH:mm')}">2026-08-28 14:10</td>
-                <td data-label="형식" th:text="${download.format}">PNG</td>
-                <td data-label="사용자" th:text="${download.downloadedByEmail ?: '삭제된 계정'}">user@example.com</td>
-            </tr>
-            </tbody>
+        <div class="table-scroll" th:unless="${#lists.isEmpty(qrHistory.downloads)}">
+            <table class="responsive-table">
+                <caption class="sr-only">QR 다운로드 이력</caption>
+                <thead><tr><th scope="col">일시</th><th scope="col">형식</th><th scope="col">사용자</th></tr></thead>
+                <tbody>
+                <tr th:each="download : ${qrHistory.downloads}">
+                    <td data-label="일시" class="mono" th:text="${#temporals.format(download.downloadedAt, 'yyyy-MM-dd HH:mm')}">2026-08-28 14:10</td>
+                    <td data-label="형식" th:text="${download.format}">PNG</td>
+                    <td data-label="사용자" th:text="${download.downloadedByEmail ?: '삭제된 계정'}">user@example.com</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+
+    <section th:if="${report != null}" id="report-view-history-section" class="form-card" aria-labelledby="report-view-history-title">
+        <h3 class="section-heading" id="report-view-history-title">열람 이력</h3>
+        <p>총 <strong th:text="${viewCount}">0</strong>회 열람</p>
+        <p th:if="${#lists.isEmpty(viewHistory)}" class="form-help">아직 열람 기록이 없습니다.</p>
+        <table th:unless="${#lists.isEmpty(viewHistory)}" class="responsive-table">
+            <caption class="sr-only">보고서 열람 이력</caption>
+            <thead><tr><th scope="col">일시</th><th scope="col">고객사</th><th scope="col">사용자</th><th scope="col">IP 주소</th></tr></thead>
+            <tbody><tr th:each="view : ${viewHistory}">
+                <td data-label="일시" class="mono" th:text="${#temporals.format(view.viewedAt, 'yyyy-MM-dd HH:mm:ss')}">2026-09-03 14:10:00</td>
+                <td data-label="고객사" th:text="${view.organizationName ?: '-'}">고객사</td>
+                <td data-label="사용자"><span th:text="${view.viewerDisplayName ?: '삭제된 사용자'}">사용자</span><br><span class="mono" th:text="${view.viewerEmail ?: '-'}">user@example.com</span></td>
+                <td data-label="IP 주소" class="mono" th:text="${view.ipAddress ?: '-'}">203.0.113.1</td>
+            </tr></tbody>
         </table>
     </section>
 </section>
-</section></body>
+</body>
 </html>
