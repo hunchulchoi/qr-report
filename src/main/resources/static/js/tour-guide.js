@@ -24,18 +24,18 @@
 
   const STEP_SEARCH = step(
     '#global-search',
-    '🔍 한글 통합 검색',
-    '상단 검색은 Lucene + Nori로 한국어를 형태소 분석합니다. 입력하면 보고서·제품·고객사·시험 자동완성이 뜨고, 목록에는 일치 종류 뱃지와 하이라이트가 표시됩니다.'
+    '보고서 빠르게 찾기',
+    '보고서 번호, 제품명, 시험명, 고객사명을 입력하면 관련 후보가 먼저 보입니다. 띄어쓰기나 표현이 조금 달라도 찾기 쉽고, 결과에서 맞는 부분을 표시합니다.'
   );
   const STEP_NAV = step(
     '#global-nav',
-    '🧭 메뉴 이동',
-    '역할에 맞는 메뉴만 보입니다. 관리자는 고객사·보고서·감사 로그, 고객사는 대시보드와 내 보고서입니다.'
+    '현재 역할에 맞는 메뉴',
+    '로그인한 사람에게 필요한 메뉴만 표시됩니다. 관리자는 전체 고객사와 보고서를, 고객사는 자기 회사의 보고서만 확인합니다.'
   );
   const STEP_HELP = step(
     '#floating-usage-btn',
     '사용법 보기',
-    '우측 하단 플로팅 버튼을 누르면 이 화면 투어를 다시 볼 수 있습니다.',
+    '오른쪽 아래 [사용법 보기]를 누르면 현재 화면의 안내를 다시 볼 수 있습니다.',
     'left',
     'center'
   );
@@ -43,15 +43,15 @@
   // Step definitions for each page
   const tourConfigs = {
     'admin-dashboard': {
-      title: '관리자 대시보드 사용법',
+      title: '관리자 첫 화면 안내',
       steps: [
         STEP_SEARCH,
         STEP_NAV,
         {
           element: '#dashboard-stats-grid',
           popover: {
-            title: '📊 실시간 현황 KPI 지표',
-            description: '등록된 전체 고객사 수, 활성 임상 보고서 수, 발급된 고정 QR 수, 그리고 오늘 발생한 QR 다운로드 수를 한눈에 파악할 수 있습니다.',
+            title: '전체 운영 현황',
+            description: '현재 사용 중인 고객사, 공개 중인 보고서, 발급된 QR, 주요 작업 기록 수를 한눈에 확인합니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -59,8 +59,8 @@
         {
           element: '#quick-actions-card',
           popover: {
-            title: '🚀 빠른 작업 바로가기',
-            description: '새로운 임상 보고서를 즉시 등록하거나, 신규 고객사 계정을 신속하게 발급할 수 있는 바로가기 메뉴입니다.',
+            title: '자주 쓰는 업무',
+            description: '새 보고서를 등록하거나 고객사를 추가하는 화면으로 바로 이동합니다.',
             side: 'bottom',
             align: 'center'
           }
@@ -68,8 +68,8 @@
         {
           element: '#recent-reports-section',
           popover: {
-            title: '📋 최근 등록된 보고서 및 QR',
-            description: '가장 최근에 등록된 임상시험 보고서와 생성된 QR 코드의 실시간 상태를 확인하고 즉시 다운로드(PNG/SVG)할 수 있습니다.',
+            title: '최근 등록된 보고서',
+            description: '최근 등록하거나 수정한 보고서의 고객사, 제품명, 공개 상태를 확인합니다. 보고서 번호를 누르면 상세 화면으로 이동합니다.',
             side: 'top',
             align: 'start'
           }
@@ -77,8 +77,8 @@
         {
           element: '#recent-audit-section',
           popover: {
-            title: '🔍 최근 QR 발급',
-            description: '가장 최근에 발급한 고정 QR과 발급자를 확인합니다. 보고서 번호로 상세 화면의 발급 이력으로 이동합니다.',
+            title: '최근 발급한 QR',
+            description: '최근 어떤 보고서의 QR을 누가 발급했는지 확인합니다. 보고서 번호를 누르면 상세 내용과 발급 이력을 볼 수 있습니다.',
             side: 'top',
             align: 'start'
           }
@@ -86,8 +86,8 @@
         {
           element: '#global-nav',
           popover: {
-            title: '🧭 관리자 메뉴 네비게이션',
-            description: '고객사 관리, 보고서/QR 관리, 감사 로그 전체 내역으로 손쉽게 이동할 수 있습니다.',
+            title: '관리자 메뉴',
+            description: '고객사, 보고서·QR, 주요 작업 기록 화면으로 이동합니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -96,7 +96,7 @@
           element: '#floating-usage-btn',
           popover: {
             title: '사용법 보기',
-            description: '우측 하단 플로팅 [사용법 보기] 버튼으로 투어를 다시 시작할 수 있습니다.',
+            description: '오른쪽 아래 [사용법 보기]를 누르면 이 안내를 다시 시작합니다.',
             side: 'left',
             align: 'center'
           }
@@ -105,15 +105,15 @@
     },
 
     'admin-organizations': {
-      title: '고객사 관리 사용법',
+      title: '고객사 관리 화면 안내',
       steps: [
         STEP_SEARCH,
         STEP_NAV,
         {
           element: '#btn-open-org-modal',
           popover: {
-            title: '🏢 신규 고객사 등록',
-            description: '임상시험을 의뢰한 화장품 브랜드사(고객사)의 기본 정보 및 사업자 정보를 등록합니다.',
+            title: '새 고객사 등록',
+            description: '고객사 이름과 사업자등록번호를 입력해 새 고객사를 등록합니다.',
             side: 'bottom',
             align: 'end'
           }
@@ -121,8 +121,8 @@
         {
           element: '#org-search-filter-bar',
           popover: {
-            title: '🔎 고객사 검색 & 필터링',
-            description: '상호명, 사업자등록번호, 또는 활성/비활성 상태별로 고객사를 빠르게 검색할 수 있습니다.',
+            title: '고객사 찾기',
+            description: '고객사 이름이나 사업자등록번호로 찾고, 현재 사용 중인지 중지된 상태인지 구분해서 볼 수 있습니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -130,8 +130,8 @@
         {
           element: '#org-table-container',
           popover: {
-            title: '📑 고객사 목록 및 계정 관리',
-            description: '등록된 고객사 목록입니다. 각 고객사별로 보고서 배정 현황, 소속 사용자 계정 추가/수정, 비활성화 처리를 지원합니다.',
+            title: '고객사와 담당자 관리',
+            description: '고객사별 보고서 수와 사용 상태를 확인합니다. 고객사 이름을 누르면 담당자 계정을 추가하거나 이용을 중지할 수 있습니다.',
             side: 'top',
             align: 'start'
           }
@@ -140,7 +140,7 @@
           element: '#floating-usage-btn',
           popover: {
             title: '사용법 보기',
-            description: '고객사 관리 사용법을 언제든 다시 확인하실 수 있습니다.',
+            description: '오른쪽 아래 [사용법 보기]를 누르면 고객사 관리 안내를 다시 볼 수 있습니다.',
             side: 'left',
             align: 'center'
           }
@@ -149,7 +149,7 @@
     },
 
     'admin-organization-detail': {
-      title: '고객사 상세 사용법',
+      title: '고객사 상세 화면 안내',
       steps: [
         STEP_SEARCH,
         STEP_NAV,
@@ -157,7 +157,7 @@
           element: '#org-logo-card',
           popover: {
             title: '고객사 로고',
-            description: '공개 QR 페이지와 고객사 포털에 표시할 로고를 업로드합니다. PNG, JPEG, WebP · 최대 2MB입니다.',
+            description: '고객사 전용 화면과 소비자 공개 화면에 표시할 로고를 등록합니다. 이미지 파일은 최대 2MB까지 올릴 수 있습니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -166,7 +166,7 @@
           element: '#org-profile-form',
           popover: {
             title: '고객사 정보',
-            description: '상호와 사업자등록번호를 수정한 뒤 저장합니다.',
+            description: '고객사 이름과 사업자등록번호를 확인하거나 수정한 뒤 저장합니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -175,7 +175,7 @@
           element: '#org-user-form',
           popover: {
             title: '고객사 계정',
-            description: '해당 고객사 포털에 로그인할 사용자 이메일·이름·비밀번호를 추가합니다.',
+            description: '이 고객사의 담당자가 로그인할 수 있도록 이메일, 이름, 임시 비밀번호를 등록합니다.',
             side: 'top',
             align: 'start'
           }
@@ -183,8 +183,8 @@
         {
           element: '#org-deactivate-form',
           popover: {
-            title: '고객사 비활성화',
-            description: '비활성 고객사는 신규 보고서 배정과 고객사 로그인이 제한됩니다. 기존 감사 기록은 남습니다.',
+            title: '고객사 이용 중지',
+            description: '이용을 중지하면 해당 고객사는 로그인할 수 없고 새 보고서도 배정할 수 없습니다. 이전 작업 기록은 그대로 보관됩니다.',
             side: 'top',
             align: 'start'
           }
@@ -194,15 +194,15 @@
     },
 
     'admin-reports': {
-      title: '보고서 및 QR 관리 사용법',
+      title: '보고서·QR 관리 화면 안내',
       steps: [
         STEP_SEARCH,
         STEP_NAV,
         {
           element: '#btn-open-report-modal',
           popover: {
-            title: '📝 새 임상 보고서 등록',
-            description: '시험명, 제품명, 보고서 번호, 시험 기간, 핵심 결과 요약 및 원본 PDF 파일을 업로드하고 고유 QR 코드를 발급합니다.',
+            title: '새 보고서 등록',
+            description: '고객사와 보고서 번호, 제품명, 시험 정보, 결과 요약을 입력하고 원본 파일을 올립니다. 등록하면 이 보고서 전용 QR이 함께 만들어집니다.',
             side: 'bottom',
             align: 'end'
           }
@@ -210,8 +210,8 @@
         {
           element: '#report-search-filter-bar',
           popover: {
-            title: '🔍 보고서 다중 조건 검색',
-            description: '보고서 번호, 제품명, 시험명 및 고객사별로 등록된 보고서를 신속히 조회하고 필터링합니다.',
+            title: '필요한 보고서 찾기',
+            description: '보고서 번호, 제품명, 시험명, 고객사명으로 찾고 공개 상태별로 나누어 볼 수 있습니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -219,8 +219,8 @@
         {
           element: '#report-table-container',
           popover: {
-            title: '📊 보고서 목록 및 상태',
-            description: '발행된 보고서 목록입니다. 헤더 검색 시 일치 종류 뱃지와 하이라이트가 붙고, 행을 열면 PDF·QR을 관리합니다.',
+            title: '보고서 목록과 공개 상태',
+            description: '검색된 이유와 맞는 문구를 결과에서 바로 확인합니다. 보고서 번호를 누르면 원본 파일과 QR을 관리할 수 있습니다.',
             side: 'top',
             align: 'start'
           }
@@ -228,8 +228,8 @@
         {
           element: '.search-match-kind',
           popover: {
-            title: '검색 일치 종류',
-            description: '보고서·제품·고객사·시험 중 어디에 맞았는지 뱃지로 표시되고, 본문은 하이라이트됩니다.',
+            title: '검색된 이유 확인',
+            description: '입력한 검색어가 보고서 번호, 제품명, 고객사명, 시험명 중 어디와 맞았는지 표시합니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -237,8 +237,8 @@
         {
           element: '.btn-qr-download-group',
           popover: {
-            title: '📲 고정 QR 코드 다운로드',
-            description: '인쇄용 고해상도 PNG(1024px) 또는 벡터 SVG 포맷으로 제품 단상자 인쇄용 QR을 즉시 내려받습니다.',
+            title: '제품에 사용할 QR 받기',
+            description: '제품 상자나 홍보물에 사용할 QR을 일반 이미지 또는 인쇄에 적합한 형태로 내려받습니다.',
             side: 'left',
             align: 'center'
           }
@@ -246,8 +246,8 @@
         {
           element: '.btn-preview-public-qr',
           popover: {
-            title: '🌐 소비자 공개 페이지 미리보기',
-            description: 'QR 스캔 시 소비자에게 표시되는 모바일 최적화 공개 시험성적서 화면을 미리 확인합니다.',
+            title: '소비자 화면 미리보기',
+            description: '소비자가 제품의 QR을 찍었을 때 보게 될 시험 결과 화면을 미리 확인합니다.',
             side: 'left',
             align: 'center'
           }
@@ -257,15 +257,15 @@
     },
 
     'admin-report-form': {
-      title: '보고서 등록·수정 사용법',
+      title: '보고서 등록·수정 화면 안내',
       steps: [
         STEP_SEARCH,
         STEP_NAV,
         {
           element: '#report-create-form',
           popover: {
-            title: '신규 보고서 등록',
-            description: '고객사, 보고서 번호, 제품명, 시험명, 시험일, 결과 요약을 입력합니다. 등록과 함께 고정 QR 주소가 발급됩니다.',
+            title: '보고서 기본 정보 입력',
+            description: '고객사, 보고서 번호, 제품명, 시험명, 시험일, 결과 요약을 입력합니다. 저장하면 이 보고서 전용 QR 주소가 함께 만들어집니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -274,7 +274,7 @@
           element: '#report-edit-form',
           popover: {
             title: '보고서 수정',
-            description: '제품명·시험 정보·상태·공개 PDF 여부를 저장합니다. 공개 PDF를 켜면 소비자가 QR에서 원본을 볼 수 있습니다.',
+            description: '제품명과 시험 정보, 공개 상태를 수정합니다. 원본 공개를 허용하면 소비자가 QR 화면에서 보고서 파일도 열 수 있습니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -282,8 +282,8 @@
         {
           element: '#file-qr-section',
           popover: {
-            title: 'PDF 업로드와 QR 발급',
-            description: '원본 PDF를 올리고 QR PNG/SVG를 받습니다. 등록 시 만든 고정 공개 URL은 유지되며 아래에서 발급·다운로드 이력을 봅니다.',
+            title: '원본 파일과 QR 관리',
+            description: '원본 보고서 파일을 올리고 제품에 사용할 QR을 받습니다. 보고서를 수정해도 QR 주소는 유지되며 발급·다운로드 이력을 확인할 수 있습니다.',
             side: 'top',
             align: 'start'
           }
@@ -291,8 +291,8 @@
         {
           element: '#qr-download-group',
           popover: {
-            title: 'QR 다운로드',
-            description: '인쇄용 PNG·SVG와 소비자 공개 페이지 미리보기를 여기서 받습니다.',
+            title: 'QR 내려받기',
+            description: '일반 이미지 또는 인쇄에 적합한 형태로 QR을 내려받고 소비자 화면을 미리 확인합니다.',
             side: 'top',
             align: 'start'
           }
@@ -302,15 +302,15 @@
     },
 
     'admin-audit': {
-      title: '감사 로그 사용법',
+      title: '주요 작업 기록 화면 안내',
       steps: [
         STEP_SEARCH,
         STEP_NAV,
         {
           element: '#audit-filter-bar',
           popover: {
-            title: '🔎 감사 로그 다차원 필터',
-            description: '작업자 역할(관리자/고객사), 행위 유형(보고서 등록, QR 다운로드, 로그인 등), 일자별로 상세 추적합니다.',
+            title: '필요한 작업 기록 찾기',
+            description: '관리자·고객사, 작업 종류, 날짜를 선택해 필요한 기록만 확인합니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -318,8 +318,8 @@
         {
           element: '#audit-table-container',
           popover: {
-            title: '🛡️ 시스템 보안 및 변경 이력',
-            description: '누가, 언제, 어떤 IP에서 어떤 보고서나 QR을 열람하고 수정했는지 투명하게 기록됩니다.',
+            title: '누가 무엇을 했는지 확인',
+            description: '누가 언제 로그인하고 보고서나 QR을 열거나 수정했는지 확인합니다. 접속 위치를 확인할 수 있는 정보도 함께 남습니다.',
             side: 'top',
             align: 'start'
           }
@@ -327,8 +327,8 @@
         {
           element: '#btn-export-audit',
           popover: {
-            title: '📥 감사 로그 내보내기',
-            description: '컴플라이언스 제출 및 보안 감사를 위해 전체 이력을 CSV 또는 Excel 형식으로 다운로드합니다.',
+            title: '작업 기록 내려받기',
+            description: '내부 확인이나 제출 자료로 사용할 수 있도록 작업 기록을 표 파일로 내려받습니다.',
             side: 'bottom',
             align: 'end'
           }
@@ -337,7 +337,7 @@
           element: '#floating-usage-btn',
           popover: {
             title: '사용법 보기',
-            description: '감사 로그 페이지의 사용법을 다시 확인합니다.',
+            description: '오른쪽 아래 [사용법 보기]를 누르면 작업 기록 안내를 다시 볼 수 있습니다.',
             side: 'left',
             align: 'center'
           }
@@ -346,15 +346,15 @@
     },
 
     'client-dashboard': {
-      title: '고객사 대시보드 사용법',
+      title: '고객사 첫 화면 안내',
       steps: [
         STEP_SEARCH,
         STEP_NAV,
         {
           element: '#client-welcome-banner',
           popover: {
-            title: '고객사 워크스페이스',
-            description: '자기 조직에 배정된 보고서만 보입니다. 다른 고객사 데이터는 격리됩니다.',
+            title: '우리 회사 전용 화면',
+            description: '우리 회사에 배정된 보고서만 표시됩니다. 다른 고객사의 자료는 볼 수 없습니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -362,8 +362,8 @@
         {
           element: '#client-stats-grid',
           popover: {
-            title: '내 보고서 지표',
-            description: '배정된 보고서 수, QR 발급 건수, 다운로드 가능한 PDF 수를 확인합니다.',
+            title: '우리 회사 보고서 현황',
+            description: '우리 회사에 배정된 보고서, 발급된 QR, 내려받을 수 있는 원본 파일 수를 확인합니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -371,8 +371,8 @@
         {
           element: '#client-recent-reports',
           popover: {
-            title: '최근 업데이트 보고서',
-            description: '최근 배정·갱신된 보고서를 열고 PDF·QR을 받을 수 있습니다.',
+            title: '최근 변경된 보고서',
+            description: '최근 배정되거나 수정된 보고서를 열어 원본 파일과 QR을 받을 수 있습니다.',
             side: 'top',
             align: 'start'
           }
@@ -382,15 +382,15 @@
     },
 
     'client-reports': {
-      title: '고객사 전용 포털 사용법',
+      title: '고객사 보고서 목록 안내',
       steps: [
         STEP_SEARCH,
         STEP_NAV,
         {
           element: '#client-welcome-banner',
           popover: {
-            title: '🏢 고객사 전용 보고서 포털',
-            description: '귀사(고객사)에 발급된 공인 임상시험 보고서와 고유 제품 QR 코드만을 안전하게 격리 조회할 수 있는 공간입니다.',
+            title: '우리 회사 보고서',
+            description: '우리 회사에 발급된 보고서와 제품용 QR만 확인할 수 있습니다. 다른 고객사의 자료는 표시되지 않습니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -398,8 +398,8 @@
         {
           element: '#client-search-bar',
           popover: {
-            title: '🔍 자사 보고서 검색',
-            description: '제품명, 시험명, 또는 보고서 번호로 필요한 시험성적서를 빠르게 찾아보세요.',
+            title: '우리 회사 보고서 찾기',
+            description: '제품명, 시험명, 보고서 번호를 입력해 필요한 자료를 찾습니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -407,8 +407,8 @@
         {
           element: '#client-reports-table',
           popover: {
-            title: '📄 시험성적서 및 QR 목록',
-            description: '등록된 시험 결과 요약과 고정 QR 코드를 확인하고, 허용된 공인 원본 PDF를 열람할 수 있습니다. 헤더 검색 시 일치 종류 뱃지와 하이라이트가 표시됩니다.',
+            title: '보고서와 QR 목록',
+            description: '시험 결과 요약과 제품용 QR을 확인합니다. 공개가 허용된 원본 파일도 열 수 있으며, 검색 결과에는 맞는 문구가 표시됩니다.',
             side: 'top',
             align: 'start'
           }
@@ -416,8 +416,8 @@
         {
           element: '.search-match-kind',
           popover: {
-            title: '검색 일치 종류',
-            description: '보고서·제품·시험 중 어디에 맞았는지 뱃지로 표시됩니다.',
+            title: '검색된 이유 확인',
+            description: '입력한 검색어가 보고서 번호, 제품명, 시험명 중 어디와 맞았는지 표시합니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -425,8 +425,8 @@
         {
           element: '.btn-client-qr-download',
           popover: {
-            title: '📦 제품 패키지용 QR 다운로드',
-            description: '화장품 단상자 및 홍보물에 바로 인쇄할 수 있는 고화질 PNG / SVG QR 이미지를 다운로드하세요.',
+            title: '제품용 QR 내려받기',
+            description: '제품 상자나 홍보물에 사용할 QR을 일반 이미지 또는 인쇄에 적합한 형태로 내려받습니다.',
             side: 'left',
             align: 'center'
           }
@@ -435,7 +435,7 @@
           element: '#floating-usage-btn',
           popover: {
             title: '사용법 보기',
-            description: '우측 하단 플로팅 [사용법 보기] 버튼으로 도움말 투어를 다시 열 수 있습니다.',
+            description: '오른쪽 아래 [사용법 보기]를 누르면 이 안내를 다시 볼 수 있습니다.',
             side: 'left',
             align: 'center'
           }
@@ -444,7 +444,7 @@
     },
 
     'client-report-detail': {
-      title: '내 보고서 상세 사용법',
+      title: '보고서 상세 화면 안내',
       steps: [
         STEP_SEARCH,
         STEP_NAV,
@@ -452,7 +452,7 @@
           element: '#client-report-summary',
           popover: {
             title: '임상시험 상세',
-            description: '제품명, 시험명, 시험일, 결과 요약을 확인합니다. 자기 조직 보고서만 열립니다.',
+            description: '제품명, 시험명, 시험일, 결과 요약을 확인합니다. 우리 회사에 배정된 보고서만 열 수 있습니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -460,8 +460,8 @@
         {
           element: '#client-download-actions',
           popover: {
-            title: 'PDF·QR 다운로드',
-            description: '원본 PDF와 인쇄용 QR PNG/SVG를 받습니다. 다운로드는 감사 로그에 남습니다.',
+            title: '원본 보고서와 QR 받기',
+            description: '허용된 원본 보고서와 제품용 QR을 내려받습니다. 내려받은 기록은 주요 작업 기록에 남습니다.',
             side: 'bottom',
             align: 'end'
           }
@@ -471,13 +471,13 @@
     },
 
     'public-report': {
-      title: '공개 QR 보고서 사용법',
+      title: '소비자용 시험 결과 화면 안내',
       steps: [
         {
           element: '#public-badge-header',
           popover: {
-            title: '🏅 공인 임상시험 검증 배지',
-            description: '공인 시험기관에서 정식 발급된 위변조 방지 인증 마크와 시험 보고서 번호입니다.',
+            title: '보고서 확인 정보',
+            description: '이 QR에 연결된 보고서 번호와 현재 공개 상태를 확인합니다.',
             side: 'bottom',
             align: 'center'
           }
@@ -485,8 +485,8 @@
         {
           element: '#public-product-info',
           popover: {
-            title: '🧴 시험 대상 제품 및 정보',
-            description: '임상시험이 진행된 제품명, 시험 기관, 시험 기간 및 의뢰 고객사 정보가 명시되어 있습니다.',
+            title: '시험 대상 제품',
+            description: '시험을 진행한 제품명, 시험명, 시험 기간과 의뢰 고객사를 확인합니다.',
             side: 'bottom',
             align: 'start'
           }
@@ -494,8 +494,8 @@
         {
           element: '#public-summary-card',
           popover: {
-            title: '📈 핵심 임상 효능 결과 요약',
-            description: '소비자가 직관적으로 이해할 수 있는 피부 개선율, 통계적 유의성, 안전성 테스트 결과가 요약되어 있습니다.',
+            title: '주요 시험 결과',
+            description: '소비자가 이해하기 쉽도록 주요 측정 결과와 안전성 관련 내용을 요약해 보여줍니다.',
             side: 'top',
             align: 'start'
           }
@@ -503,8 +503,8 @@
         {
           element: '#public-pdf-section',
           popover: {
-            title: '📑 원본 공인 성적서 열람',
-            description: '관리자가 공개 승인한 경우, 전문 시험 데이터가 포함된 원본 PDF 시험성적서를 열람할 수 있습니다.',
+            title: '원본 보고서 보기',
+            description: '관리자가 공개를 허용한 경우에만 원본 보고서 파일을 열 수 있습니다.',
             side: 'top',
             align: 'start'
           }
@@ -513,7 +513,7 @@
           element: '#floating-usage-btn',
           popover: {
             title: '사용법 보기',
-            description: '우측 하단 플로팅 버튼으로 공개 페이지 확인 요령을 다시 볼 수 있습니다.',
+            description: '오른쪽 아래 [사용법 보기]를 누르면 이 화면의 확인 방법을 다시 볼 수 있습니다.',
             side: 'left',
             align: 'center'
           }
@@ -528,7 +528,7 @@
           element: '#unavailable-card',
           popover: {
             title: '이 QR은 확인할 수 없습니다',
-            description: '비활성화되었거나 유효하지 않은 토큰입니다. 제품 문의는 발급 기관에 하세요.',
+            description: '사용이 중지되었거나 올바르지 않은 QR입니다. 제품이나 보고서에 관한 문의는 발급 기관에 해주세요.',
             side: 'bottom',
             align: 'center'
           }
@@ -636,12 +636,12 @@
       customControls.className = 'qr-tour-custom-controls';
       customControls.innerHTML = `
         <div class="qr-tour-custom-bar">
-          <label class="qr-tour-checkbox-label" title="선택 시 이 페이지 접속 시 자동으로 가이드가 열리지 않습니다.">
+          <label class="qr-tour-checkbox-label" title="선택하면 다음 방문부터 안내가 자동으로 열리지 않습니다.">
             <input type="checkbox" id="qr-tour-dont-show-checkbox" ${isDontShowCheckedRef.value ? 'checked' : ''} />
-            <span>다시 보지 않기</span>
+            <span>자동 안내 끄기</span>
           </label>
-          <button type="button" class="qr-tour-skip-btn" title="가이드를 건너뜁니다">
-            건너뛰기 (Skip)
+          <button type="button" class="qr-tour-skip-btn" title="현재 안내를 종료합니다">
+            안내 건너뛰기
           </button>
         </div>
       `;
@@ -659,9 +659,9 @@
         markTourCompleted(pageKey);
         if (isDontShowCheckedRef.value) {
           setDontShowAgain(pageKey, true);
-          showToast('다시 보지 않기가 설정되었습니다. 우측 하단 플로팅 버튼으로 언제든 다시 볼 수 있습니다.', 'info');
+          showToast('자동 안내를 껐습니다. 오른쪽 아래 [사용법 보기]에서 언제든 다시 볼 수 있습니다.', 'info');
         } else {
-          showToast('사용법 가이드를 건너뛰었습니다. 필요 시 우측 하단 플로팅 버튼을 눌러주세요.', 'info');
+          showToast('안내를 종료했습니다. 필요할 때 오른쪽 아래 [사용법 보기]를 눌러주세요.', 'info');
         }
         driverInstance.destroy();
       });
@@ -681,7 +681,7 @@
     const fab = document.createElement('button');
     fab.id = 'floating-usage-btn';
     fab.className = 'qr-floating-usage-btn';
-    fab.setAttribute('title', '화면 사용법 투어 보기');
+    fab.setAttribute('title', '현재 화면 사용법 보기');
     fab.innerHTML = `
       <span class="pulse-ping"></span>
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -712,7 +712,7 @@
     // Never run driver tour on mobile devices
     if (isMobileDevice()) {
       if (force) {
-        showToast('가이드 투어는 PC(화면 너비 768px 이상) 환경에 최적화되어 있습니다.', 'info');
+        showToast('화면 안내는 넓은 화면에서 확인할 수 있습니다.', 'info');
       }
       return;
     }
@@ -758,9 +758,9 @@
       animate: true,
       allowClose: true,
       overlayColor: 'rgba(15, 23, 42, 0.75)',
-      nextBtnText: '다음 →',
-      prevBtnText: '← 이전',
-      doneBtnText: '완료 ✓',
+      nextBtnText: '다음',
+      prevBtnText: '이전',
+      doneBtnText: '완료',
       steps: validSteps,
 
       onHighlighted: () => {
@@ -839,7 +839,7 @@
       localStorage.removeItem(STORAGE_PREFIX + pageKey);
       localStorage.removeItem(STORAGE_COMPLETED_PREFIX + pageKey);
     });
-    showToast('모든 페이지의 가이드 투어 설정이 초기화되었습니다.', 'success');
+    showToast('모든 화면의 자동 안내 설정을 초기화했습니다.', 'success');
   }
 
   // Export to global window object
