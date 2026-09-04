@@ -4,20 +4,22 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/tests/fixtures/wiki-tabs.html');
 });
 
-test('tree selections open at most three unique document tabs and activate existing tabs', async ({ page }) => {
+test('tree selections open at most five unique document tabs and activate existing tabs', async ({ page }) => {
   await page.getByRole('button', { name: 'QR 발급 전 체크리스트', exact: true }).click();
   await page.getByRole('button', { name: '고객사 문의 대응 가이드', exact: true }).click();
+  await page.getByRole('button', { name: '개인정보 처리 수칙', exact: true }).click();
+  await page.getByRole('button', { name: '보고서 수정·재발급 기준', exact: true }).click();
 
-  await expect(page.getByRole('tab')).toHaveCount(3);
-  await expect(page.getByRole('tabpanel', { name: '고객사 문의 대응 가이드' })).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveCount(5);
+  await expect(page.getByRole('tabpanel', { name: '보고서 수정·재발급 기준' })).toBeVisible();
 
   await page.getByRole('button', { name: 'QR 발급 전 체크리스트', exact: true }).click();
-  await expect(page.getByRole('tab')).toHaveCount(3);
+  await expect(page.getByRole('tab')).toHaveCount(5);
   await expect(page.getByRole('tab', { name: 'QR 발급 전 체크리스트' })).toHaveAttribute('aria-selected', 'true');
 
-  await page.getByRole('button', { name: '개인정보 처리 수칙' }).click();
-  await expect(page.getByRole('tab')).toHaveCount(3);
-  await expect(page.locator('#wiki-tab-status')).toContainText('최대 3개');
+  await page.getByRole('button', { name: '장애 발생 시 대응 절차', exact: true }).click();
+  await expect(page.getByRole('tab')).toHaveCount(5);
+  await expect(page.locator('#wiki-tab-status')).toContainText('최대 5개');
 });
 
 test('closing the active tab activates a neighboring document and keeps one tab open', async ({ page }) => {

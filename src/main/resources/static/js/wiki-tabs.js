@@ -4,7 +4,7 @@
 
     const tablist = workspace.querySelector('[role="tablist"]');
     const status = workspace.querySelector('#wiki-tab-status');
-    const maxTabs = Number(workspace.dataset.maxTabs || 3);
+    const maxTabs = Number(workspace.dataset.maxTabs || 5);
     const documentButtons = [...document.querySelectorAll('[data-wiki-document]')];
 
     function tabItems() {
