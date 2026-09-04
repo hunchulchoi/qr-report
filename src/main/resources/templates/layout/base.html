@@ -15,6 +15,7 @@
     <script th:src="@{/js/driver.js}" defer></script>
     <script th:src="@{/js/data-grid.js}" defer></script>
     <script th:src="@{/js/search-suggest.js}" defer></script>
+    <script th:src="@{/js/wiki-tabs.js}" defer></script>
     <script th:src="@{/js/tour-guide.js}" defer></script>
 </head>
 <body th:data-page-key="${isAdmin} ? (${currentNav == 'dashboard'} ? 'admin-dashboard' : (${currentNav == 'organizations'} ? 'admin-organizations' : (${currentNav == 'reports'} ? 'admin-reports' : (${currentNav == 'wiki'} ? 'admin-wiki' : 'admin-audit')))) : (${isClient} ? (${currentNav == 'dashboard'} ? 'client-dashboard' : 'client-reports') : 'public-report')">

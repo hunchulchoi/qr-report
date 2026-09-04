@@ -16,28 +16,41 @@
                 <h2 id="wiki-navigation-title">문서 찾기</h2>
                 <span>6개 문서</span>
             </div>
-            <nav aria-label="WIKI 문서 목록">
-                <p>보고서 운영</p>
-                <a href="#report-registration"><iconify-icon icon="solar:document-add-linear" aria-hidden="true"></iconify-icon>신규 보고서 등록 절차</a>
-                <a href="#qr-checklist"><iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>QR 발급 전 체크리스트</a>
-                <a href="#report-reissue"><iconify-icon icon="solar:refresh-circle-linear" aria-hidden="true"></iconify-icon>보고서 수정·재발급 기준</a>
-                <p>고객사 지원</p>
-                <a href="#client-support"><iconify-icon icon="solar:chat-round-call-linear" aria-hidden="true"></iconify-icon>고객사 문의 대응 가이드</a>
-                <p>보안·운영</p>
-                <a href="#privacy"><iconify-icon icon="solar:shield-user-linear" aria-hidden="true"></iconify-icon>개인정보 처리 수칙</a>
-                <a href="#incident"><iconify-icon icon="solar:siren-rounded-linear" aria-hidden="true"></iconify-icon>장애 발생 시 대응 절차</a>
+            <nav class="wiki-tree" aria-label="WIKI 문서 트리">
+                <details open>
+                    <summary><iconify-icon icon="solar:folder-with-files-linear" aria-hidden="true"></iconify-icon><span>보고서 운영</span><span class="wiki-tree-count">3</span></summary>
+                    <div class="wiki-tree-children">
+                        <button type="button" data-wiki-document="report-registration" aria-current="page"><iconify-icon icon="solar:document-add-linear" aria-hidden="true"></iconify-icon>신규 보고서 등록 절차</button>
+                        <button type="button" data-wiki-document="qr-checklist"><iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>QR 발급 전 체크리스트</button>
+                        <button type="button" data-wiki-document="report-reissue"><iconify-icon icon="solar:refresh-circle-linear" aria-hidden="true"></iconify-icon>보고서 수정·재발급 기준</button>
+                    </div>
+                </details>
+                <details open>
+                    <summary><iconify-icon icon="solar:folder-with-files-linear" aria-hidden="true"></iconify-icon><span>고객사 지원</span><span class="wiki-tree-count">1</span></summary>
+                    <div class="wiki-tree-children">
+                        <button type="button" data-wiki-document="client-support"><iconify-icon icon="solar:chat-round-call-linear" aria-hidden="true"></iconify-icon>고객사 문의 대응 가이드</button>
+                    </div>
+                </details>
+                <details open>
+                    <summary><iconify-icon icon="solar:folder-with-files-linear" aria-hidden="true"></iconify-icon><span>보안·운영</span><span class="wiki-tree-count">2</span></summary>
+                    <div class="wiki-tree-children">
+                        <button type="button" data-wiki-document="privacy"><iconify-icon icon="solar:shield-user-linear" aria-hidden="true"></iconify-icon>개인정보 처리 수칙</button>
+                        <button type="button" data-wiki-document="incident"><iconify-icon icon="solar:siren-rounded-linear" aria-hidden="true"></iconify-icon>장애 발생 시 대응 절차</button>
+                    </div>
+                </details>
             </nav>
         </aside>
 
-        <div class="wiki-content">
-            <div class="wiki-category-row" aria-label="문서 카테고리">
-                <span>보고서 운영 <strong>3</strong></span>
-                <span>고객사 지원 <strong>1</strong></span>
-                <span>보안·개인정보 <strong>1</strong></span>
-                <span>시스템 운영 <strong>1</strong></span>
+        <div class="wiki-content wiki-workspace" data-wiki-workspace data-max-tabs="3">
+            <div class="wiki-tabbar" role="tablist" aria-label="열린 WIKI 문서">
+                <div class="wiki-tab-item" data-wiki-tab-item="report-registration">
+                    <button type="button" role="tab" id="wiki-tab-report-registration" aria-selected="true" aria-controls="report-registration" tabindex="0">신규 보고서 등록 절차</button>
+                    <button type="button" class="wiki-tab-close" data-wiki-close="report-registration" aria-label="신규 보고서 등록 절차 닫기"><iconify-icon icon="solar:close-circle-linear" aria-hidden="true"></iconify-icon></button>
+                </div>
             </div>
+            <p id="wiki-tab-status" class="sr-only" aria-live="polite"></p>
 
-            <article class="wiki-article" id="report-registration">
+            <article class="wiki-article" id="report-registration" role="tabpanel" aria-labelledby="wiki-tab-report-registration">
                 <header>
                     <div><span class="wiki-category">보고서 운영</span><h2>신규 보고서 등록 절차</h2></div>
                     <time datetime="2026-08-28">2026.08.28 수정</time>
@@ -52,7 +65,7 @@
                 <footer><span>담당 영역 · 보고서 운영팀</span><span>예상 소요 · 약 5분</span></footer>
             </article>
 
-            <article class="wiki-article" id="qr-checklist">
+            <article class="wiki-article" id="qr-checklist" role="tabpanel" hidden>
                 <header>
                     <div><span class="wiki-category">보고서 운영</span><h2>QR 발급 전 체크리스트</h2></div>
                     <time datetime="2026-08-26">2026.08.26 수정</time>
@@ -67,7 +80,7 @@
                 <footer><span>담당 영역 · 품질관리팀</span><span>검토 시점 · 발급 직전</span></footer>
             </article>
 
-            <article class="wiki-article" id="report-reissue">
+            <article class="wiki-article" id="report-reissue" role="tabpanel" hidden>
                 <header>
                     <div><span class="wiki-category">보고서 운영</span><h2>보고서 수정·재발급 기준</h2></div>
                     <time datetime="2026-08-22">2026.08.22 수정</time>
@@ -87,7 +100,7 @@
                 <footer><span>담당 영역 · 품질관리팀</span><span>승인 필요 · 팀장 검토</span></footer>
             </article>
 
-            <article class="wiki-article" id="client-support">
+            <article class="wiki-article" id="client-support" role="tabpanel" hidden>
                 <header>
                     <div><span class="wiki-category">고객사 지원</span><h2>고객사 문의 대응 가이드</h2></div>
                     <time datetime="2026-08-18">2026.08.18 수정</time>
@@ -102,7 +115,7 @@
                 <footer><span>담당 영역 · 고객지원팀</span><span>1차 응답 · 영업일 4시간 이내</span></footer>
             </article>
 
-            <article class="wiki-article" id="privacy">
+            <article class="wiki-article" id="privacy" role="tabpanel" hidden>
                 <header>
                     <div><span class="wiki-category">보안·개인정보</span><h2>개인정보 처리 수칙</h2></div>
                     <time datetime="2026-08-12">2026.08.12 수정</time>
@@ -117,7 +130,7 @@
                 <footer><span>담당 영역 · 정보보호 담당</span><span>적용 대상 · 전체 운영자</span></footer>
             </article>
 
-            <article class="wiki-article" id="incident">
+            <article class="wiki-article" id="incident" role="tabpanel" hidden>
                 <header>
                     <div><span class="wiki-category">시스템 운영</span><h2>장애 발생 시 대응 절차</h2></div>
                     <time datetime="2026-08-05">2026.08.05 수정</time>
