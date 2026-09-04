@@ -28,8 +28,35 @@
 
         <button class="btn btn-primary" id="login-submit" type="submit"><iconify-icon icon="solar:login-2-linear" aria-hidden="true"></iconify-icon>로그인</button>
     </form>
+
+    <div class="demo-login-box" id="demo-login-box">
+        <p class="demo-login-heading"><iconify-icon icon="solar:bolt-bold-duotone" aria-hidden="true"></iconify-icon> 빠른 데모 체험 계정</p>
+        <div class="demo-login-grid">
+            <button type="button" class="btn btn-outline demo-btn" id="demo-admin-login" onclick="quickLogin('admin@qr.demo', 'qr-demo-password')" title="관리자(Admin) 계정으로 즉시 로그인">
+                <iconify-icon icon="solar:shield-user-bold-duotone" aria-hidden="true"></iconify-icon>
+                <span>👑 관리자 데모</span>
+            </button>
+            <button type="button" class="btn btn-outline demo-btn" id="demo-client-login" onclick="quickLogin('client@qr.demo', 'qr-demo-password')" title="고객사(Client) 계정으로 즉시 로그인">
+                <iconify-icon icon="solar:buildings-bold-duotone" aria-hidden="true"></iconify-icon>
+                <span>🏢 고객사 데모</span>
+            </button>
+        </div>
+    </div>
+
     <p class="form-help" id="security-notice">역할별 화면이 나뉩니다. 관리자는 고객사·보고서·QR을 관리하고, 고객사는 자기 조직 보고서만 봅니다.</p>
     </section>
 </main>
+<script>
+    function quickLogin(email, password) {
+        var emailInput = document.getElementById('email');
+        var passwordInput = document.getElementById('password');
+        var form = document.getElementById('login-form');
+        if (emailInput && passwordInput && form) {
+            emailInput.value = email;
+            passwordInput.value = password;
+            form.submit();
+        }
+    }
+</script>
 </body>
 </html>
