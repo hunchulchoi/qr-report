@@ -1,6 +1,24 @@
 (() => {
     const collator = new Intl.Collator("ko", { numeric: true, sensitivity: "base" });
     const actionHeaders = new Set(["관리", "보기", "다운로드"]);
+    let xlsxPromise;
+
+    function loadXlsx() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        if (xlsxPromise) return xlsxPromise;
+        xlsxPromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+            script.async = true;
+            script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error("XLSX unavailable"));
+            script.onerror = () => reject(new Error("XLSX failed to load"));
+            document.head.append(script);
+        }).catch(error => {
+            xlsxPromise = undefined;
+            throw error;
+        });
+        return xlsxPromise;
+    }
 
     function initializeGrid(table) {
         if (table.dataset.gridReady === "true" || !table.tHead || !table.tBodies.length) return;
@@ -66,6 +84,7 @@
         const headers = [...table.tHead.rows[0].cells];
         let sortIndex = -1;
         let sortDirection = "none";
+        let activeSuggestionIndex = -1;
 
         const emptyRow = document.createElement("tr");
         emptyRow.className = "data-grid-empty";
@@ -236,6 +255,20 @@
             suggestList.hidden = true;
             suggestList.replaceChildren();
             input.setAttribute("aria-expanded", "false");
+            input.removeAttribute("aria-activedescendant");
+            activeSuggestionIndex = -1;
+        }
+
+        function selectSuggestion(index) {
+            const options = [...suggestList.querySelectorAll('[role="option"]')];
+            if (!options.length) return;
+            activeSuggestionIndex = (index + options.length) % options.length;
+            options.forEach((option, optionIndex) => {
+                option.setAttribute("aria-selected", String(optionIndex === activeSuggestionIndex));
+            });
+            const active = options[activeSuggestionIndex];
+            input.setAttribute("aria-activedescendant", active.id);
+            active.scrollIntoView({ block: "nearest" });
         }
 
         function showSuggest(items) {
@@ -244,12 +277,14 @@
                 hideSuggest();
                 return;
             }
-            items.forEach(item => {
+            items.forEach((item, index) => {
                 const text = item.text;
                 const option = document.createElement("button");
                 option.type = "button";
                 option.className = "header-search-option";
                 option.setAttribute("role", "option");
+                option.id = `${suggestId}-option-${index}`;
+                option.setAttribute("aria-selected", "false");
                 if (item.kindLabel) {
                     const badge = document.createElement("span");
                     badge.className = "search-match-kind";
@@ -332,18 +367,36 @@
             scheduleSuggest();
         });
         input.addEventListener("keydown", event => {
-            if (event.key === "Escape") hideSuggest();
+            if (event.key === "Escape") {
+                hideSuggest();
+            } else if (!suggestList.hidden && event.key === "ArrowDown") {
+                event.preventDefault();
+                selectSuggestion(activeSuggestionIndex + 1);
+            } else if (!suggestList.hidden && event.key === "ArrowUp") {
+                event.preventDefault();
+                selectSuggestion(activeSuggestionIndex - 1);
+            } else if (!suggestList.hidden && event.key === "Enter" && activeSuggestionIndex >= 0) {
+                event.preventDefault();
+                suggestList.querySelectorAll('[role="option"]')[activeSuggestionIndex]?.click();
+            }
         });
         document.addEventListener("click", event => {
             if (!toolbar.querySelector(".data-grid-search").contains(event.target)) {
                 hideSuggest();
             }
         });
-        exportButton.addEventListener("click", () => {
-            if (!window.XLSX) {
+        exportButton.addEventListener("click", async () => {
+            exportButton.disabled = true;
+            exportButton.setAttribute("aria-busy", "true");
+            try {
+                await loadXlsx();
+            } catch (error) {
                 summary.textContent = "엑셀 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.";
                 window.QRNotify?.error("엑셀 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.");
                 return;
+            } finally {
+                exportButton.disabled = false;
+                exportButton.removeAttribute("aria-busy");
             }
             const exportColumns = headers
                 .map((header, index) => ({ label: header.textContent.replace(/[↕↑↓]/g, "").trim(), index }))

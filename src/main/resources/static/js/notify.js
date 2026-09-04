@@ -33,6 +33,7 @@
         const cancelText = options.cancelText || "취소";
         const icon = options.icon || "warning";
         const danger = options.danger === true;
+        document.dispatchEvent(new CustomEvent("qr:modal-opening"));
         if (!window.Swal) {
             return Promise.resolve(window.confirm([title, text].filter(Boolean).join("\n")));
         }

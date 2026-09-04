@@ -10,11 +10,14 @@
         return;
     }
     var timer;
+    var activeIndex = -1;
 
     function hide() {
         list.hidden = true;
         list.replaceChildren();
         input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+        activeIndex = -1;
     }
 
     function suggestionText(item) {
@@ -27,12 +30,14 @@
             hide();
             return;
         }
-        suggestions.forEach(function (item) {
+        suggestions.forEach(function (item, index) {
             var text = suggestionText(item);
             var option = document.createElement("button");
             option.type = "button";
             option.className = "header-search-option";
             option.setAttribute("role", "option");
+            option.id = "global-search-suggest-option-" + index;
+            option.setAttribute("aria-selected", "false");
             if (item && item.kindLabel) {
                 var badge = document.createElement("span");
                 badge.className = "search-match-kind";
@@ -55,6 +60,17 @@
         });
         list.hidden = false;
         input.setAttribute("aria-expanded", "true");
+    }
+
+    function select(index) {
+        var options = Array.from(list.querySelectorAll('[role="option"]'));
+        if (!options.length) return;
+        activeIndex = (index + options.length) % options.length;
+        options.forEach(function (option, optionIndex) {
+            option.setAttribute("aria-selected", String(optionIndex === activeIndex));
+        });
+        input.setAttribute("aria-activedescendant", options[activeIndex].id);
+        options[activeIndex].scrollIntoView({ block: "nearest" });
     }
 
     input.addEventListener("input", function () {
@@ -81,6 +97,15 @@
     input.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
             hide();
+        } else if (!list.hidden && event.key === "ArrowDown") {
+            event.preventDefault();
+            select(activeIndex + 1);
+        } else if (!list.hidden && event.key === "ArrowUp") {
+            event.preventDefault();
+            select(activeIndex - 1);
+        } else if (!list.hidden && event.key === "Enter" && activeIndex >= 0) {
+            event.preventDefault();
+            list.querySelectorAll('[role="option"]')[activeIndex].click();
         }
     });
 })();

@@ -31,7 +31,7 @@ docker compose --env-file .env --profile dev up -d postgres
 ./gradlew test
 ```
 
-호스트 Java가 21이 아니면 Temurin 21 컨테이너에서 실행합니다. 브라우저 회귀는 `npx playwright test tests/tour.spec.ts --config playwright.tour.config.ts`, 핵심 흐름은 `npm test`(격리 DB·MinIO 하니스).
+호스트 Java가 21이 아니면 Temurin 21 컨테이너에서 실행합니다. 정적 UI 회귀는 `npm run test:ui`, 핵심 흐름은 `npm test`(격리 DB·MinIO 하니스).
 
 ## 배포
 

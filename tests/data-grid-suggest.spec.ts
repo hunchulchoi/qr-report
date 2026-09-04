@@ -60,4 +60,38 @@ test.describe('data-grid search autocomplete', () => {
     await expect(listbox.getByRole('option', { name: '제품 보습 크림' })).toBeVisible();
     await expect(listbox.getByRole('option', { name: '보고서 R-100 · 보습 크림 · 피부 자극' })).toBeVisible();
   });
+
+  test('supports arrow-key navigation and Enter selection', async ({ page }) => {
+    await page.goto('/tests/fixtures/data-grid-suggest.html');
+
+    const grid = page.getByRole('region', { name: '보고서 검색 결과' });
+    const search = grid.getByLabel('목록 검색');
+    await search.fill('보습');
+    await search.press('ArrowDown');
+
+    const activeId = await search.getAttribute('aria-activedescendant');
+    expect(activeId).toBeTruthy();
+    await expect(page.locator(`#${activeId}`)).toHaveAttribute('aria-selected', 'true');
+
+    await search.press('Enter');
+    await expect(search).toHaveValue('보습 크림');
+    await expect(grid.getByRole('listbox')).toBeHidden();
+  });
+
+  test('loads spreadsheet support only when export is requested', async ({ page }) => {
+    let requested = false;
+    await page.route('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', async route => {
+      requested = true;
+      await route.fulfill({
+        contentType: 'application/javascript',
+        body: 'window.XLSX={utils:{aoa_to_sheet:()=>({}),book_new:()=>({}),book_append_sheet:()=>{}},writeFile:()=>{window.__xlsxExported=true}};',
+      });
+    });
+    await page.goto('/tests/fixtures/data-grid-suggest.html');
+    expect(requested).toBe(false);
+
+    await page.getByRole('region', { name: '보고서 검색 결과' }).getByRole('button', { name: '엑셀 저장' }).click();
+    await expect.poll(() => requested).toBe(true);
+    await expect.poll(() => page.evaluate(() => (window as any).__xlsxExported)).toBe(true);
+  });
 });

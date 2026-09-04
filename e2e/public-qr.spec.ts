@@ -15,10 +15,11 @@ test.describe('public QR policy', () => {
   test('shows only the approved public summary and conditionally exposes the PDF link', async ({ page }) => {
     await page.goto(`/q/${publicToken}`);
     await expect(page.getByRole('main')).toBeVisible();
+    await page.getByRole('link', { name: '접속하기' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
-    await expect(page.getByText(expectedReportNumber)).toBeVisible();
-    const pdfLink = page.getByRole('link', { name: '공인 시험성적서 원본 PDF 확인' });
+    await expect(page.locator('#public-product-info dd').getByText(expectedReportNumber, { exact: true })).toBeVisible();
+    const pdfLink = page.getByRole('link', { name: 'PDF 다운로드' });
     if (expectsPdf) {
       await expect(pdfLink).toHaveAttribute('href', /\/q\/[^/]+\/file$/);
     } else {
@@ -29,6 +30,7 @@ test.describe('public QR policy', () => {
   test('has no horizontal overflow at 320px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(`/q/${publicToken}`);
+    await page.getByRole('link', { name: '접속하기' }).click();
     await expect(page.getByRole('main')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

@@ -53,7 +53,9 @@ test.describe('administrator report journey', () => {
     await page.getByLabel('공개 PDF').check();
     await page.getByRole('button', { name: '등록' }).click();
     await expect(page).toHaveURL(/\/admin\/reports\/[0-9a-f-]{36}$/i);
+    await page.getByRole('tab', { name: 'QR·열람 관리' }).click();
     await expect(page.getByRole('link', { name: '공개 QR 확인' })).toBeVisible();
+    await page.getByRole('tab', { name: '보고서 관리', exact: true }).click();
 
     await page.getByLabel('PDF 파일').setInputFiles({
       name: 'report.pdf',
@@ -61,8 +63,10 @@ test.describe('administrator report journey', () => {
       buffer: Buffer.from('%PDF-1.7\nE2E sample PDF'),
     });
     await page.getByRole('button', { name: 'PDF 업로드' }).click();
-    await expect(page.getByRole('link', { name: '원본 PDF 다운로드' })).toBeVisible();
-    await page.getByRole('button', { name: 'QR 발급' }).click();
+    await expect(page.getByRole('link', { name: '다운로드', exact: true })).toBeVisible();
+    await page.getByRole('tab', { name: 'QR·열람 관리' }).click();
+    await page.getByRole('button', { name: /QR (재)?발급/ }).click();
+    await page.getByRole('tab', { name: 'QR·열람 관리' }).click();
     const publicQr = page.getByRole('link', { name: '공개 QR 확인' });
     await expect(publicQr).toBeVisible();
     await expect(publicQr).toHaveAttribute('href', /\/q\//);
@@ -73,11 +77,13 @@ test.describe('administrator report journey', () => {
     await page.getByRole('link', { name: 'QR PNG 다운로드' }).click();
     expect((await downloadPromise).suggestedFilename()).toBe('report-qr.png');
     await page.reload();
+    await page.getByRole('tab', { name: 'QR·열람 관리' }).click();
     await expect(page.getByRole('link', { name: 'QR PNG 다운로드' })).toBeVisible();
     await page.goto(publicQrPath!);
+    await page.getByRole('link', { name: '접속하기' }).click();
     await expect(page.getByRole('img', { name: `${organizationName} 로고` })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'E2E product' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '공인 시험성적서 원본 PDF 확인' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'PDF 다운로드' })).toBeVisible();
   });
 
   test('keeps the authenticated admin workflow usable by keyboard at desktop and 320px', async ({ page }) => {

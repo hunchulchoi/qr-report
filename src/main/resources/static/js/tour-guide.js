@@ -9,6 +9,7 @@
 
   const STORAGE_PREFIX = 'qr_tour_dont_show_';
   const STORAGE_COMPLETED_PREFIX = 'qr_tour_completed_';
+  let activeDriverInstance = null;
 
   function step(element, title, description, side, align) {
     return {
@@ -547,6 +548,11 @@
     return pageKey === 'admin-dashboard' || pageKey === 'client-dashboard';
   }
 
+  function isBlockingDialogOpen() {
+    const dialog = document.querySelector('.swal2-popup:not(.swal2-toast)');
+    return Boolean(dialog && window.getComputedStyle(dialog).display !== 'none');
+  }
+
   /**
    * Check whether the tour should be automatically shown for this page.
    * As requested: Auto-show only on first visit to the dashboard on desktop.
@@ -706,6 +712,10 @@
       return;
     }
 
+    if (isBlockingDialogOpen()) {
+      return;
+    }
+
     // Never run driver tour on mobile devices
     if (isMobileDevice()) {
       if (force) {
@@ -782,6 +792,9 @@
       },
 
       onDestroyed: () => {
+        if (activeDriverInstance === driverInstance) {
+          activeDriverInstance = null;
+        }
         if (isDontShowCheckedRef.value) {
           setDontShowAgain(pageKey, true);
         }
@@ -789,6 +802,7 @@
     };
 
     driverInstance = driverFn(driverOptions);
+    activeDriverInstance = driverInstance;
 
     // Start tour
     driverInstance.drive();
@@ -798,6 +812,15 @@
       injectCustomPopoverControls(driverInstance, pageKey, isDontShowCheckedRef);
     }, 60);
   }
+
+  function stopActiveTour() {
+    if (activeDriverInstance?.isActive()) {
+      activeDriverInstance.destroy();
+    }
+    activeDriverInstance = null;
+  }
+
+  document.addEventListener('qr:modal-opening', stopActiveTour);
 
   /**
    * Initialize tour on DOM ready
@@ -851,6 +874,7 @@
     setDontShowAgain,
     markTourCompleted,
     resetAllTourPreferences,
+    stopActiveTour,
     showToast
   };
 

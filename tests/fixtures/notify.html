@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <title>알림 확인</title>
+  <link rel="stylesheet" href="/src/main/resources/static/css/driver.css">
   <link rel="stylesheet" href="/src/main/resources/static/css/app.css">
 </head>
 <body>
   <p class="sr-only" data-toast="error">저장에 실패했습니다.</p>
+  <div id="global-search">보고서 검색</div>
+  <nav id="global-nav">메인 메뉴</nav>
   <button id="alert-btn" type="button">알림</button>
   <form id="danger-form" method="get" data-confirm="이 작업을 진행할까요?" data-confirm-text="되돌릴 수 없습니다." data-confirm-ok="진행" data-confirm-cancel="취소" data-confirm-danger="true">
     <input type="hidden" name="done" value="1">
@@ -14,6 +17,8 @@
   </form>
   <script src="/src/main/resources/static/js/sweetalert2.all.min.js"></script>
   <script src="/src/main/resources/static/js/notify.js"></script>
+  <script src="/src/main/resources/static/js/driver.js"></script>
+  <script src="/src/main/resources/static/js/tour-guide.js"></script>
   <script>
     document.getElementById('alert-btn').addEventListener('click', () => {
       alert('브라우저 알림 대신 토스트');

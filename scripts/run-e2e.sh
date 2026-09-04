@@ -20,8 +20,8 @@ task8_organization_b_id="$(uuidgen)"
 task8_report_a_id="$(uuidgen)"
 task8_report_b_id="$(uuidgen)"
 task8_inactive_report_id="$(uuidgen)"
-task8_public_token="$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')"
-task8_inactive_token="$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')"
+task8_public_token="$(openssl rand -hex 5)"
+task8_inactive_token="$(openssl rand -hex 5)"
 task8_s3_user="e2e$(openssl rand -hex 8)"
 task8_s3_password="$(openssl rand -hex 24)"
 task8_app_pid=""
@@ -110,7 +110,7 @@ for task8_attempt in $(seq 1 90); do
 done
 curl --silent --fail "${E2E_BASE_URL}/actuator/health" >/dev/null
 
-docker exec -i "$task8_db_name" psql -U qr_report_e2e -d qr_report_e2e \
+docker exec -i "$task8_db_name" psql -v ON_ERROR_STOP=1 -U qr_report_e2e -d qr_report_e2e \
   -v admin_id="$task8_admin_id" \
   -v admin_email="$task8_admin_email" \
   -v admin_password="$task8_admin_password" \

@@ -32,4 +32,34 @@ test.describe('SweetAlert2 toast and confirm', () => {
     await page.locator('.swal2-confirm').click();
     await expect(page).toHaveURL(/done=1/);
   });
+
+  test('data-confirm remains actionable while a Driver.js tour is active', async ({ page }) => {
+    await page.goto('/tests/fixtures/notify.html');
+    await page.evaluate(() => {
+      window.Swal?.close();
+      (window as any).QRTourGuide.startTour('admin-dashboard', { force: true });
+    });
+    await expect(page.locator('.driver-popover')).toBeVisible();
+
+    await page.locator('#danger-form').evaluate((form: HTMLFormElement) => form.requestSubmit());
+    await expect(page.locator('.swal2-popup:not(.swal2-toast)')).toBeVisible();
+    await page.locator('.swal2-confirm').click();
+
+    await expect(page).toHaveURL(/done=1/);
+  });
+
+  test('a scheduled tour does not open over an active confirmation dialog', async ({ page }) => {
+    await page.goto('/tests/fixtures/notify.html');
+    await page.evaluate(() => {
+      window.Swal?.close();
+      setTimeout(() => (window as any).QRTourGuide.startTour('admin-dashboard', { force: true }), 50);
+      document.querySelector<HTMLFormElement>('#danger-form')?.requestSubmit();
+    });
+
+    await expect(page.locator('.swal2-popup:not(.swal2-toast)')).toBeVisible();
+    await page.waitForTimeout(150);
+    await expect(page.locator('.driver-overlay')).toHaveCount(0);
+    await page.locator('.swal2-confirm').click();
+    await expect(page).toHaveURL(/done=1/);
+  });
 });

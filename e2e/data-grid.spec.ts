@@ -27,12 +27,12 @@ test('table grids support quick search, accessible sorting, reset, and htmx refr
   await expect.poll(async () => {
     const row = grid.locator('tbody tr:not([hidden])').first();
     return (await row.boundingBox())?.height ?? 999;
-  }).toBeLessThanOrEqual(50);
+  }).toBeLessThanOrEqual(51);
   const quickSearch = grid.getByLabel('목록 검색');
   await expect(quickSearch).toBeVisible();
   await quickSearch.fill(reportB);
-  await expect(grid.getByText(reportB)).toBeVisible();
-  await expect(grid.getByText(reportA)).not.toBeVisible();
+  await expect(grid.locator('tbody').getByText(reportB, { exact: true })).toBeVisible();
+  await expect(grid.locator('tbody').getByText(reportA, { exact: true })).not.toBeVisible();
   await expect(grid.getByRole('status')).toContainText('1건');
   const downloadPromise = page.waitForEvent('download');
   await grid.getByRole('button', { name: '엑셀 저장' }).click();

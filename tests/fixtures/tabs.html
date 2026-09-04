@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko">
+<body>
+  <div class="tab-scope">
+    <div class="management-tabs" role="tablist">
+      <button role="tab" id="tab-a" aria-selected="true" aria-controls="pane-a" data-tab-target="pane-a">보고서 관리</button>
+      <button role="tab" id="tab-b" aria-selected="false" aria-controls="pane-b" data-tab-target="pane-b">QR 관리</button>
+    </div>
+    <div id="pane-a" class="tab-pane active" role="tabpanel" aria-labelledby="tab-a">보고서 내용</div>
+    <div id="pane-b" class="tab-pane" role="tabpanel" aria-labelledby="tab-b">QR 내용</div>
+  </div>
+  <script src="/src/main/resources/static/js/tabs.js"></script>
+</body>
+</html>

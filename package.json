@@ -5,6 +5,7 @@
     "dev": "npx serve -l 3333 .",
     "test": "bash scripts/run-e2e.sh",
     "test:e2e": "playwright test",
+    "test:ui": "playwright test --config playwright.tour.config.ts",
     "test:tour": "playwright test tests/tour.spec.ts --config playwright.tour.config.ts"
   },
   "devDependencies": {

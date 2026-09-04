@@ -272,7 +272,7 @@
                             <a class="btn btn-outline btn-sm" th:href="@{/reports/{id}/qr.svg(id=${report.id})}">
                                 <iconify-icon icon="solar:code-linear" aria-hidden="true"></iconify-icon>QR SVG 다운로드
                             </a>
-                            <a class="btn btn-outline btn-sm btn-preview-public-qr" th:href="@{/reports/{id}/qr.png(id=${report.id})}" target="_blank" rel="noopener">
+                            <a class="btn btn-outline btn-sm btn-preview-public-qr" th:href="${publicQrUrl}" target="_blank" rel="noopener">
                                 <iconify-icon icon="solar:arrow-right-up-linear" aria-hidden="true"></iconify-icon>공개 QR 확인
                             </a>
                         </div>
@@ -358,29 +358,9 @@
 </div>
 </section>
 
+<script th:src="@{/js/tabs.js}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    var tabButtons = document.querySelectorAll('[data-tab-target]');
-    tabButtons.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            var scope = btn.closest('.tab-scope');
-            var targetId = btn.getAttribute('data-tab-target');
-            scope.querySelectorAll(':scope > .management-tabs [data-tab-target], :scope > .qr-tabs-header [data-tab-target]').forEach(function(b) {
-                b.classList.remove('active');
-                b.setAttribute('aria-selected', 'false');
-            });
-            scope.querySelectorAll(':scope > .tab-pane').forEach(function(pane) {
-                pane.classList.remove('active');
-            });
-            btn.classList.add('active');
-            btn.setAttribute('aria-selected', 'true');
-            var targetPane = document.getElementById(targetId);
-            if (targetPane) {
-                targetPane.classList.add('active');
-            }
-        });
-    });
-
     var previewDialog = document.getElementById('qr-preview-dialog');
     var previewOpen = document.getElementById('qr-preview-open');
     if (previewDialog && previewOpen) {
