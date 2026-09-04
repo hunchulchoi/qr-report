@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>임상시험 보고서 접속 확인</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
+</head>
+<body>
+<main class="shell page" role="main">
+    <section id="public-bridge-card" class="card public-report public-bridge" aria-labelledby="bridge-title">
+        <span class="badge badge-neutral">접속 확인</span>
+        <h1 id="bridge-title">임상시험 보고서 페이지입니다. 접속하시겠습니까?</h1>
+        <p class="form-help">아래 보고서 정보를 확인한 뒤 접속을 선택해 주세요.</p>
+
+        <dl class="report-details bridge-details">
+            <dt>보고서 제목</dt>
+            <dd th:text="${bridge.productName}">제품명</dd>
+            <dt>업체명</dt>
+            <dd th:text="${bridge.organizationName}">고객사</dd>
+            <dt>URL</dt>
+            <dd class="mono bridge-url" th:text="${bridge.publicUrl}">https://example.com/q/token</dd>
+        </dl>
+
+        <div class="action-group bridge-actions">
+            <a class="btn btn-primary" th:href="${bridge.continueUrl}" id="bridge-continue">
+                <iconify-icon icon="solar:check-circle-linear" aria-hidden="true"></iconify-icon>
+                접속하기
+            </a>
+            <button class="btn btn-outline" type="button" id="bridge-cancel" onclick="history.length > 1 ? history.back() : window.close()">
+                <iconify-icon icon="solar:close-circle-linear" aria-hidden="true"></iconify-icon>
+                취소
+            </button>
+        </div>
+    </section>
+</main>
+<footer class="site-footer" role="contentinfo">
+    <div class="shell site-footer-inner">
+        <div class="site-footer-brand">
+            <span class="brand-mark" aria-hidden="true"><iconify-icon icon="solar:document-medicine-bold-duotone"></iconify-icon></span>
+            <span>임상보고서 QR 플랫폼</span>
+        </div>
+        <p class="demo-footer-notice">데모 페이지입니다. 실제 데이터가 아닙니다.</p>
+        <p class="site-footer-copy">© 2026 임상보고서 QR 플랫폼 · 화장품 임상시험 데이터 검증 시스템</p>
+    </div>
+</footer>
+</body>
+</html>

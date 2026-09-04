@@ -70,22 +70,16 @@ test.describe('Driver.js Onboarding Tour and [사용법 보기] buttons across a
     await page.waitForTimeout(800);
     await expect(popover).not.toBeVisible();
 
-    // Clicking header "사용법 보기" button re-triggers tour
-    const headerHelpBtn = page.locator('#guide-help-btn');
-    await expect(headerHelpBtn).toBeVisible();
-    await headerHelpBtn.click();
+    // Clicking floating "사용법 보기" button re-triggers tour
+    const floatingBtn = page.locator('#floating-usage-btn');
+    await expect(floatingBtn).toBeVisible();
+    await floatingBtn.click();
     await expect(popover).toBeVisible();
 
     // Close popover
     const closeBtn = page.locator('.driver-popover-close-btn');
     await closeBtn.click();
     await expect(popover).not.toBeVisible();
-
-    // Clicking floating "사용법 보기" button re-triggers tour
-    const floatingBtn = page.locator('#floating-usage-btn');
-    await expect(floatingBtn).toBeVisible();
-    await floatingBtn.click();
-    await expect(popover).toBeVisible();
   });
 
   // Non-dashboard pages: do NOT auto-show on initial visit; only show when clicking "사용법 보기"
@@ -102,17 +96,8 @@ test.describe('Driver.js Onboarding Tour and [사용법 보기] buttons across a
       const popover = page.locator('.driver-popover');
       await expect(popover).not.toBeVisible();
 
-      // Verify header "사용법 보기" button works
-      const headerHelpBtn = page.locator('#guide-help-btn');
-      if (await headerHelpBtn.count() > 0) {
-        await headerHelpBtn.click();
-        await expect(popover).toBeVisible({ timeout: 5000 });
-
-        // Close it
-        const closeBtn = page.locator('.driver-popover-close-btn');
-        await closeBtn.click();
-        await expect(popover).not.toBeVisible();
-      }
+      // Header help button removed — floating only
+      await expect(page.locator('#guide-help-btn')).toHaveCount(0);
 
       // Verify floating "사용법 보기" button works
       const floatingBtn = page.locator('#floating-usage-btn');
@@ -177,5 +162,31 @@ test.describe('Driver.js Onboarding Tour and [사용법 보기] buttons across a
       return gaps;
     });
     expect(missing).toEqual([]);
+  });
+
+  // Mobile suppression test: On mobile viewports (< 768px), driver.js MUST NOT auto-open or turn on
+  test('[모바일 환경] should NOT auto-show driver.js tour on mobile dashboard and should not show driver popover', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/admin-dashboard.html');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    // Verify isMobileDevice is detected as true
+    const isMobile = await page.evaluate(() => (window as any).QRTourGuide?.isMobileDevice());
+    expect(isMobile).toBe(true);
+
+    // Wait a bit to ensure auto-tour does not trigger
+    await page.waitForTimeout(800);
+    const popover = page.locator('.driver-popover');
+    await expect(popover).not.toBeVisible();
+
+    // Floating button should not be visible on mobile
+    const floatingBtn = page.locator('#floating-usage-btn');
+    const isFloatingVisible = await floatingBtn.isVisible().catch(() => false);
+    expect(isFloatingVisible).toBe(false);
+
+    // Header help button is removed; floating is hidden on mobile, so no tour trigger
+    await expect(page.locator('#guide-help-btn')).toHaveCount(0);
+    await expect(page.locator('#floating-usage-btn')).toHaveCount(0);
   });
 });

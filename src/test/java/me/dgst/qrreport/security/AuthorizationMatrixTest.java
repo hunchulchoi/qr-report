@@ -152,6 +152,10 @@ class AuthorizationMatrixTest {
                 .andExpect(status().isNotFound());
         mockMvc.perform(get("/q/ActvTokA01").with(user(clientA)))
                 .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Organization A")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/q/ActvTokA01/view")));
+        mockMvc.perform(get("/q/ActvTokA01/view").with(user(clientA)))
+                .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("A-100")));
         mockMvc.perform(get("/q/ActvTokA01/file").with(user(clientA)))
                 .andExpect(status().isFound());

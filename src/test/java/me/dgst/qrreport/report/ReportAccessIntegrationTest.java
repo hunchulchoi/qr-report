@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -186,6 +188,44 @@ class ReportAccessIntegrationTest {
                 .isEqualTo(1);
         assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM qr_codes WHERE report_id = ?", Integer.class, createdId))
                 .isEqualTo(1);
+    }
+
+    @Test
+    void adminQrManagementShowsTokensAndAllSectionsWithoutNestedTabs() throws Exception {
+        UUID issuerId = insertUser(null, "issuer@example.com", "ADMIN");
+        String token = "TokenA1234";
+        jdbcTemplate.update("""
+                INSERT INTO qr_codes (id, report_id, public_token, status, issued_by)
+                VALUES (?, ?, ?, 'ACTIVE', ?)
+                """, UUID.randomUUID(), reportA, token, issuerId);
+        jdbcTemplate.update("""
+                INSERT INTO audit_logs (id, action, target_type, target_id, change_summary, ip_address)
+                VALUES (?, 'REPORT_VIEWED', 'REPORT', ?, 'source=QR', '203.0.113.10')
+                """, UUID.randomUUID(), reportA);
+
+        String html = mockMvc.perform(get("/admin/reports/{id}", reportA).with(user(administrator)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("QR 토큰")))
+                .andExpect(content().string(containsString("고정 QR 발급")))
+                .andExpect(content().string(containsString("QR 발급 이력")))
+                .andExpect(content().string(containsString("보고서 열람 이력")))
+                .andExpect(content().string(not(containsString("id=\"tab-btn-qr\""))))
+                .andExpect(content().string(not(containsString("id=\"tab-btn-history\""))))
+                .andExpect(content().string(not(containsString("id=\"tab-btn-views\""))))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html)
+                .contains("<p class=\"qr-token-row\"><span>QR 토큰</span> <code class=\"mono\">" + token + "</code></p>")
+                .contains("<td data-label=\"QR 토큰\"><code class=\"mono\">" + token + "</code></td>");
+    }
+
+    @Test
+    void adminQrManagementKeepsTheHistoryHeadingWhenNoQrHasBeenIssued() throws Exception {
+        mockMvc.perform(get("/admin/reports/{id}", reportA).with(user(administrator)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"qr-history-title\"")))
+                .andExpect(content().string(containsString("QR 발급 이력")))
+                .andExpect(content().string(containsString("아직 발급된 QR 코드가 없습니다.")));
     }
 
     private UUID createOrganization(String name) {

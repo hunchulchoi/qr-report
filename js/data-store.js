@@ -131,7 +131,7 @@
   const DEFAULT_AUDIT_LOGS = [
     {
       id: 'aud-101',
-      actor: 'admin@dgst.me (관리자)',
+      actor: 'admin@qr.demo (관리자)',
       action: 'REPORT_CREATE',
       actionLabel: '보고서 등록',
       target: 'PNK-2026-C0980 (시카 릴리프 쿨링 수딩 젤)',
@@ -140,7 +140,7 @@
     },
     {
       id: 'aud-102',
-      actor: 'admin@dgst.me (관리자)',
+      actor: 'admin@qr.demo (관리자)',
       action: 'QR_ISSUE',
       actionLabel: '고정 QR 발급',
       target: 'PNK-2026-C0980 (tok-kol-04-c980)',
@@ -158,7 +158,7 @@
     },
     {
       id: 'aud-104',
-      actor: 'admin@dgst.me (관리자)',
+      actor: 'admin@qr.demo (관리자)',
       action: 'PUBLIC_PDF_TOGGLE',
       actionLabel: '공개 PDF 허용 변경 (ON)',
       target: 'PNK-2026-C0945',
@@ -218,7 +218,7 @@
 
     // Append audit log
     appendAuditLog({
-      actor: 'admin@dgst.me (관리자)',
+      actor: 'admin@qr.demo (관리자)',
       action: 'REPORT_CREATE',
       actionLabel: '신규 보고서 등록 및 QR 발급',
       target: `${newReport.reportNumber} (${newReport.productName})`,
@@ -241,7 +241,7 @@
     localStorage.setItem(STORAGE_KEY_ORGS, JSON.stringify(orgs));
 
     appendAuditLog({
-      actor: 'admin@dgst.me (관리자)',
+      actor: 'admin@qr.demo (관리자)',
       action: 'ORG_CREATE',
       actionLabel: '고객사 신규 등록',
       target: `${newOrg.name} (${newOrg.bizNo})`,
@@ -270,7 +270,7 @@
       report.publicPdfEnabled = !report.publicPdfEnabled;
       localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(reports));
       appendAuditLog({
-        actor: 'admin@dgst.me (관리자)',
+        actor: 'admin@qr.demo (관리자)',
         action: 'PUBLIC_PDF_TOGGLE',
         actionLabel: `공개 PDF 허용 변경 (${report.publicPdfEnabled ? 'ON' : 'OFF'})`,
         target: report.reportNumber,

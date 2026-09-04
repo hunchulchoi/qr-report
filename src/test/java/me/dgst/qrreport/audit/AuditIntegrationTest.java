@@ -161,7 +161,7 @@ class AuditIntegrationTest {
     }
 
     @Test
-    void usesTheForwardedClientAddressWhenTheTrustedProxySuppliesIt() {
+    void recordsTheContainerResolvedAddressInsteadOfTrustingAForwardedHeader() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr("10.0.0.5");
         request.addHeader("X-Forwarded-For", "198.51.100.73, 10.0.0.5");
@@ -170,7 +170,7 @@ class AuditIntegrationTest {
         auditService.record(AuditAction.REPORT_UPDATED, "REPORT", UUID.randomUUID(), Map.of("status", "ACTIVE"));
 
         assertThat(jdbcTemplate.queryForObject("SELECT ip_address FROM audit_logs", String.class))
-                .isEqualTo("198.51.100.73");
+                .isEqualTo("10.0.0.5");
     }
 
     private MockHttpServletRequest withAuditIp(MockHttpServletRequest request) {

@@ -25,7 +25,7 @@ class QrImageRendererTest {
     private final QrImageRenderer renderer = new QrImageRenderer();
 
     @Test
-    void svgIncludesReportNameUrlAndBrandColor() {
+    void svgIncludesReportNameDemoNoticeAndBrandColor() {
         String svg = renderer.svg(URL, 256, TITLE, SUBTITLE);
 
         assertThat(svg)
@@ -34,7 +34,9 @@ class QrImageRendererTest {
                 .contains("viewBox=")
                 .contains(TITLE)
                 .contains(SUBTITLE)
-                .contains(URL)
+                .doesNotContain(URL)
+                .contains("데모용입니다. 실제 데이터가 아닙니다")
+                .contains("#dc2626")
                 .contains("#2563eb")
                 .contains("임상보고서");
     }
@@ -58,6 +60,17 @@ class QrImageRendererTest {
         assertThat(image.getHeight()).isLessThanOrEqualTo(700);
         assertThat(qrUsesOnlyBlackAndWhite(image)).isTrue();
         assertThat(decode(image)).isEqualTo(shortUrl);
+    }
+
+    @Test
+    void defaultDownloadSizeKeepsReportNumberAboveQr() throws Exception {
+        String svg = renderer.svg(URL, 640, TITLE, SUBTITLE);
+
+        int subtitleY = textBaselineY(svg, SUBTITLE);
+        int qrY = qrAreaTop(svg);
+        assertThat(subtitleY).isLessThan(qrY - 8);
+        assertThat(decode(ImageIO.read(new ByteArrayInputStream(renderer.png(URL, 640, TITLE, SUBTITLE)))))
+                .isEqualTo(URL);
     }
 
     @Test
@@ -122,12 +135,37 @@ class QrImageRendererTest {
         return false;
     }
 
+    private static int textBaselineY(String svg, String text) {
+        int textAt = svg.indexOf(">" + text + "</text>");
+        assertThat(textAt).isPositive();
+        int yAttr = svg.lastIndexOf(" y=\"", textAt);
+        assertThat(yAttr).isPositive();
+        int start = yAttr + 4;
+        int end = svg.indexOf('"', start);
+        return Integer.parseInt(svg.substring(start, end));
+    }
+
+    private static int qrAreaTop(String svg) {
+        int viewBoxAt = svg.indexOf("viewBox=\"0 0 ");
+        assertThat(viewBoxAt).isPositive();
+        String[] box = svg.substring(viewBoxAt + 13, svg.indexOf('"', viewBoxAt + 13)).split(" ");
+        int width = Integer.parseInt(box[0]);
+        int height = Integer.parseInt(box[1]);
+        int pad = Math.max(width / 12, 24);
+        int qrSize = width - pad * 2;
+        int footerH = Math.max(width / 8, 72);
+        return height - footerH - qrSize;
+    }
+
     private static boolean qrUsesOnlyBlackAndWhite(BufferedImage image) {
-        int startY = Math.max(image.getWidth() / 8, 64) + Math.max(image.getWidth() / 8, 100);
-        int pad = Math.max(image.getWidth() / 12, 24);
-        int qrSize = image.getWidth() - pad * 2;
+        int width = image.getWidth();
+        int height = image.getHeight();
+        int pad = Math.max(width / 12, 24);
+        int qrSize = width - pad * 2;
+        int footerH = Math.max(width / 8, 72);
+        int startY = height - footerH - qrSize;
         for (int y = startY; y < startY + qrSize; y++) {
-            for (int x = pad; x < image.getWidth() - pad; x++) {
+            for (int x = pad; x < width - pad; x++) {
                 int rgb = image.getRGB(x, y) & 0x00FFFFFF;
                 if (rgb != 0x000000 && rgb != 0xFFFFFF) {
                     return false;

@@ -263,6 +263,12 @@ body {
   animation: pulseDot 2s infinite;
 }
 
+@media (max-width: 767px) {
+  .qr-floating-usage-btn {
+    display: none !important;
+  }
+}
+
 .swal2-container { z-index: 100000; }
 .qr-toast.swal2-popup,
 .qr-swal.swal2-popup {

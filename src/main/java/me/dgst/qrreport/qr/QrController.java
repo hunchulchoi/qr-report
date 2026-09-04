@@ -48,7 +48,7 @@ public class QrController {
     ResponseEntity<byte[]> svg(@PathVariable UUID reportId, @AuthenticationPrincipal AppUserPrincipal principal) {
         QrView qr = qrService.download(reportId, principal, "SVG");
         return image(qrImageRenderer.svg(qr.publicUrl(), DEFAULT_PIXELS, qr.productName(), qr.reportNumber()).getBytes(StandardCharsets.UTF_8),
-                MediaType.valueOf("image/svg+xml"), "report-qr.svg");
+                new MediaType("image", "svg+xml", StandardCharsets.UTF_8), "report-qr.svg");
     }
 
     private ResponseEntity<byte[]> image(byte[] body, MediaType contentType, String filename) {

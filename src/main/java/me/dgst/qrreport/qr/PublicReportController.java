@@ -6,13 +6,13 @@ import me.dgst.qrreport.auth.AppUserPrincipal;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 @Controller
 public class PublicReportController {
@@ -24,6 +24,12 @@ public class PublicReportController {
     }
 
     @GetMapping("/q/{token}")
+    String bridge(@PathVariable String token, Model model) {
+        model.addAttribute("bridge", qrService.findBridge(token));
+        return "public/bridge";
+    }
+
+    @GetMapping("/q/{token}/view")
     String report(@PathVariable String token, @AuthenticationPrincipal AppUserPrincipal principal, Model model) {
         model.addAttribute("report", qrService.findForClient(token, principal));
         return "public/report";

@@ -44,10 +44,12 @@ public class ReportViewLogService {
     public List<ReportViewLogRow> history(UUID reportId) {
         return jdbcTemplate.query("""
                         SELECT audit.created_at, audit.ip_address, viewer.email,
-                               viewer.display_name, organization.name AS organization_name
+                               viewer.display_name, organization.name AS organization_name,
+                               qr.public_token
                         FROM audit_logs audit
                         LEFT JOIN users viewer ON viewer.id = audit.actor_id
                         LEFT JOIN organizations organization ON organization.id = viewer.organization_id
+                        LEFT JOIN qr_codes qr ON qr.report_id = audit.target_id
                         WHERE audit.action = 'REPORT_VIEWED' AND audit.target_id = :reportId
                         ORDER BY audit.created_at DESC
                         LIMIT 100
@@ -58,7 +60,8 @@ public class ReportViewLogService {
                         resultSet.getString("email"),
                         resultSet.getString("display_name"),
                         resultSet.getString("organization_name"),
-                        resultSet.getString("ip_address")));
+                        resultSet.getString("ip_address"),
+                        resultSet.getString("public_token")));
     }
 
     public long count(UUID reportId) {
@@ -77,5 +80,6 @@ record ReportViewLogRow(
         String viewerEmail,
         String viewerDisplayName,
         String organizationName,
-        String ipAddress) {
+        String ipAddress,
+        String publicToken) {
 }

@@ -72,6 +72,7 @@ class DashboardControllerTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("<header")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("<main")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("<footer")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("데모 페이지입니다")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("<caption")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("scope=\"col\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("고객사 관리")))

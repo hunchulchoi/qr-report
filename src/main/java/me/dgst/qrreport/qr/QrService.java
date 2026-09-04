@@ -108,7 +108,7 @@ public class QrService {
                             resultSet.getString("format"),
                             resultSet.getString("email")),
                     qrCode.getId());
-            return new QrHistory(qrCode.issuedAt(), issuerEmail, qrCode.getStatus().name(), downloads);
+            return new QrHistory(qrCode.issuedAt(), issuerEmail, qrCode.getPublicToken(), qrCode.getStatus().name(), downloads);
         });
     }
 
@@ -121,13 +121,19 @@ public class QrService {
                 .map(QrView::publicUrl);
     }
 
-    public PublicReportView findForClient(String publicToken, AppUserPrincipal actor) {
-        QrCode qrCode = qrCodeRepository.findByPublicTokenAndStatus(publicToken, QrCode.Status.ACTIVE)
-                .orElseThrow(() -> new PublicQrUnavailableException(publicToken));
+    public PublicBridgeView findBridge(String publicToken) {
+        QrCode qrCode = requireActivePublicQr(publicToken);
         Report report = qrCode.getReport();
-        if (report.getStatus() != Report.Status.ACTIVE || report.getDeletedAt() != null) {
-            throw new PublicQrUnavailableException(publicToken);
-        }
+        return new PublicBridgeView(
+                report.getProductName(),
+                report.getOrganization().getName(),
+                view(qrCode).publicUrl(),
+                "/q/" + qrCode.getPublicToken() + "/view");
+    }
+
+    public PublicReportView findForClient(String publicToken, AppUserPrincipal actor) {
+        QrCode qrCode = requireActivePublicQr(publicToken);
+        Report report = qrCode.getReport();
         boolean hasPublicPdf = report.isPublicPdfEnabled() && activeObjectKey(report.getId()).isPresent();
         PublicReportView view = new PublicReportView(
                 report.getTestName(), report.getReportNumber(), report.getProductName(), report.getTestDate(), report.getResultSummary(),
@@ -142,14 +148,23 @@ public class QrService {
 
     @Transactional(readOnly = true)
     public URI publicPdf(String publicToken, AppUserPrincipal actor) {
-        QrCode qrCode = qrCodeRepository.findByPublicTokenAndStatus(publicToken, QrCode.Status.ACTIVE)
-                .orElseThrow(() -> new PublicQrUnavailableException(publicToken));
+        QrCode qrCode = requireActivePublicQr(publicToken);
         Report report = qrCode.getReport();
-        if (report.getStatus() != Report.Status.ACTIVE || report.getDeletedAt() != null || !report.isPublicPdfEnabled()) {
+        if (!report.isPublicPdfEnabled()) {
             throw new PublicQrUnavailableException(publicToken);
         }
         String objectKey = activeObjectKey(report.getId()).orElseThrow(() -> new PublicQrUnavailableException(publicToken));
         return objectStorage.presignGet(objectKey, PUBLIC_PDF_TTL);
+    }
+
+    private QrCode requireActivePublicQr(String publicToken) {
+        QrCode qrCode = qrCodeRepository.findByPublicTokenAndStatus(publicToken, QrCode.Status.ACTIVE)
+                .orElseThrow(() -> new PublicQrUnavailableException(publicToken));
+        Report report = qrCode.getReport();
+        if (report.getStatus() != Report.Status.ACTIVE || report.getDeletedAt() != null) {
+            throw new PublicQrUnavailableException(publicToken);
+        }
+        return qrCode;
     }
 
     private java.util.Optional<String> activeObjectKey(UUID reportId) {
@@ -211,7 +226,10 @@ public class QrService {
 record QrView(String publicToken, String publicUrl, String productName, String reportNumber) {
 }
 
-record QrHistory(java.time.Instant issuedAt, String issuedByEmail, String status, java.util.List<QrDownloadRow> downloads) {
+record PublicBridgeView(String productName, String organizationName, String publicUrl, String continueUrl) {
+}
+
+record QrHistory(java.time.Instant issuedAt, String issuedByEmail, String publicToken, String status, java.util.List<QrDownloadRow> downloads) {
 }
 
 record QrDownloadRow(java.time.Instant downloadedAt, String format, String downloadedByEmail) {

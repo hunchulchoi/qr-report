@@ -39,15 +39,8 @@
 
       <div class="flex items-center gap-3">
         <!-- Tour Guide Help Button -->
-        <button id="guide-help-btn" class="btn-guide-pulse flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 text-xs font-semibold border border-blue-500/30 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>📖 사용법 보기</span>
-        </button>
-
-        <div class="h-4 w-px bg-slate-700 mx-1"></div>
-        <span class="text-xs font-medium text-slate-300">admin@dgst.me</span>
+<div class="h-4 w-px bg-slate-700 mx-1"></div>
+        <span class="text-xs font-medium text-slate-300">admin@qr.demo</span>
         <a href="index.html" class="text-xs text-slate-400 hover:text-red-400 transition ml-2">로그아웃</a>
       </div>
     </div>
@@ -347,7 +340,7 @@
     function downloadQr(format) {
       QRTourGuide.showToast(`${currentSelectedReport?.reportNumber} QR ${format.toUpperCase()} 다운로드를 시작합니다.`, 'success');
       QRDataStore.appendAuditLog({
-        actor: 'admin@dgst.me (관리자)',
+        actor: 'admin@qr.demo (관리자)',
         action: 'QR_DOWNLOAD',
         actionLabel: `QR 이미지 다운로드 (${format.toUpperCase()})`,
         target: currentSelectedReport?.reportNumber,

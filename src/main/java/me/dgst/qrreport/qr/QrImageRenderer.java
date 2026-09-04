@@ -10,8 +10,6 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 import javax.imageio.ImageIO;
@@ -30,8 +28,10 @@ public class QrImageRenderer {
     private static final Color BRAND = new Color(0x2563EB);
     private static final Color INK = new Color(0x172033);
     private static final Color MUTED = new Color(0x64748B);
+    private static final Color DEMO = new Color(0xDC2626);
     private static final Color SURFACE = new Color(0xF5F7FB);
     private static final Color CARD = Color.WHITE;
+    private static final String DEMO_NOTICE = "데모용입니다. 실제 데이터가 아닙니다";
 
     private final Font titleFont;
     private final Font bodyFont;
@@ -84,16 +84,9 @@ public class QrImageRenderer {
         }
 
         drawQr(g, matrix, layout.qrX, layout.qrY, layout.qrSize);
-        g.setColor(INK);
-        g.setFont(bodyFont.deriveFont(Math.max(11f, pixels / 36f)));
-        int urlY = layout.qrY + layout.qrSize + Math.max(28, pixels / 18);
-        for (String line : wrap(g.getFontMetrics(), url, layout.width - 64)) {
-            drawCentered(g, line, layout.width, urlY);
-            urlY += g.getFontMetrics().getHeight();
-        }
-        g.setColor(MUTED);
+        g.setColor(DEMO);
         g.setFont(titleFont.deriveFont(Math.max(11f, pixels / 34f)));
-        drawCentered(g, "스캔하여 공인 시험성적서 확인", layout.width, layout.height - 36);
+        drawCentered(g, DEMO_NOTICE, layout.width, layout.height - 36);
         g.dispose();
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             ImageIO.write(image, "PNG", output);
@@ -122,7 +115,6 @@ public class QrImageRenderer {
         }
         String safeTitle = escape(firstNonBlank(title, "임상시험 보고서"));
         String safeSubtitle = subtitle == null ? "" : escape(subtitle);
-        String safeUrl = escape(url);
         HeaderLayout header = headerLayout(layout, pixels);
         ContentLayout content = contentLayout(layout, pixels);
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -149,12 +141,9 @@ public class QrImageRenderer {
                 + "\" text-anchor=\"middle\" font-size=\"" + content.subtitleFontSize
                 + "\" font-family=\"Pretendard, sans-serif\" fill=\"#64748b\">" + safeSubtitle + "</text>")
                 + "<path fill=\"#000000\" d=\"" + modulesPath + "\"/>"
-                + "<text x=\"" + (layout.width / 2) + "\" y=\"" + (layout.qrY + layout.qrSize + Math.max(32, pixels / 16))
-                + "\" text-anchor=\"middle\" font-size=\"" + Math.max(11, pixels / 36)
-                + "\" font-family=\"Pretendard, sans-serif\" fill=\"#172033\">" + safeUrl + "</text>"
                 + "<text x=\"" + (layout.width / 2) + "\" y=\"" + (layout.height - 36)
                 + "\" text-anchor=\"middle\" font-size=\"" + Math.max(11, pixels / 34)
-                + "\" font-family=\"Pretendard, sans-serif\" font-weight=\"700\" fill=\"#64748b\">스캔하여 공인 시험성적서 확인</text>"
+                + "\" font-family=\"Pretendard, sans-serif\" font-weight=\"700\" fill=\"#dc2626\">" + DEMO_NOTICE + "</text>"
                 + "</svg>";
     }
 
@@ -211,24 +200,6 @@ public class QrImageRenderer {
         return fitted.append(ellipsis).toString();
     }
 
-    private static List<String> wrap(FontMetrics metrics, String text, int maxWidth) {
-        List<String> lines = new ArrayList<>();
-        String remaining = text;
-        while (!remaining.isEmpty()) {
-            int cut = remaining.length();
-            while (cut > 1 && metrics.stringWidth(remaining.substring(0, cut)) > maxWidth) {
-                cut--;
-            }
-            lines.add(remaining.substring(0, cut));
-            remaining = remaining.substring(cut);
-            if (lines.size() == 3 && !remaining.isEmpty()) {
-                lines.set(2, ellipsize(metrics, lines.get(2) + remaining, maxWidth));
-                break;
-            }
-        }
-        return lines;
-    }
-
     private static String finderSvg(BitMatrix matrix, int ox, int oy, int cell, int modules) {
         StringBuilder path = new StringBuilder();
         for (int y = 0; y < modules; y++) {
@@ -257,7 +228,12 @@ public class QrImageRenderer {
         int width = Math.max(pixels, 320);
         int pad = Math.max(width / 12, 24);
         int headerH = Math.max(width / 8, 64);
-        int titleBlock = Math.max(width / 8, 100);
+        int titleFontSize = Math.max(18, pixels / 16);
+        int subtitleFontSize = Math.max(13, pixels / 24);
+        int topGap = Math.max(16, pixels / 48);
+        int lineGap = Math.max(10, pixels / 64);
+        int bottomGap = Math.max(20, pixels / 40);
+        int titleBlock = 20 + topGap + titleFontSize + lineGap + subtitleFontSize + bottomGap;
         int qrSize = width - pad * 2;
         int footerH = Math.max(width / 8, 72);
         int qrY = headerH + titleBlock;

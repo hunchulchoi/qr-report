@@ -1,7 +1,7 @@
 /**
  * QR Report Platform - Tour Guide System using Driver.js
  * Supports: Step-by-step guides, Skip, Don't Show Again, localStorage persistence,
- * Floating & Header "사용법 보기" Buttons, and Manual Re-triggering.
+ * Floating "사용법 보기" button and manual re-triggering.
  */
 
 (function (global) {
@@ -33,9 +33,9 @@
     '역할에 맞는 메뉴만 보입니다. 관리자는 고객사·보고서·감사 로그, 고객사는 대시보드와 내 보고서입니다.'
   );
   const STEP_HELP = step(
-    '#guide-help-btn',
-    '📖 사용법 보기 버튼',
-    '언제든 이 버튼이나 우측 하단 플로팅 버튼을 누르면 이 화면 투어를 다시 볼 수 있습니다.',
+    '#floating-usage-btn',
+    '사용법 보기',
+    '우측 하단 플로팅 버튼을 누르면 이 화면 투어를 다시 볼 수 있습니다.',
     'left',
     'center'
   );
@@ -93,10 +93,10 @@
           }
         },
         {
-          element: '#guide-help-btn',
+          element: '#floating-usage-btn',
           popover: {
-            title: '📖 사용법 보기 버튼',
-            description: '화면 이용 중 궁금한 점이 생기면 언제든 [사용법 보기] 버튼을 눌러 투어를 다시 시작하세요.',
+            title: '사용법 보기',
+            description: '우측 하단 플로팅 [사용법 보기] 버튼으로 투어를 다시 시작할 수 있습니다.',
             side: 'left',
             align: 'center'
           }
@@ -137,9 +137,9 @@
           }
         },
         {
-          element: '#guide-help-btn',
+          element: '#floating-usage-btn',
           popover: {
-            title: '📖 사용법 보기 버튼',
+            title: '사용법 보기',
             description: '고객사 관리 사용법을 언제든 다시 확인하실 수 있습니다.',
             side: 'left',
             align: 'center'
@@ -252,15 +252,7 @@
             align: 'center'
           }
         },
-        {
-          element: '#guide-help-btn',
-          popover: {
-            title: '📖 사용법 보기 버튼',
-            description: '보고서 등록 및 QR 발급 가이드를 언제든 다시 확인할 수 있습니다.',
-            side: 'left',
-            align: 'center'
-          }
-        }
+        STEP_HELP
       ]
     },
 
@@ -342,9 +334,9 @@
           }
         },
         {
-          element: '#guide-help-btn',
+          element: '#floating-usage-btn',
           popover: {
-            title: '📖 사용법 보기 버튼',
+            title: '사용법 보기',
             description: '감사 로그 페이지의 사용법을 다시 확인합니다.',
             side: 'left',
             align: 'center'
@@ -440,10 +432,10 @@
           }
         },
         {
-          element: '#guide-help-btn',
+          element: '#floating-usage-btn',
           popover: {
-            title: '📖 사용법 보기 버튼',
-            description: '포털 사용 중 궁금한 사항이 있다면 언제든 [사용법 보기] 버튼을 클릭하여 도움말 투어를 열람하세요.',
+            title: '사용법 보기',
+            description: '우측 하단 플로팅 [사용법 보기] 버튼으로 도움말 투어를 다시 열 수 있습니다.',
             side: 'left',
             align: 'center'
           }
@@ -518,10 +510,10 @@
           }
         },
         {
-          element: '#guide-help-btn',
+          element: '#floating-usage-btn',
           popover: {
-            title: '📖 사용법 보기 버튼',
-            description: '공개 페이지 확인 요령을 다시 확인할 수 있습니다.',
+            title: '사용법 보기',
+            description: '우측 하단 플로팅 버튼으로 공개 페이지 확인 요령을 다시 볼 수 있습니다.',
             side: 'left',
             align: 'center'
           }
@@ -547,6 +539,17 @@
   };
 
   /**
+   * Check whether the user is on a mobile device or narrow screen (< 768px)
+   */
+  function isMobileDevice() {
+    if (typeof window === 'undefined') return false;
+    const isSmallScreen = (window.innerWidth < 768) ||
+      (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches);
+    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent || '');
+    return isSmallScreen || isMobileUA;
+  }
+
+  /**
    * Check whether the page is a dashboard page
    */
   function isDashboardPage(pageKey) {
@@ -555,11 +558,15 @@
 
   /**
    * Check whether the tour should be automatically shown for this page.
-   * As requested: Auto-show only on first visit to the dashboard.
-   * On other pages, the tour only appears when the user clicks [사용법 보기].
+   * As requested: Auto-show only on first visit to the dashboard on desktop.
+   * On mobile devices or other pages, the tour never auto-starts.
    */
   function shouldShowTour(pageKey) {
     if (!pageKey || !tourConfigs[pageKey]) return false;
+    // Never auto-show on mobile devices
+    if (isMobileDevice()) {
+      return false;
+    }
     // Only dashboard pages auto-start the tour
     if (!isDashboardPage(pageKey)) {
       return false;
@@ -652,9 +659,9 @@
         markTourCompleted(pageKey);
         if (isDontShowCheckedRef.value) {
           setDontShowAgain(pageKey, true);
-          showToast('다시 보지 않기가 설정되었습니다. [📖 사용법 보기] 버튼으로 언제든 다시 볼 수 있습니다.', 'info');
+          showToast('다시 보지 않기가 설정되었습니다. 우측 하단 플로팅 버튼으로 언제든 다시 볼 수 있습니다.', 'info');
         } else {
-          showToast('사용법 가이드를 건너뛰었습니다. 필요 시 언제든 [📖 사용법 보기]를 눌러주세요.', 'info');
+          showToast('사용법 가이드를 건너뛰었습니다. 필요 시 우측 하단 플로팅 버튼을 눌러주세요.', 'info');
         }
         driverInstance.destroy();
       });
@@ -668,6 +675,7 @@
    * Ensure a floating "사용법 보기" button exists on the page
    */
   function ensureFloatingUsageButton(pageKey) {
+    if (isMobileDevice()) return;
     if (document.getElementById('floating-usage-btn')) return;
 
     const fab = document.createElement('button');
@@ -701,6 +709,14 @@
       return;
     }
 
+    // Never run driver tour on mobile devices
+    if (isMobileDevice()) {
+      if (force) {
+        showToast('가이드 투어는 PC(화면 너비 768px 이상) 환경에 최적화되어 있습니다.', 'info');
+      }
+      return;
+    }
+
     // If not forced and user selected "don't show again", skip
     if (!force && !shouldShowTour(pageKey)) {
       return;
@@ -713,11 +729,14 @@
 
     const driverFn = window.driver?.js?.driver || window.driver?.driver || window.driver;
 
-    // Filter out steps whose element doesn't exist on current DOM
+    // Filter out steps whose element doesn't exist or is hidden on current DOM
     const validSteps = config.steps.filter(tourStep => {
       if (!tourStep.element) return true;
       const el = document.querySelector(tourStep.element);
-      return Boolean(el);
+      if (!el) return false;
+      const style = window.getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return style.display !== 'none' && style.visibility !== 'hidden' && (rect.width > 0 || rect.height > 0);
     }).map(tourStep => ({
       element: tourStep.element,
       popover: tourStep.popover ? Object.assign({}, tourStep.popover) : tourStep.popover
@@ -803,7 +822,7 @@
    * Bind click event to all help & usage buttons
    */
   function setupHelpButton(pageKey) {
-    const triggerButtons = document.querySelectorAll('#guide-help-btn, #btn-show-usage, .btn-show-usage, .btn-trigger-tour, .qr-floating-usage-btn, [data-tour-trigger]');
+    const triggerButtons = document.querySelectorAll('#floating-usage-btn, #btn-show-usage, .btn-show-usage, .btn-trigger-tour, .qr-floating-usage-btn, [data-tour-trigger]');
     triggerButtons.forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -830,6 +849,7 @@
     initPageTour,
     ensureFloatingUsageButton,
     shouldShowTour,
+    isMobileDevice,
     setDontShowAgain,
     markTourCompleted,
     resetAllTourPreferences,

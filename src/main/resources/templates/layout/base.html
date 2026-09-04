@@ -34,11 +34,6 @@
             <div id="global-search-suggest" class="header-search-suggest" hidden role="listbox"></div>
         </form>
         <div class="account" th:if="${isAdmin or isClient}">
-            <!-- Tour Guide Help Button -->
-            <button id="guide-help-btn" class="btn btn-outline btn-guide-pulse" type="button" aria-label="화면 사용법 보기">
-                <iconify-icon icon="solar:book-bookmark-minimalistic-linear" aria-hidden="true"></iconify-icon>
-                <span>사용법 보기</span>
-            </button>
             <span class="tenant-badge tenant-identity" th:if="${isClient and organizationName != null}">
                 <img class="tenant-logo" th:if="${organizationLogoUrl != null}" th:src="${organizationLogoUrl}" alt="">
                 <span th:text="${organizationName}">고객사</span>
@@ -55,24 +50,35 @@
             </form>
         </div>
     </div>
-    <nav id="global-nav" class="primary-nav shell" aria-label="메인 메뉴">
-        <th:block th:if="${isAdmin}">
-            <a th:href="@{/admin}" th:classappend="${currentNav == 'dashboard'} ? ' is-active'"><iconify-icon icon="solar:widget-5-linear" aria-hidden="true"></iconify-icon>대시보드</a>
-            <a th:href="@{/admin/organizations}" th:classappend="${currentNav == 'organizations'} ? ' is-active'"><iconify-icon icon="solar:buildings-2-linear" aria-hidden="true"></iconify-icon>고객사 관리</a>
-            <a th:href="@{/admin/reports}" th:classappend="${currentNav == 'reports'} ? ' is-active'"><iconify-icon icon="solar:documents-linear" aria-hidden="true"></iconify-icon>보고서 관리</a>
-            <a th:href="@{/admin/audit}" th:classappend="${currentNav == 'audit'} ? ' is-active'"><iconify-icon icon="solar:shield-check-linear" aria-hidden="true"></iconify-icon>감사 로그</a>
-        </th:block>
-        <th:block th:if="${isClient}">
-            <a th:href="@{/client}" th:classappend="${currentNav == 'dashboard'} ? ' is-active'"><iconify-icon icon="solar:widget-5-linear" aria-hidden="true"></iconify-icon>대시보드</a>
-            <a th:href="@{/client/reports}" th:classappend="${currentNav == 'reports'} ? ' is-active'"><iconify-icon icon="solar:documents-linear" aria-hidden="true"></iconify-icon>내 보고서</a>
-        </th:block>
-    </nav>
+    <div class="primary-nav-bar">
+        <nav id="global-nav" class="primary-nav shell" aria-label="메인 메뉴">
+            <th:block th:if="${isAdmin}">
+                <a th:href="@{/admin}" th:classappend="${currentNav == 'dashboard'} ? ' is-active'"><iconify-icon icon="solar:widget-5-linear" aria-hidden="true"></iconify-icon>대시보드</a>
+                <a th:href="@{/admin/organizations}" th:classappend="${currentNav == 'organizations'} ? ' is-active'"><iconify-icon icon="solar:buildings-2-linear" aria-hidden="true"></iconify-icon>고객사 관리</a>
+                <a th:href="@{/admin/reports}" th:classappend="${currentNav == 'reports'} ? ' is-active'"><iconify-icon icon="solar:documents-linear" aria-hidden="true"></iconify-icon>보고서 관리</a>
+                <a th:href="@{/admin/audit}" th:classappend="${currentNav == 'audit'} ? ' is-active'"><iconify-icon icon="solar:shield-check-linear" aria-hidden="true"></iconify-icon>감사 로그</a>
+            </th:block>
+            <th:block th:if="${isClient}">
+                <a th:href="@{/client}" th:classappend="${currentNav == 'dashboard'} ? ' is-active'"><iconify-icon icon="solar:widget-5-linear" aria-hidden="true"></iconify-icon>대시보드</a>
+                <a th:href="@{/client/reports}" th:classappend="${currentNav == 'reports'} ? ' is-active'"><iconify-icon icon="solar:documents-linear" aria-hidden="true"></iconify-icon>내 보고서</a>
+            </th:block>
+        </nav>
+    </div>
 </header>
 <main id="main-content" class="shell page" role="main" tabindex="-1">
     <div th:if="${error}" class="sr-only" data-toast="error" th:text="${error}">요청을 처리하지 못했습니다.</div>
     <div th:replace="${content}"></div>
 </main>
-<footer class="site-footer" role="contentinfo"><div class="shell">© 2026 임상보고서 QR 플랫폼 · 화장품 임상시험 데이터 검증 시스템</div></footer>
+<footer class="site-footer" role="contentinfo">
+    <div class="shell site-footer-inner">
+        <div class="site-footer-brand">
+            <span class="brand-mark" aria-hidden="true"><iconify-icon icon="solar:document-medicine-bold-duotone"></iconify-icon></span>
+            <span>임상보고서 QR 플랫폼</span>
+        </div>
+        <p class="demo-footer-notice">데모 페이지입니다. 실제 데이터가 아닙니다.</p>
+        <p class="site-footer-copy">© 2026 임상보고서 QR 플랫폼 · 화장품 임상시험 데이터 검증 시스템</p>
+    </div>
+</footer>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         var marked = document.querySelector('[data-tour-page]');

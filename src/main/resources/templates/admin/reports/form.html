@@ -240,26 +240,10 @@
 <section id="file-qr-section" class="qr-tabs-container tab-scope" aria-labelledby="qr-section-title">
     <div class="qr-tabs-header">
         <h2 class="section-heading" id="qr-section-title" style="margin:0;">QR 및 열람 관리</h2>
-        <div class="tab-list" role="tablist" aria-label="QR 관리 탭">
-            <button type="button" class="tab-btn active" role="tab" id="tab-btn-qr" aria-selected="true" aria-controls="tab-pane-qr" data-tab-target="tab-pane-qr">
-                <iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>
-                <span>고정 QR 발급</span>
-            </button>
-            <button type="button" class="tab-btn" role="tab" id="tab-btn-history" aria-selected="false" aria-controls="tab-pane-history" data-tab-target="tab-pane-history">
-                <iconify-icon icon="solar:history-linear" aria-hidden="true"></iconify-icon>
-                <span>QR 발급 이력</span>
-                <span class="tab-badge" th:if="${qrHistory != null and !#lists.isEmpty(qrHistory.downloads)}" th:text="${#lists.size(qrHistory.downloads)}">0</span>
-            </button>
-            <button type="button" class="tab-btn" role="tab" id="tab-btn-views" aria-selected="false" aria-controls="tab-pane-views" data-tab-target="tab-pane-views">
-                <iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>
-                <span>보고서 열람 이력</span>
-                <span class="tab-badge" th:if="${viewCount > 0}" th:text="${viewCount}">0</span>
-            </button>
-        </div>
     </div>
 
-    <!-- 탭 1: 고정 QR 발급 및 다운로드 -->
-    <div class="tab-pane active" id="tab-pane-qr" role="tabpanel" aria-labelledby="tab-btn-qr">
+    <section class="qr-management-section" aria-labelledby="qr-issue-title">
+        <h3 class="section-heading qr-management-section-title" id="qr-issue-title">고정 QR 발급</h3>
         <div class="form-card qr-card-surface">
             <div class="qr-panel-layout">
                 <div class="qr-panel-info">
@@ -268,7 +252,7 @@
                             <iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>
                         </div>
                         <div>
-                            <h3 class="asset-card-title">제품 인쇄용 영구 고정 QR</h3>
+                            <h4 class="asset-card-title">제품 인쇄용 영구 고정 QR</h4>
                             <p class="asset-card-desc">제품 단상자/용기에 인쇄하고 누구나 바로 확인할 수 있는 공개 QR 코드입니다.</p>
                         </div>
                     </div>
@@ -312,15 +296,14 @@
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- 탭 2: QR 다운로드 이력 -->
-    <div class="tab-pane" id="tab-pane-history" role="tabpanel" aria-labelledby="tab-btn-history">
+    <section class="qr-management-section" aria-labelledby="qr-history-title">
+        <div class="card-heading qr-management-section-title">
+            <h3 class="section-heading" id="qr-history-title" style="margin:0;">QR 발급 이력</h3>
+            <span class="badge" th:if="${qrHistory != null}" th:classappend="${qrHistory.status == 'ACTIVE' ? 'badge-active' : 'badge-neutral'}" th:text="${qrHistory.status}">ACTIVE</span>
+        </div>
         <section th:if="${qrHistory != null}" id="qr-history-section" class="form-card" aria-labelledby="qr-history-title">
-            <div class="card-heading">
-                <h3 class="section-heading" id="qr-history-title" style="margin:0;">QR 발급 이력</h3>
-                <span class="badge" th:classappend="${qrHistory.status == 'ACTIVE' ? 'badge-active' : 'badge-neutral'}" th:text="${qrHistory.status}">ACTIVE</span>
-            </div>
             <div class="qr-history-meta">
                 <span>최초 발급 <time class="mono" th:datetime="${qrHistory.issuedAt}" th:text="${#temporals.format(qrHistory.issuedAt, 'yyyy-MM-dd HH:mm')}">2026-08-28 14:10</time></span>
                 <span>·</span>
@@ -328,6 +311,7 @@
                 <span>·</span>
                 <span th:text="${qrHistory.status}">ACTIVE</span>
             </div>
+            <p class="qr-token-row"><span>QR 토큰</span> <code class="mono" th:text="${qrHistory.publicToken}">Ab12Cd34Ef</code></p>
             <p th:if="${#lists.isEmpty(qrHistory.downloads)}" class="form-help">아직 다운로드 기록이 없습니다.</p>
             <div class="table-scroll" th:unless="${#lists.isEmpty(qrHistory.downloads)}">
                 <table class="responsive-table">
@@ -344,12 +328,11 @@
             </div>
         </section>
         <div th:unless="${qrHistory != null}" class="form-card">
-            <p class="form-help" style="margin:0;">아직 발급된 QR 코드가 없습니다. '고정 QR 발급' 탭에서 QR 코드를 먼저 발급해 주세요.</p>
+            <p class="form-help" style="margin:0;">아직 발급된 QR 코드가 없습니다. 고정 QR 코드를 먼저 발급해 주세요.</p>
         </div>
-    </div>
+    </section>
 
-    <!-- 탭 3: 보고서 열람 이력 -->
-    <div class="tab-pane" id="tab-pane-views" role="tabpanel" aria-labelledby="tab-btn-views">
+    <section class="qr-management-section" aria-labelledby="report-view-history-title">
         <section id="report-view-history-section" class="form-card" aria-labelledby="report-view-history-title">
             <div class="card-heading">
                 <h3 class="section-heading" id="report-view-history-title" style="margin:0;">보고서 열람 이력</h3>
@@ -359,9 +342,10 @@
             <div class="table-scroll" th:unless="${#lists.isEmpty(viewHistory)}">
                 <table class="responsive-table">
                     <caption class="sr-only">보고서 열람 이력</caption>
-                    <thead><tr><th scope="col">일시</th><th scope="col">고객사</th><th scope="col">사용자</th><th scope="col">IP 주소</th></tr></thead>
+                    <thead><tr><th scope="col">일시</th><th scope="col">QR 토큰</th><th scope="col">고객사</th><th scope="col">사용자</th><th scope="col">IP 주소</th></tr></thead>
                     <tbody><tr th:each="view : ${viewHistory}">
                         <td data-label="일시" class="mono" th:text="${#temporals.format(view.viewedAt, 'yyyy-MM-dd HH:mm:ss')}">2026-09-03 14:10:00</td>
+                        <td data-label="QR 토큰"><code class="mono" th:text="${view.publicToken ?: '-'}">Ab12Cd34Ef</code></td>
                         <td data-label="고객사" th:text="${view.organizationName ?: '외부 공개 열람'}">고객사</td>
                         <td data-label="사용자"><span th:text="${view.viewerDisplayName ?: '비로그인 사용자'}">사용자</span><br><span class="mono" th:text="${view.viewerEmail ?: '-'}">user@example.com</span></td>
                         <td data-label="IP 주소" class="mono" th:text="${view.ipAddress ?: '-'}">203.0.113.1</td>
@@ -369,7 +353,7 @@
                 </table>
             </div>
         </section>
-    </div>
+    </section>
 </section>
 </div>
 </section>

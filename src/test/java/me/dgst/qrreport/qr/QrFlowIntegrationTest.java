@@ -117,8 +117,12 @@ class QrFlowIntegrationTest {
                 .andExpect(header().string("Content-Disposition", "attachment; filename=\"report-qr.svg\""))
                 .andReturn()
                 .getResponse()
-                .getContentAsString();
-        assertThat(svg).contains("Safe product").contains("REPORT-100").contains("/q/");
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(svg)
+                .contains("Safe product")
+                .contains("REPORT-100")
+                .contains("데모용입니다. 실제 데이터가 아닙니다")
+                .doesNotContain("https://");
 
         mockMvc.perform(get("/reports/{reportId}/qr.png", reportA).with(user(clientFor(organizationA))))
                 .andExpect(status().isOk())
@@ -139,12 +143,19 @@ class QrFlowIntegrationTest {
     }
 
     @Test
-    void qrReportIsPublicWithoutLogin() throws Exception {
+    void qrBridgeIsPublicWithoutLoginAndShowsTitleOrgAndUrl() throws Exception {
         var qr = qrService.issue(reportA, admin);
 
         mockMvc.perform(get("/q/{token}", qr.publicToken()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("REPORT-100")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("임상시험 보고서 페이지입니다")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("접속하시겠습니까")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Safe product")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Safe Organization")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(qr.publicUrl())))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/q/" + qr.publicToken() + "/view")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("데모 페이지입니다")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Public summary"))));
         mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(admin)))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(clientFor(organizationB))))
@@ -152,10 +163,22 @@ class QrFlowIntegrationTest {
     }
 
     @Test
+    void qrBridgeDoesNotRecordReportViewed() throws Exception {
+        var qr = qrService.issue(reportA, admin);
+
+        mockMvc.perform(get("/q/{token}", qr.publicToken()))
+                .andExpect(status().isOk());
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM audit_logs WHERE action = 'REPORT_VIEWED'", Integer.class))
+                .isZero();
+    }
+
+    @Test
     void anonymousQrViewIsLoggedWithIpAndWithoutAUser() throws Exception {
         var qr = qrService.issue(reportA, admin);
 
-        mockMvc.perform(get("/q/{token}", qr.publicToken())
+        mockMvc.perform(get("/q/{token}/view", qr.publicToken())
                         .with(request -> {
                             request.setRemoteAddr("198.51.100.25");
                             return request;
@@ -177,7 +200,7 @@ class QrFlowIntegrationTest {
         var qr = qrService.issue(reportA, admin);
         AppUserPrincipal viewer = clientFor(organizationA);
 
-        mockMvc.perform(get("/q/{token}", qr.publicToken())
+        mockMvc.perform(get("/q/{token}/view", qr.publicToken())
                         .with(user(viewer))
                         .with(request -> {
                             request.setRemoteAddr("198.51.100.24");
@@ -208,7 +231,7 @@ class QrFlowIntegrationTest {
     void publicPageShowsOnlyApprovedFieldsAndHidesThePdfWhenDisabled() throws Exception {
         var qr = qrService.issue(reportA, admin);
 
-        mockMvc.perform(get("/q/{token}", qr.publicToken()).with(user(clientFor(organizationA))))
+        mockMvc.perform(get("/q/{token}/view", qr.publicToken()).with(user(clientFor(organizationA))))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Safety test")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("REPORT-100")))
@@ -228,7 +251,7 @@ class QrFlowIntegrationTest {
         var qr = qrService.issue(publicReport, admin);
 
         AppUserPrincipal viewer = clientFor(organizationA);
-        mockMvc.perform(get("/q/{token}", qr.publicToken()))
+        mockMvc.perform(get("/q/{token}/view", qr.publicToken()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/q/" + qr.publicToken() + "/file")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("private-object.pdf"))));
