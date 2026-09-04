@@ -84,15 +84,6 @@
           }
         },
         {
-          element: '#global-nav',
-          popover: {
-            title: '관리자 메뉴',
-            description: '고객사, 보고서·QR, 주요 작업 기록 화면으로 이동합니다.',
-            side: 'bottom',
-            align: 'start'
-          }
-        },
-        {
           element: '#floating-usage-btn',
           popover: {
             title: '사용법 보기',
@@ -627,6 +618,12 @@
     const popover = document.querySelector('.driver-popover');
     if (!popover) return;
 
+    const closeButton = popover.querySelector('.driver-popover-close-btn');
+    if (closeButton) {
+      closeButton.setAttribute('aria-label', '안내 닫기');
+      closeButton.setAttribute('title', '안내 닫기');
+    }
+
     const footer = popover.querySelector('.driver-popover-footer');
     if (!footer) return;
 
@@ -755,6 +752,7 @@
 
     const driverOptions = {
       showProgress: true,
+      progressText: '{{current}} / {{total}}',
       animate: true,
       allowClose: true,
       overlayColor: 'rgba(15, 23, 42, 0.75)',
