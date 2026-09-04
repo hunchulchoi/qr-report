@@ -99,7 +99,28 @@ class DashboardControllerTest {
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("B-200"))))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("내 보고서")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("고객사 관리"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("업무 WIKI"))))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"main-content\"")));
+    }
+
+    @Test
+    void adminWikiProvidesReadOnlyOperationalGuides() throws Exception {
+        mockMvc.perform(get("/admin/wiki").with(user(admin())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("업무 WIKI")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("보고서 운영")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("신규 보고서 등록 절차")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("QR 발급 전 체크리스트")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("장애 발생 시 대응 절차")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-current=\"page\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("문서 수정"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("문서 삭제"))));
+    }
+
+    @Test
+    void adminWikiRejectsClientUsers() throws Exception {
+        mockMvc.perform(get("/admin/wiki").with(user(client(organizationA))))
+                .andExpect(status().isForbidden());
     }
 
     private UUID organization(String name) {

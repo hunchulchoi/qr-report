@@ -14,6 +14,7 @@ const APP_TOUR_KEYS = [
   'admin-organization-detail',
   'admin-reports',
   'admin-report-form',
+  'admin-wiki',
   'admin-audit',
   'client-dashboard',
   'client-reports',

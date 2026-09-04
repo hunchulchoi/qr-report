@@ -301,6 +301,33 @@
       ]
     },
 
+    'admin-wiki': {
+      title: '업무 WIKI 화면 안내',
+      steps: [
+        STEP_SEARCH,
+        STEP_NAV,
+        {
+          element: '.wiki-sidebar',
+          popover: {
+            title: '업무 문서 바로가기',
+            description: '업무 영역별 문서 목록에서 필요한 제목을 누르면 해당 안내로 바로 이동합니다.',
+            side: 'right',
+            align: 'start'
+          }
+        },
+        {
+          element: '.wiki-content',
+          popover: {
+            title: '운영 기준 확인',
+            description: '절차, 체크리스트, 처리 기준과 담당 영역을 읽고 실제 업무에 참고합니다. 이 화면은 열람 전용입니다.',
+            side: 'left',
+            align: 'start'
+          }
+        },
+        STEP_HELP
+      ]
+    },
+
     'admin-audit': {
       title: '감사 로그 사용법',
       steps: [

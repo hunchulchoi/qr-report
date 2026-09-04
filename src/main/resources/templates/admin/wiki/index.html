@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko" xmlns:th="https://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::section}, '업무 WIKI', 'wiki')}">
+<body>
+<section aria-labelledby="page-title" class="wiki-page">
+    <div class="page-heading wiki-heading">
+        <div>
+            <h1 id="page-title">업무 WIKI</h1>
+            <p>보고서 운영부터 고객사 지원까지, 자주 확인하는 업무 기준을 한곳에서 살펴보세요.</p>
+        </div>
+        <span class="wiki-readonly"><iconify-icon icon="solar:eye-linear" aria-hidden="true"></iconify-icon>열람 전용</span>
+    </div>
+
+    <div class="wiki-layout">
+        <aside class="wiki-sidebar" aria-labelledby="wiki-navigation-title">
+            <div class="wiki-sidebar-heading">
+                <h2 id="wiki-navigation-title">문서 찾기</h2>
+                <span>6개 문서</span>
+            </div>
+            <nav aria-label="WIKI 문서 목록">
+                <p>보고서 운영</p>
+                <a href="#report-registration"><iconify-icon icon="solar:document-add-linear" aria-hidden="true"></iconify-icon>신규 보고서 등록 절차</a>
+                <a href="#qr-checklist"><iconify-icon icon="solar:qr-code-linear" aria-hidden="true"></iconify-icon>QR 발급 전 체크리스트</a>
+                <a href="#report-reissue"><iconify-icon icon="solar:refresh-circle-linear" aria-hidden="true"></iconify-icon>보고서 수정·재발급 기준</a>
+                <p>고객사 지원</p>
+                <a href="#client-support"><iconify-icon icon="solar:chat-round-call-linear" aria-hidden="true"></iconify-icon>고객사 문의 대응 가이드</a>
+                <p>보안·운영</p>
+                <a href="#privacy"><iconify-icon icon="solar:shield-user-linear" aria-hidden="true"></iconify-icon>개인정보 처리 수칙</a>
+                <a href="#incident"><iconify-icon icon="solar:siren-rounded-linear" aria-hidden="true"></iconify-icon>장애 발생 시 대응 절차</a>
+            </nav>
+        </aside>
+
+        <div class="wiki-content">
+            <div class="wiki-category-row" aria-label="문서 카테고리">
+                <span>보고서 운영 <strong>3</strong></span>
+                <span>고객사 지원 <strong>1</strong></span>
+                <span>보안·개인정보 <strong>1</strong></span>
+                <span>시스템 운영 <strong>1</strong></span>
+            </div>
+
+            <article class="wiki-article" id="report-registration">
+                <header>
+                    <div><span class="wiki-category">보고서 운영</span><h2>신규 보고서 등록 절차</h2></div>
+                    <time datetime="2026-08-28">2026.08.28 수정</time>
+                </header>
+                <p class="wiki-summary">임상시험이 완료된 보고서를 고객사 워크스페이스에 정확히 등록하기 위한 기본 절차입니다.</p>
+                <ol class="wiki-steps">
+                    <li><strong>고객사 확인</strong><span>의뢰서의 법인명과 시스템에 등록된 고객사가 일치하는지 확인합니다.</span></li>
+                    <li><strong>보고서 정보 입력</strong><span>보고서 번호, 제품명, 시험명, 시험일을 최종본 표지와 동일하게 입력합니다.</span></li>
+                    <li><strong>파일 검증</strong><span>승인된 PDF 최종본인지 확인한 뒤 업로드하고 미리보기로 첫 페이지를 점검합니다.</span></li>
+                    <li><strong>공개 범위 확인</strong><span>고객사 배정과 QR 공개 여부를 확인한 후 저장합니다.</span></li>
+                </ol>
+                <footer><span>담당 영역 · 보고서 운영팀</span><span>예상 소요 · 약 5분</span></footer>
+            </article>
+
+            <article class="wiki-article" id="qr-checklist">
+                <header>
+                    <div><span class="wiki-category">보고서 운영</span><h2>QR 발급 전 체크리스트</h2></div>
+                    <time datetime="2026-08-26">2026.08.26 수정</time>
+                </header>
+                <p class="wiki-summary">외부에 공유되는 QR이 올바른 보고서로 연결되는지 발급 직전에 확인합니다.</p>
+                <ul class="wiki-checklist">
+                    <li><iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon><span>보고서 상태가 <strong>활성</strong>인지 확인</span></li>
+                    <li><iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon><span>고객사명·제품명·보고서 번호가 최종본과 일치하는지 확인</span></li>
+                    <li><iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon><span>공개 화면에서 개인정보와 내부 메모가 노출되지 않는지 확인</span></li>
+                    <li><iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon><span>모바일 기기로 QR을 스캔해 보고서 열람과 PDF 다운로드 확인</span></li>
+                </ul>
+                <footer><span>담당 영역 · 품질관리팀</span><span>검토 시점 · 발급 직전</span></footer>
+            </article>
+
+            <article class="wiki-article" id="report-reissue">
+                <header>
+                    <div><span class="wiki-category">보고서 운영</span><h2>보고서 수정·재발급 기준</h2></div>
+                    <time datetime="2026-08-22">2026.08.22 수정</time>
+                </header>
+                <p class="wiki-summary">오탈자 수정과 결과 변경을 구분해 기존 QR 유지 여부와 재발급 범위를 결정합니다.</p>
+                <div class="wiki-table-wrap">
+                    <table class="wiki-table">
+                        <caption class="sr-only">보고서 변경 유형별 처리 기준</caption>
+                        <thead><tr><th scope="col">변경 유형</th><th scope="col">처리 기준</th><th scope="col">QR</th></tr></thead>
+                        <tbody>
+                        <tr><td>표기·오탈자</td><td>승인 이력 확인 후 PDF 교체</td><td>기존 유지</td></tr>
+                        <tr><td>시험 결과 변경</td><td>새 보고서 번호로 등록</td><td>신규 발급</td></tr>
+                        <tr><td>고객사 변경</td><td>기존 배정 해제 후 재검토</td><td>기존 비활성</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <footer><span>담당 영역 · 품질관리팀</span><span>승인 필요 · 팀장 검토</span></footer>
+            </article>
+
+            <article class="wiki-article" id="client-support">
+                <header>
+                    <div><span class="wiki-category">고객사 지원</span><h2>고객사 문의 대응 가이드</h2></div>
+                    <time datetime="2026-08-18">2026.08.18 수정</time>
+                </header>
+                <p class="wiki-summary">문의 내용을 빠르게 분류하고 담당자가 같은 맥락으로 후속 대응할 수 있도록 기록합니다.</p>
+                <dl class="wiki-definition-list">
+                    <div><dt>로그인 문의</dt><dd>계정 이메일과 고객사 상태를 확인하고 비밀번호 재설정 절차를 안내합니다.</dd></div>
+                    <div><dt>보고서 미노출</dt><dd>보고서 상태, 고객사 배정, 삭제 여부를 순서대로 확인합니다.</dd></div>
+                    <div><dt>QR 접속 오류</dt><dd>QR 상태와 유효 주소를 확인하고 기기·발생 시각·오류 화면을 함께 기록합니다.</dd></div>
+                </dl>
+                <aside class="wiki-note"><iconify-icon icon="solar:info-circle-linear" aria-hidden="true"></iconify-icon><p><strong>응답 원칙</strong> 확인되지 않은 복구 시간을 약속하지 않고, 다음 안내 시점을 명확히 전달합니다.</p></aside>
+                <footer><span>담당 영역 · 고객지원팀</span><span>1차 응답 · 영업일 4시간 이내</span></footer>
+            </article>
+
+            <article class="wiki-article" id="privacy">
+                <header>
+                    <div><span class="wiki-category">보안·개인정보</span><h2>개인정보 처리 수칙</h2></div>
+                    <time datetime="2026-08-12">2026.08.12 수정</time>
+                </header>
+                <p class="wiki-summary">보고서와 고객사 계정을 다룰 때 필요한 최소한의 보안 원칙입니다.</p>
+                <ul class="wiki-rules">
+                    <li><strong>최소 열람</strong><span>업무에 필요한 고객사와 보고서만 확인합니다.</span></li>
+                    <li><strong>안전한 공유</strong><span>PDF나 화면 캡처를 개인 메신저·개인 이메일로 전송하지 않습니다.</span></li>
+                    <li><strong>즉시 잠금</strong><span>자리를 비울 때 화면을 잠그고 공용 기기에 로그인 정보를 저장하지 않습니다.</span></li>
+                    <li><strong>사고 보고</strong><span>오발송이나 의심스러운 접근을 발견하면 즉시 보안 담당자에게 알립니다.</span></li>
+                </ul>
+                <footer><span>담당 영역 · 정보보호 담당</span><span>적용 대상 · 전체 운영자</span></footer>
+            </article>
+
+            <article class="wiki-article" id="incident">
+                <header>
+                    <div><span class="wiki-category">시스템 운영</span><h2>장애 발생 시 대응 절차</h2></div>
+                    <time datetime="2026-08-05">2026.08.05 수정</time>
+                </header>
+                <p class="wiki-summary">접속·다운로드 장애 발생 시 영향을 파악하고 고객 안내까지 일관되게 진행합니다.</p>
+                <ol class="wiki-timeline">
+                    <li><span>10분 이내</span><div><strong>현상 확인</strong><p>발생 시각, 사용자 범위, 오류 메시지, 재현 절차를 기록합니다.</p></div></li>
+                    <li><span>20분 이내</span><div><strong>담당자 공유</strong><p>운영 책임자와 개발 담당자에게 영향 범위와 증상을 전달합니다.</p></div></li>
+                    <li><span>30분 이내</span><div><strong>고객 안내</strong><p>영향받는 고객사에 현재 상태와 다음 안내 예정 시각을 공지합니다.</p></div></li>
+                    <li><span>복구 후</span><div><strong>종료 기록</strong><p>원인, 조치, 재발 방지 항목을 장애 기록에 남깁니다.</p></div></li>
+                </ol>
+                <footer><span>담당 영역 · 시스템 운영팀</span><span>긴급 연락 · 운영 책임자</span></footer>
+            </article>
+        </div>
+    </div>
+</section>
+</body>
+</html>

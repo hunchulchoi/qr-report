@@ -17,7 +17,7 @@
     <script th:src="@{/js/search-suggest.js}" defer></script>
     <script th:src="@{/js/tour-guide.js}" defer></script>
 </head>
-<body th:data-page-key="${isAdmin} ? (${currentNav == 'dashboard'} ? 'admin-dashboard' : (${currentNav == 'organizations'} ? 'admin-organizations' : (${currentNav == 'reports'} ? 'admin-reports' : 'admin-audit'))) : (${isClient} ? (${currentNav == 'dashboard'} ? 'client-dashboard' : 'client-reports') : 'public-report')">
+<body th:data-page-key="${isAdmin} ? (${currentNav == 'dashboard'} ? 'admin-dashboard' : (${currentNav == 'organizations'} ? 'admin-organizations' : (${currentNav == 'reports'} ? 'admin-reports' : (${currentNav == 'wiki'} ? 'admin-wiki' : 'admin-audit')))) : (${isClient} ? (${currentNav == 'dashboard'} ? 'client-dashboard' : 'client-reports') : 'public-report')">
 <a class="skip-link" href="#main-content">본문으로 바로가기</a>
 <header class="site-header" role="banner">
     <div class="shell header-row">
@@ -55,6 +55,7 @@
                 <a th:href="@{/admin}" th:classappend="${currentNav == 'dashboard'} ? ' is-active'"><iconify-icon icon="solar:widget-5-linear" aria-hidden="true"></iconify-icon>대시보드</a>
                 <a th:href="@{/admin/organizations}" th:classappend="${currentNav == 'organizations'} ? ' is-active'"><iconify-icon icon="solar:buildings-2-linear" aria-hidden="true"></iconify-icon>고객사 관리</a>
                 <a th:href="@{/admin/reports}" th:classappend="${currentNav == 'reports'} ? ' is-active'"><iconify-icon icon="solar:documents-linear" aria-hidden="true"></iconify-icon>보고서 관리</a>
+                <a th:href="@{/admin/wiki}" th:classappend="${currentNav == 'wiki'} ? ' is-active'" th:attr="aria-current=${currentNav == 'wiki'} ? 'page' : null"><iconify-icon icon="solar:notebook-bookmark-linear" aria-hidden="true"></iconify-icon>업무 WIKI</a>
                 <a th:href="@{/admin/audit}" th:classappend="${currentNav == 'audit'} ? ' is-active'"><iconify-icon icon="solar:shield-check-linear" aria-hidden="true"></iconify-icon>감사 로그</a>
             </th:block>
             <th:block th:if="${isClient}">

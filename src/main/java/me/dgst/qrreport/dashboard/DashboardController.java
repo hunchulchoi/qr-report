@@ -58,6 +58,11 @@ public class DashboardController {
         return "client/dashboard";
     }
 
+    @GetMapping("/admin/wiki")
+    String adminWiki() {
+        return "admin/wiki/index";
+    }
+
     @GetMapping("/admin/audit")
     String auditList(@RequestParam(defaultValue = "0") int page, Model model) {
         int safePage = Math.max(0, page);
