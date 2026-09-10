@@ -402,7 +402,7 @@ h2 { font-size:17px; font-weight:700; letter-spacing:-.018em; line-height:1.45; 
   padding:clamp(92px,12vh,136px) clamp(24px,10vw,180px) 76px;
   background:
     linear-gradient(90deg, rgb(9 20 29/.64) 0%, rgb(9 20 29/.41) 38%, rgb(9 20 29/.1) 68%, rgb(9 20 29/.02) 100%),
-    url("/images/login-clinical-lab-researcher.png") center center / cover no-repeat,
+    url("/css/login-clinical-lab-researcher.png") center center / cover no-repeat,
     var(--surface);
 }
 .login-page::before {
