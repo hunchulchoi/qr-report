@@ -59,7 +59,7 @@ public class SecurityConfig {
                 .addFilterAfter(clientOrganizationActiveFilter, SecurityContextHolderFilter.class)
                 .requestCache(cache -> cache.requestCache(requestCache))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/", "/login", "/logout", "/q/**", "/organization-logos/**", "/css/**", "/js/**", "/favicon.svg", "/favicon.ico", "/actuator/health").permitAll()
+                        .requestMatchers("/", "/login", "/logout", "/q/**", "/organization-logos/**", "/css/**", "/js/**", "/images/**", "/favicon.svg", "/favicon.ico", "/actuator/health").permitAll()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/client", "/client/**").hasRole("CLIENT")
                         .anyRequest().authenticated())
