@@ -10,7 +10,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-qr_report}
       S3_ENDPOINT: http://minio:9000
     init: true
-    restart: unless-stopped
+    restart: "no"
     stop_grace_period: 45s
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
@@ -23,7 +23,10 @@ services:
       - postgres
       - minio
     labels:
+      sablier.enable: "true"
+      sablier.group: qr-report
       traefik.enable: "true"
+      traefik.docker.allownonrunning: "true"
       traefik.docker.network: traefik_default
       traefik.http.middlewares.qr-report-https.redirectscheme.scheme: https
       traefik.http.middlewares.qr-report-https.redirectscheme.permanent: "true"
@@ -34,27 +37,8 @@ services:
       traefik.http.routers.qr-report.rule: Host(`${APP_DOMAIN:?APP_DOMAIN must be set}`)
       traefik.http.routers.qr-report.service: qr-report
       traefik.http.routers.qr-report.tls: "true"
+      traefik.http.routers.qr-report.middlewares: sablier-qr-report@file
       traefik.http.services.qr-report.loadbalancer.server.port: "8080"
-      traefik.http.services.qr-report.loadbalancer.healthcheck.path: "/actuator/health"
-      traefik.http.services.qr-report.loadbalancer.healthcheck.interval: "5s"
-      traefik.http.services.qr-report.loadbalancer.healthcheck.timeout: "3s"
-
-  postgres:
-    image: postgres:16-alpine
-    profiles: [dev]
-    env_file:
-      - .env
-    environment:
-      POSTGRES_DB: ${DB_NAME:-qr_report}
-      POSTGRES_USER: ${DB_USER:-qr_report}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-qr_report}
-    ports:
-      - "127.0.0.1:${DB_PORT:-5432}:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
 
 networks:
   traefik:
