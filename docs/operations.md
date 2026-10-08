@@ -78,6 +78,16 @@ unset replacement_hash
 
 Traefik의 `traefik_default`, PostgreSQL의 `postgres_default`, MinIO의 `minio_default` 외부 네트워크는 기존 이름을 유지한다. 배포 전 `docker network inspect traefik_default postgres_default minio_default`로 존재와 권한을 확인하되 생성·삭제하지 않는다. `docker compose down -v`를 운영에서 실행하지 않는다.
 
+### devfor.link 운영 배포 (Portainer Git 스택)
+
+- 스택: Portainer `qr-report` (id 33, endpoint local), Git `https://forgejo.dgst.me/choihunchul/qr-report`, ref `refs/heads/main`, compose path `compose.yaml`. AutoUpdate webhook + `ForceUpdate`, `ForcePullImage` 활성.
+- CD: `git tag vX.Y.Z && git push origin vX.Y.Z` → Forgejo repo webhook(events=push, branch_filter=`refs/tags/*`) → Portainer 스택 webhook → git pull + build + 재배포. 스택은 항상 main HEAD를 배포하며 태그는 트리거일 뿐이다.
+- 스택 Env는 Portainer가 주입한다(`SPRING_DATASOURCE_*`, `S3_*`, `PUBLIC_BASE_URL`, `APP_DOMAIN` 등). `compose.yaml`은 `env_file` 대신 `environment:` 보간을 사용하므로 `.env` 파일이 없는 git checkout에서도 동작하고, 로컬에서는 compose가 `.env`를 자동 읽는다.
+- `app` 서비스는 `pull_policy: build` — ForcePullImage의 `compose pull`이 로컬 빌드 이미지(`qr-report:mvp`)를 레지스트리에서 찾다 실패하는 것을 막는다.
+- 엣지: `qr-report.devfor.link`는 Cloudflare Tunnel(cloudflared 컨테이너, `~/.cloudflared/config.yml` ingress + `cloudflared tunnel route dns`)로 들어와 Traefik websecure(443)로 전달된다. Traefik 라우터에 `crowdsec-bouncer@file,global-ratelimit@file,sablier-qr-report@file` 미들웨어가 붙는다.
+- Sablier: 그룹 `qr-report`, 무활동 시 컨테이너 정지, 요청 시 wakeup 페이지(`wakeup-ko` 테마) 후 자동 기동. `restart: "no"`는 의도된 값이다(Sablier가 라이프사이클 관리).
+- 수동 재배포: 스택 webhook POST(204 응답) 또는 Portainer UI → Stacks → qr-report → Pull and redeploy. 배포가 다른 스택 빌드와 직렬화되어 webhook이 409를 반환하면 잠시 후 재시도한다.
+
 ## Flyway와 데이터베이스 변경
 
 운영 스키마는 Flyway만 변경한다. 이미 운영에 적용한 migration 파일은 수정·삭제·재번호하지 않고, 교정은 새 버전 migration으로 낸다. 배포 전 staging에서 `validate`와 migration을 검증하고, 배포 전후 `flyway_schema_history`와 애플리케이션 로그를 확인한다. 깨진 migration은 무분별한 `repair` 대신 백업·영향 범위를 확인하고 승인된 복구 절차로 처리한다. 롤백 이미지가 더 오래된 스키마와 호환되는지 먼저 검토한다.
