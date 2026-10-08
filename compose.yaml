@@ -3,12 +3,21 @@ services:
     build:
       context: .
     image: ${APP_IMAGE:-qr-report:mvp}
-    env_file:
-      - .env
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-qr_report}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-qrreport}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?SPRING_DATASOURCE_USERNAME must be set}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?SPRING_DATASOURCE_PASSWORD must be set}
       S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:?S3_PUBLIC_URL must be set}
+      S3_BUCKET: ${S3_BUCKET:-qrreport}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID must be set}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY must be set}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?PUBLIC_BASE_URL must be set}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-QR_REPORT_SESSION}
+      SESSION_TIMEOUT: ${SESSION_TIMEOUT:-30m}
     init: true
     restart: "no"
     stop_grace_period: 45s
@@ -37,7 +46,7 @@ services:
       traefik.http.routers.qr-report.rule: Host(`${APP_DOMAIN:?APP_DOMAIN must be set}`)
       traefik.http.routers.qr-report.service: qr-report
       traefik.http.routers.qr-report.tls: "true"
-      traefik.http.routers.qr-report.middlewares: sablier-qr-report@file
+      traefik.http.routers.qr-report.middlewares: crowdsec-bouncer@file,global-ratelimit@file,sablier-qr-report@file
       traefik.http.services.qr-report.loadbalancer.server.port: "8080"
 
 networks:
