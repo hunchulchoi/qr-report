@@ -3,6 +3,7 @@ services:
     build:
       context: .
     image: ${APP_IMAGE:-qr-report:mvp}
+    pull_policy: build
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-qrreport}
